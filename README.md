@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:3000.
+Then open http://localhost:3000. On Windows, double-clicking `start-app.cmd` starts the app and opens it for you.
 
 | Command | What it does |
 | --- | --- |
