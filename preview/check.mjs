@@ -1,0 +1,30 @@
+// Opens the built preview at desktop and phone sizes and saves screenshots.
+import { chromium } from "playwright-core";
+import { mkdirSync } from "node:fs";
+const out = process.argv[2] ?? "preview/dist";
+mkdirSync(out, { recursive: true });
+const browser = await chromium.launch({ channel: "chrome", args: ["--no-sandbox"] });
+const file = "file://" + process.cwd() + "/preview/dist/index.html";
+const sizes = { desktop: [1280, 900], phone: [375, 800] };
+await Promise.all(Object.entries(sizes).flatMap(([size, [width, height]]) => ["light", "dark"].map(async (scheme) => {
+  const page = await browser.newPage({ viewport: { width, height }, colorScheme: scheme });
+  page.on("pageerror", (e) => console.log("ERROR", size, scheme, e.message));
+  await page.goto(file);
+  const shot = (n) => page.screenshot({ path: `${out}/${size}-${scheme}-${n}.png`, fullPage: true });
+  await page.getByRole("heading", { level: 1 }).waitFor();
+  await page.waitForTimeout(600); await shot("today");
+  await page.getByRole("button", { name: "Asr" }).click();
+  await page.getByPlaceholder("Add a goal").fill("Test goal");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByRole("button", { name: "Delete Test goal" }).click();
+  await page.getByRole("button", { name: "Undo" }).click();
+  console.log(size, scheme, "goal restored", await page.getByRole("button", { name: "Delete Test goal" }).count(), "| prayed:", await page.getByText("of 5 prayed").innerText());
+  await page.getByRole("button", { name: "During Ramadan" }).click();
+  await page.waitForTimeout(600); await shot("today-ramadan");
+  await page.getByRole("link", { name: "Ramadan", exact: true }).click();
+  await page.getByRole("button", { name: /^Day 12,/ }).waitFor();
+  await page.getByRole("button", { name: "Fasted", exact: true }).click();
+  await page.waitForTimeout(400); await shot("ramadan");
+  console.log(size, scheme, await page.getByRole("heading", { name: /fasts kept/ }).innerText(), "| overflow px:", await page.evaluate(() => document.documentElement.scrollWidth - innerWidth));
+})));
+await browser.close();

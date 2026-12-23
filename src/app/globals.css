@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Design tokens. Change colours here, not in components. */
+:root {
+  color-scheme: light;
+  --canvas: #f6f6f4;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --sunken: #eeeeeb;
+  --line: #e2e2dd;
+  --ink: #191a18;
+  --muted: #62645e;
+  --accent: #14603f;
+  --accent-soft: #e2efe7;
+  --on-accent: #ffffff;
+  --moon-dark: #dcdcd6;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #101110;
+  --surface: #181a18;
+  --raised: #3a3e39;
+  --sunken: #232522;
+  --line: #2d302c;
+  --ink: #eeefeb;
+  --muted: #a0a39b;
+  --accent: #6cc79a;
+  --accent-soft: #1c3428;
+  --on-accent: #0b1a12;
+  --moon-dark: #343733;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  button:not(:disabled), select { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
