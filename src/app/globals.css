@@ -2,34 +2,41 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Design tokens. Change colours here, not in components. */
+/* Design tokens. Change colours here, not in components. See BRAND.md. */
 :root {
   color-scheme: light;
-  --canvas: #f6f6f4;
-  --surface: #ffffff;
-  --raised: #ffffff;
-  --sunken: #eeeeeb;
-  --line: #e2e2dd;
-  --ink: #191a18;
-  --muted: #62645e;
-  --accent: #14603f;
-  --accent-soft: #e2efe7;
-  --on-accent: #ffffff;
-  --moon-dark: #dcdcd6;
+  --canvas: #f7f5ef;        /* warm ivory */
+  --surface: #fdfcf8;
+  --raised: #fdfcf8;
+  --sunken: #edeae1;
+  --line: #dedad0;
+  --field: #8a8e85;         /* outlines of controls, 3:1 on the canvas */
+  --ink: #202722;           /* dark charcoal */
+  --muted: #5b645d;
+  --accent: #193d32;        /* deep forest */
+  --accent-soft: #dfe5da;
+  --on-accent: #f7f5ef;
+  --track: #dcd9ce;
+  --gold: #b69a67;          /* marks only; too light for text on ivory */
+  --panel: #193d32;
+  --on-panel: #f7f5ef;
+  --panel-muted: #b4c0ac;
+  --panel-line: #35574b;
 }
 [data-theme="dark"] {
   color-scheme: dark;
-  --canvas: #101110;
-  --surface: #181a18;
-  --raised: #3a3e39;
-  --sunken: #232522;
-  --line: #2d302c;
-  --ink: #eeefeb;
-  --muted: #a0a39b;
-  --accent: #6cc79a;
-  --accent-soft: #1c3428;
-  --on-accent: #0b1a12;
-  --moon-dark: #343733;
+  --canvas: #161b18;
+  --surface: #202722;
+  --raised: #3a443d;
+  --sunken: #252d28;
+  --line: #313a34;
+  --field: #75806f;
+  --ink: #f7f5ef;
+  --muted: #a8b5a0;         /* muted sage */
+  --accent: #b9c7b0;
+  --accent-soft: #2b3a32;
+  --on-accent: #17231d;
+  --track: #38433b;
 }
 
 @theme inline {
@@ -38,25 +45,44 @@
   --color-raised: var(--raised);
   --color-sunken: var(--sunken);
   --color-line: var(--line);
+  --color-field: var(--field);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-on-accent: var(--on-accent);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --color-track: var(--track);
+  --color-gold: var(--gold);
+  --color-panel: var(--panel);
+  --color-on-panel: var(--on-panel);
+  --color-panel-muted: var(--panel-muted);
+  --color-panel-line: var(--panel-line);
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: var(--font-naskh), "Noto Naskh Arabic", "Geeza Pro", serif;
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-enter: enter 420ms var(--ease-settle) both;
+  --animate-settle: settle 520ms var(--ease-settle);
+  --animate-breathe: breathe 1.6s ease-in-out infinite;
+
+  @keyframes enter { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes settle { 0% { transform: scale(0.5) rotate(-45deg); } 60% { transform: scale(1.12); } }
+  @keyframes breathe { 50% { opacity: 0.35; } }
 }
 
 @layer base {
   body {
     background: var(--canvas);
     color: var(--ink);
-    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
   }
+  h1, h2, h3 { text-wrap: balance; }
   button:not(:disabled), select { cursor: pointer; }
+  ::placeholder { color: var(--muted); opacity: 1; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .on-panel :focus-visible { outline-color: var(--on-panel); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }

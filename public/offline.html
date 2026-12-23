@@ -3,17 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>You are offline</title>
+<title>NIYYAH is offline</title>
 <style>
 :root{color-scheme:light dark}
-body{margin:0;min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;font:16px/1.5 system-ui,sans-serif;background:light-dark(#f6f6f4,#101110);color:light-dark(#191a18,#eeefeb)}
-h1{margin:0;font-size:28px}p{margin:0;max-width:34ch}
-button{margin-top:12px;min-height:44px;padding:0 20px;border:0;border-radius:12px;font:inherit;font-weight:500;background:light-dark(#14603f,#6cc79a);color:light-dark(#fff,#0b1a12)}
+body{margin:0;min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;font:16px/1.5 "Instrument Sans",system-ui,sans-serif;background:#193d32;color:#f7f5ef}
+svg{width:88px;margin-bottom:20px}
+h1{margin:0;font-size:28px;letter-spacing:-.02em}p{margin:0;max-width:34ch;color:#b4c0ac}
+button{margin-top:16px;min-height:48px;padding:0 24px;border:0;border-radius:8px;font:inherit;font-weight:500;background:#f7f5ef;color:#193d32;cursor:pointer}
+:focus-visible{outline:2px solid #f7f5ef;outline-offset:3px}
 </style>
 </head>
 <body>
+<svg viewBox="4 8 56 52" fill="none" aria-hidden="true"><path d="M54 12V32A22 22 0 0 1 10 32" stroke="#f7f5ef" stroke-width="9"/><path d="M31 16L39 24L31 32L23 24Z" fill="#b69a67"/></svg>
 <h1>You are offline</h1>
-<p>Reconnect to the internet to open your day.</p>
+<p>What you have recorded is still on this device. Reconnect to open your day.</p>
 <button type="button" onclick="location.reload()">Try again</button>
 </body>
 </html>

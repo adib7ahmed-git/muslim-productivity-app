@@ -1,6 +1,6 @@
 @echo off
 rem Starts the app and opens it in the browser. Used by the desktop shortcut.
-title Muslim Productivity App
+title NIYYAH
 cd /d "%~dp0"
 set "PATH=%ProgramFiles%\nodejs;%PATH%"
 set "NEXT_TELEMETRY_DISABLED=1"
@@ -14,7 +14,7 @@ if not errorlevel 1 (
 )
 
 echo.
-echo   Starting your app. It will open in your browser in a few seconds.
+echo   Starting NIYYAH. It will open in your browser in a few seconds.
 echo   Keep this window open while you use the app. Close it to stop the app.
 echo.
 
@@ -24,5 +24,5 @@ start "" /b powershell.exe -NoProfile -Command "for($i=0;$i -lt 60;$i++){try{$nu
 call npm.cmd run dev
 
 echo.
-echo   The app has stopped.
+echo   NIYYAH has stopped.
 pause
