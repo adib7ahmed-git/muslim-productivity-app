@@ -4,7 +4,7 @@ import { cx, Nuqta } from "@/components/ui";
 import { PRAYERS } from "@/lib/progress";
 import { useAppState } from "@/state/app-state";
 
-/** The five prayers of the selected day. Sits on the green panel. */
+/** The five prayers of the selected day. Sits on the green panel. On an exempt day they stay open, for someone exempt only from fasting. */
 export function PrayerRow({ className }: { className?: string }) {
   const { selected, logFor, updateLog } = useAppState();
   const log = logFor(selected);
@@ -13,7 +13,7 @@ export function PrayerRow({ className }: { className?: string }) {
   return (
     <div role="group" aria-label="Prayers" className={className}>
       <div className="flex items-center justify-between gap-4 px-5 text-[15px] sm:px-8">
-        <p className="text-panel-muted">{log.exempt ? "Exempt from prayer and fasting" : done === PRAYERS.length ? "All five prayed" : `${done} of ${PRAYERS.length} prayed`}</p>
+        <p className="text-panel-muted">{log.exempt ? `Exempt${done ? `, ${done} prayed` : ""}` : done === PRAYERS.length ? "All five prayed" : `${done} of ${PRAYERS.length} prayed`}</p>
         <button
           type="button" role="switch" aria-checked={Boolean(log.exempt)}
           onClick={() => updateLog(selected, { exempt: !log.exempt })}
@@ -32,9 +32,9 @@ export function PrayerRow({ className }: { className?: string }) {
           const on = Boolean(log.prayers[prayer]);
           return (
             <button
-              key={prayer} type="button" aria-pressed={on} disabled={log.exempt}
-              onClick={() => updateLog(selected, { prayers: { ...log.prayers, [prayer]: !on } })}
-              className="group relative grid justify-items-center gap-2 rounded-xl pb-2 pt-3 text-[15px] text-panel-muted transition-opacity aria-pressed:font-medium aria-pressed:text-on-panel disabled:opacity-40 sm:text-base"
+              key={prayer} type="button" aria-pressed={on}
+              onClick={() => updateLog(selected, (l) => ({ prayers: { ...l.prayers, [prayer]: !on } }))}
+              className="group relative grid justify-items-center gap-2 rounded-xl pb-2 pt-3 text-[15px] text-panel-muted transition-opacity aria-pressed:font-medium aria-pressed:text-on-panel sm:text-base"
             >
               <span className="bg-panel px-1 transition-transform duration-200 group-active:scale-90">
                 <Nuqta on={on} onPanel className="size-10 sm:size-12" />

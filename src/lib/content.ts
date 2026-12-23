@@ -26,6 +26,7 @@ export const DHIKR: DhikrPreset[] = [
 
 export type SunnahPreset = { id: string; title: string; note: string; source: Source };
 
+/** Every one of these is a prayer, so none is expected on an exempt day. */
 export const SUNNAH: SunnahPreset[] = [
   { id: "rawatib", title: "Sunnah prayers", note: "Twelve rak'ahs across the day", source: muslim("728a") },
   { id: "duha", title: "Duha prayer", note: "Two rak'ahs in the forenoon", source: bukhari(1981) },

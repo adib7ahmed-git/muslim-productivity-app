@@ -4,7 +4,7 @@ import { PRAYERS, ramadanDay, type DayLog } from "@/lib/progress";
 import type { AppData } from "@/lib/types";
 import { emptyData } from "./storage";
 
-const { ramadan: RAMADAN } = emptyData("2026-01-01");
+const RAMADAN = { start: "2027-02-08", length: 30 } as const;
 
 /** The "during Ramadan" sample pretends that today is day 12. */
 export const PREVIEW_RAMADAN_DAY = addDays(RAMADAN.start, 11);
@@ -55,6 +55,7 @@ export function sampleData(today: DateKey, inRamadan: boolean): AppData {
   const yesterday = addDays(today, -1);
   return {
     ...emptyData(today),
+    ramadan: inRamadan ? RAMADAN : emptyData(today).ramadan,
     name: "Yusuf",
     onboarded: true,
     startedOn: since,

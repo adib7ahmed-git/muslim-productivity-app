@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button, cx, fieldClass } from "@/components/ui";
 import { useAccount } from "@/state/account";
 import { Frame } from "./frame";
-import { explain, MIN_PASSWORD } from "./messages";
+import { explain, MIN_PASSWORD, TOO_LONG, tooLong } from "./messages";
 
 export function NewPasswordScreen() {
   const { client, user } = useAccount();
@@ -26,7 +26,9 @@ export function NewPasswordScreen() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!client || busy) return;
+    if (tooLong(password)) return setProblem(TOO_LONG);
     setBusy(true);
+    setProblem("");
     const { error } = await client.auth.updateUser({ password });
     setBusy(false);
     if (error) setProblem(explain(error));

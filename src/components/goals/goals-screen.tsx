@@ -28,7 +28,7 @@ export function GoalsScreen() {
         <p>A few things that matter, chosen on purpose.</p>
       </PageHeader>
 
-      <div className="mt-10 grid gap-x-14 gap-y-12 lg:grid-cols-2">
+      <div className="mt-10 grid grid-cols-1 gap-x-14 gap-y-12 lg:grid-cols-2">
         <div>
           <DailyGoals key={date} date={date} title={day === "today" ? "Goals for today" : day === "tomorrow" ? "Goals for tomorrow" : "Goals for yesterday"} />
           {day === "today" && open.length > 0 && (

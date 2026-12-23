@@ -67,7 +67,7 @@ async function run(size, scheme) {
   await box("Test goal").click();
   await see("4 of 9 done");
   await page.getByRole("switch", { name: "Exempt day" }).click();
-  await see("3 of 4 done");
+  await see("4 of 5 done"); // The prayer already prayed still counts.
   await page.getByRole("switch", { name: "Exempt day" }).click();
   await see("4 of 9 done");
 

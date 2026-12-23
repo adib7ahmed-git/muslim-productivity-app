@@ -43,3 +43,9 @@ next-env.d.ts
 
 # The template holds no real values
 !.env.example
+
+# end-to-end tests
+/test-results/
+/playwright-report/
+/supabase/.temp/
+/supabase/.branches/

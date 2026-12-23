@@ -13,13 +13,13 @@ export function Matrix({ tracks, days, today, from, caption }: { tracks: Track[]
       <caption className="sr-only">{caption}</caption>
       <thead>
         <tr className="text-[13px] text-muted">
-          <th scope="col" className="w-[30%] text-left font-normal sm:w-[26%]"><span className="sr-only">Practice</span></th>
+          <th scope="col" className="w-[34%] text-left font-normal sm:w-[30%]"><span className="sr-only">Practice</span></th>
           {days.map((d, i) => (
             <th key={d} scope="col" aria-label={formatDate(d, { weekday: "long", day: "numeric", month: "long" })} className={cx("pb-1 font-normal", d === today && "font-semibold text-ink")}>
               {dense ? (i % 7 === days.length % 7 - 1 || d === today ? formatDate(d, { day: "numeric" }) : "") : formatDate(d, { weekday: "narrow" })}
             </th>
           ))}
-          <th scope="col" className="w-14 pb-1 text-right font-normal">Days</th>
+          <th scope="col" className="w-9 pb-1 sm:w-14 text-right font-normal">Days</th>
         </tr>
       </thead>
       <tbody>
@@ -28,7 +28,7 @@ export function Matrix({ tracks, days, today, from, caption }: { tracks: Track[]
           const complete = values.filter((v) => v === 1).length;
           return (
             <tr key={track.id}>
-              <th scope="row" className="truncate pr-3 text-left text-[15px] font-normal">{track.label}</th>
+              <th scope="row" className="break-words pr-2 text-left text-sm font-normal leading-tight sm:pr-3 sm:text-[15px] sm:leading-tight">{track.label}</th>
               {values.map((v, i) => {
                 const state = v === null ? "not tracked" : v === 1 ? "complete" : v === 0 ? "open" : `${Math.round(v * 100)}%`;
                 return (

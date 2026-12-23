@@ -1,9 +1,29 @@
 import type { NextConfig } from "next";
 
+const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const dev = process.env.NODE_ENV === "development";
+
+/**
+ * Pages are prerendered, so inline scripts cannot carry a nonce and stay allowed. The rest is
+ * closed: the app talks only to itself and Supabase, and no other site can put it in a frame.
+ */
+const policy = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  `connect-src 'self' ${supabase}${dev ? " ws:" : ""}`,
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  poweredByHeader: false,
   turbopack: {
     rules: {
       "*.css": {
@@ -12,6 +32,16 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  headers: async () => [{
+    source: "/:path*",
+    headers: [
+      { key: "Content-Security-Policy", value: policy },
+      { key: "X-Frame-Options", value: "DENY" },
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+    ],
+  }],
 };
 
 export default nextConfig;

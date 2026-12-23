@@ -1,8 +1,11 @@
 import { toKey, type DateKey } from "@/lib/dates";
+import { expectedRamadan } from "@/lib/progress";
 import type { AppData } from "@/lib/types";
 
 /** Entries made without an account. Signed-in people have a key of their own. */
 const BROWSER = "niyyah:v1";
+/** The account that this browser's earlier entries were kept out of. */
+const LEFT = "niyyah:left-entries";
 const keyFor = (userId: string | null) => (userId ? `niyyah:account:${userId}` : BROWSER);
 
 /** `synced` is what the account last had, so unsent changes survive a closed page. */
@@ -20,15 +23,17 @@ export function emptyData(today: DateKey): AppData {
     aims: [],
     habits: [],
     dhikr: [],
-    // Expected start of Ramadan 1448; the person confirms it once the moon is sighted.
-    ramadan: { start: "2027-02-08", length: 30 },
+    // Calculated; the person confirms it once the moon is sighted.
+    ramadan: expectedRamadan(today),
+    pastRamadans: [],
     quranTarget: 2,
     hijriOffset: 0,
   };
 }
 
 function check(saved: AppData): AppData {
-  if (saved?.version !== 1 || typeof saved.logs !== "object") throw new Error("Unknown format");
+  const lists = [saved?.goals, saved?.aims, saved?.habits, saved?.dhikr];
+  if (saved?.version !== 1 || !saved.logs || typeof saved.logs !== "object" || !saved.ramadan?.start || !lists.every(Array.isArray)) throw new Error("Unknown format");
   return { ...emptyData(toKey(new Date())), ...saved };
 }
 
@@ -65,6 +70,21 @@ export function save(userId: string | null, data: AppData, synced: AppData | nul
 export function erase(userId: string | null) {
   try {
     localStorage.removeItem(keyFor(userId));
+    localStorage.removeItem(LEFT);
+  } catch {}
+}
+
+/** The person chose not to add this browser's earlier entries to that account. */
+export function leftEntries(userId: string): boolean {
+  try {
+    return localStorage.getItem(LEFT) === userId;
+  } catch {
+    return false;
+  }
+}
+export function leaveEntries(userId: string) {
+  try {
+    localStorage.setItem(LEFT, userId);
   } catch {}
 }
 

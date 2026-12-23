@@ -12,10 +12,12 @@ export type Goal = {
   deadline?: DateKey;
   done: boolean;
   doneAt?: string;
+  /** Keeps the list in the order it was written, on every device. */
+  createdAt?: string;
 };
 
 /** A longer goal that is reached in counted steps, such as 3 of 12 books. */
-export type Aim = { id: string; title: string; target: number; current: number; due?: DateKey };
+export type Aim = { id: string; title: string; target: number; current: number; due?: DateKey; createdAt?: string };
 
 /**
  * Practices are never erased from history: `since` and `until` say on which days
@@ -41,7 +43,10 @@ export type AppData = {
   aims: Aim[];
   habits: Habit[];
   dhikr: Dhikr[];
+  /** The Ramadan the app is counting: the coming one, the current one, or one that ended recently. */
   ramadan: RamadanSettings;
+  /** Earlier ones, so that past days keep the dates they were lived by. */
+  pastRamadans: RamadanSettings[];
   quranTarget: number;
   /** Days to shift the calculated Hijri date, to follow local moon sighting. */
   hijriOffset: number;
