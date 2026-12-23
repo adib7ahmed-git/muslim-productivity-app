@@ -20,8 +20,8 @@ begin
 end $$;
 
 select pg_temp.check_that(
-  (select count(*) = 8 and bool_and(relrowsecurity) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'),
-  'all 8 tables have Row Level Security');
+  (select count(*) = 9 and bool_and(relrowsecurity) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'),
+  'all 9 tables have Row Level Security');
 
 insert into auth.users values (:A), (:B);
 select pg_temp.check_that((select count(*) = 2 from public.profiles), 'signing up creates a profile');
@@ -31,20 +31,22 @@ select set_config('request.jwt.claim.sub', :A, false);
 update public.profiles set display_name = 'A';
 insert into public.days (date, intention, exempt) values ('2027-02-08', 'Be patient', true);
 insert into public.prayer_logs (date, prayer) values ('2027-02-08', 'fajr');
-insert into public.habits (id, kind, name, target) values ('10000000-0000-0000-0000-000000000000', 'quran', 'Quran', 4);
+insert into public.habits (id, kind, key, name, weekdays, since) values ('10000000-0000-0000-0000-000000000000', 'sunnah', 'witr', 'Witr', '{1,4}', '2027-02-08');
 insert into public.habit_logs (habit_id, date, amount, target) values ('10000000-0000-0000-0000-000000000000', '2027-02-08', 4, 4);
 insert into public.goals (title, planned_date) values ('Call home', '2027-02-08');
-insert into public.fasts (date, type, status) values ('2027-02-08', 'ramadan', 'kept');
+insert into public.aims (title, target) values ('Read 12 books', 12);
+insert into public.fasts (date, status) values ('2027-02-08', 'intended');
 insert into public.ramadan_seasons (hijri_year, start_date) values (1448, '2027-02-08');
 select pg_temp.check_that((select count(*) = 1 from public.goals), 'a user sees their own rows');
-select pg_temp.refused($$insert into public.habits (kind, name) values ('quran', 'Second')$$, 'only one Quran habit per user');
+select pg_temp.refused($$insert into public.habits (kind, key, name, since) values ('sunnah', 'witr', 'Witr', '2027-02-08')$$, 'a suggested practice is held once');
+select pg_temp.refused($$insert into public.habits (kind, name, since, weekdays) values ('personal', 'x', '2027-02-08', '{7}')$$, 'weekdays run from 0 to 6');
 select pg_temp.refused($$insert into public.prayer_logs (date, prayer) values ('2027-02-08', 'brunch')$$, 'unknown prayers are refused');
 
 select set_config('request.jwt.claim.sub', :B, false);
 select pg_temp.check_that(
   (select count(*) = 0 from (
     select user_id from public.days union all select user_id from public.prayer_logs union all select user_id from public.habits
-    union all select user_id from public.habit_logs union all select user_id from public.goals union all select user_id from public.fasts
+    union all select user_id from public.habit_logs union all select user_id from public.goals union all select user_id from public.aims union all select user_id from public.fasts
     union all select user_id from public.ramadan_seasons union all select user_id from public.profiles where user_id = :A) x),
   'another user sees none of them, in any table');
 with changed as (update public.goals set title = 'x' returning 1) select pg_temp.check_that((select count(*) = 0 from changed), 'another user cannot change them');
@@ -55,7 +57,7 @@ select pg_temp.refused($$insert into public.habit_logs (habit_id, date, amount, 
 set role anon;
 select set_config('request.jwt.claim.sub', '', false);
 select pg_temp.refused('select * from public.' || t, 'signed-out visitors cannot read ' || t)
-from unnest(array['profiles', 'days', 'prayer_logs', 'habits', 'habit_logs', 'goals', 'fasts', 'ramadan_seasons']) t;
+from unnest(array['profiles', 'days', 'prayer_logs', 'habits', 'habit_logs', 'goals', 'aims', 'fasts', 'ramadan_seasons']) t;
 select pg_temp.refused('select public.delete_my_account()', 'signed-out visitors cannot delete accounts');
 
 set role authenticated;

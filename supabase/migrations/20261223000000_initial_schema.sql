@@ -11,65 +11,79 @@ create table public.profiles (
   theme text not null default 'system' check (theme in ('system', 'light', 'dark')),
   -- Moves the calculated Hijri date to match local moon sighting.
   hijri_offset smallint not null default 0 check (hijri_offset between -2 and 2),
+  -- Pages a day from now on. Past days keep the target stored in "days".
+  quran_target smallint not null default 4 check (quran_target between 1 and 604),
+  -- Progress is counted from this date.
+  started_on date,
   onboarded_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 
--- One row per day: the intention for the day, and whether it is exempt.
+-- One row per day, for everything that has a single value per day.
 create table public.days (
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   date date not null,
   intention text not null default '' check (char_length(intention) <= 500),
   -- No reason is asked for or stored.
   exempt boolean not null default false,
+  quran_pages smallint not null default 0 check (quran_pages between 0 and 604),
+  quran_target smallint check (quran_target between 1 and 604),
+  -- Empty means not recorded, which is different from "not tonight".
+  taraweeh boolean,
   updated_at timestamptz not null default now(),
   primary key (user_id, date)
 );
 
+-- A row means the prayer was recorded as prayed. Nothing is stored for the others.
 create table public.prayer_logs (
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   date date not null,
   prayer text not null check (prayer in ('fajr', 'dhuhr', 'asr', 'maghrib', 'isha')),
-  status text not null default 'prayed' check (status in ('prayed', 'missed')),
   updated_at timestamptz not null default now(),
   primary key (user_id, date, prayer)
 );
 
--- Quran, Taraweeh, dhikr, sunnah and personal habits share one structure.
+-- Dhikr, sunnah and personal habits share one structure.
 create table public.habits (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
-  kind text not null check (kind in ('quran', 'taraweeh', 'dhikr', 'sunnah', 'personal')),
+  kind text not null check (kind in ('dhikr', 'sunnah', 'personal')),
+  -- Set for suggested practices. The app looks up their source by this key.
+  key text check (char_length(key) between 1 and 64),
   name text not null check (char_length(name) between 1 and 120),
-  unit text not null default '' check (char_length(unit) <= 24),
+  arabic text check (char_length(arabic) <= 500),
   target integer not null default 1 check (target between 1 and 100000),
+  -- 0 is Sunday. Empty means every day.
+  weekdays smallint[] check (
+    weekdays <@ array[0, 1, 2, 3, 4, 5, 6]::smallint[] and cardinality(weekdays) between 1 and 7
+  ),
   position integer not null default 0,
-  start_date date not null default current_date,
-  archived_at timestamptz,
+  -- The habit applies from "since" up to, but not including, "until".
+  since date not null,
+  until date check (until >= since),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  unique (id, user_id)
+  unique (id, user_id),
+  unique (user_id, key)
 );
-create index habits_user_idx on public.habits (user_id);
-create unique index habits_one_quran on public.habits (user_id) where kind = 'quran';
-create unique index habits_one_taraweeh on public.habits (user_id) where kind = 'taraweeh';
 
 create table public.habit_logs (
   habit_id uuid not null,
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   date date not null,
-  amount integer not null default 0 check (amount between 0 and 1000000),
+  -- A count for dhikr, or 1 for a habit that was done.
+  amount integer not null default 1 check (amount between 0 and 1000000),
   -- The target on that day, so changing it later never rewrites the past.
-  target integer not null check (target between 1 and 100000),
+  target integer not null default 1 check (target between 1 and 100000),
   updated_at timestamptz not null default now(),
   primary key (habit_id, date),
   -- Both columns, so a log can never point at another user's habit.
   foreign key (habit_id, user_id) references public.habits (id, user_id) on delete cascade
 );
 create index habit_logs_user_date_idx on public.habit_logs (user_id, date);
-create index habit_logs_habit_user_idx on public.habit_logs (habit_id, user_id);
 
+-- Tasks planned for one day.
 create table public.goals (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
@@ -83,11 +97,24 @@ create table public.goals (
 );
 create index goals_user_date_idx on public.goals (user_id, planned_date);
 
+-- Longer-term goals with a count to reach.
+create table public.aims (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  title text not null check (char_length(title) between 1 and 300),
+  target integer not null default 1 check (target between 1 and 1000000),
+  current integer not null default 0 check (current between 0 and 1000000),
+  due date,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index aims_user_idx on public.aims (user_id);
+
+-- The kind of fast is worked out from the date, so it is not stored.
 create table public.fasts (
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   date date not null,
-  type text not null check (type in ('ramadan', 'monday_thursday', 'ayyam_al_beed', 'other')),
-  status text not null check (status in ('kept', 'missed')),
+  status text not null check (status in ('intended', 'kept', 'missed')),
   updated_at timestamptz not null default now(),
   primary key (user_id, date)
 );
@@ -108,7 +135,7 @@ declare
   t text;
 begin
   foreach t in array array[
-    'profiles', 'days', 'prayer_logs', 'habits', 'habit_logs', 'goals', 'fasts', 'ramadan_seasons'
+    'profiles', 'days', 'prayer_logs', 'habits', 'habit_logs', 'goals', 'aims', 'fasts', 'ramadan_seasons'
   ] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon, authenticated', t);
@@ -133,7 +160,7 @@ declare
   t text;
 begin
   foreach t in array array[
-    'profiles', 'days', 'prayer_logs', 'habits', 'habit_logs', 'goals', 'fasts', 'ramadan_seasons'
+    'profiles', 'days', 'prayer_logs', 'habits', 'habit_logs', 'goals', 'aims', 'fasts', 'ramadan_seasons'
   ] loop
     execute format('create trigger set_updated_at before update on public.%I
                       for each row execute function public.set_updated_at()', t);
