@@ -1,4 +1,4 @@
-import { addDays, daysBetween, type DateKey } from "./dates";
+import { addDays, daysBetween, hijriDayMonth, type DateKey } from "./dates";
 
 export const PRAYERS = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"] as const;
 export type Prayer = (typeof PRAYERS)[number];
@@ -11,7 +11,7 @@ export type DayLog = {
   pages: number;
   fast?: "kept" | "missed";
   taraweeh?: boolean;
-  /** Prayer and fasting do not count towards progress on an exempt day. */
+  /** Prayer and fasting are not expected on an exempt day. Any that are recorded still count. */
   exempt?: boolean;
   /** One line the person writes for the day. */
   intention?: string;
@@ -29,6 +29,27 @@ export type RamadanSettings = { start: DateKey; length: 29 | 30 };
 
 export const EMPTY_DAY: DayLog = { prayers: {}, pages: 0 };
 
+/** How long a finished Ramadan stays on screen before the next one takes its place. */
+const KEEP = 40;
+
+const hasPassed = ({ start, length }: RamadanSettings, today: DateKey) => daysBetween(start, today) >= length + KEEP;
+
+/** The calculated (Umm al-Qura) Ramadan to count: current, recently finished, or next. */
+export function expectedRamadan(today: DateKey): RamadanSettings {
+  const monthOf = (date: DateKey) => hijriDayMonth(date).month;
+  for (let date = addDays(today, -30 - KEEP); ; date = addDays(date, 1)) {
+    if (monthOf(date) !== 9 || monthOf(addDays(date, -1)) === 9) continue;
+    const found: RamadanSettings = { start: date, length: monthOf(addDays(date, 29)) === 9 ? 30 : 29 };
+    if (!hasPassed(found, today)) return found;
+  }
+}
+
+/** Moves on to the next Ramadan once the last one is well past. Returns the same object when nothing changes. */
+export function rollRamadan<T extends { ramadan: RamadanSettings; pastRamadans: RamadanSettings[] }>(data: T, today: DateKey): T {
+  if (!hasPassed(data.ramadan, today)) return data;
+  return { ...data, ramadan: expectedRamadan(today), pastRamadans: [...data.pastRamadans, data.ramadan] };
+}
+
 /** Day number in Ramadan, or null when the date is outside it. */
 export function ramadanDay(date: DateKey, { start, length }: RamadanSettings): number | null {
   const day = daysBetween(start, date) + 1;
@@ -37,11 +58,10 @@ export function ramadanDay(date: DateKey, { start, length }: RamadanSettings): n
 
 /** Five prayers and the Quran target, plus the fast during Ramadan. */
 export function dayProgress(log: DayLog, quranTarget: number, inRamadan: boolean) {
-  const items = [log.pages >= quranTarget];
-  if (!log.exempt) {
-    items.push(...PRAYERS.map((p) => Boolean(log.prayers[p])));
-    if (inRamadan) items.push(log.fast === "kept");
-  }
+  const prayers = PRAYERS.map((p) => Boolean(log.prayers[p]));
+  // Nothing is expected on an exempt day, but a prayer that was prayed still counts.
+  const items = [log.pages >= quranTarget, ...(log.exempt ? prayers.filter(Boolean) : prayers)];
+  if (inRamadan && !log.exempt) items.push(log.fast === "kept");
   const done = items.filter(Boolean).length;
   return { done, total: items.length, percent: Math.round((done / items.length) * 100) };
 }
@@ -66,7 +86,7 @@ export function ramadanTotals(
   const elapsed = Math.min(Math.max(daysBetween(settings.start, today) + 1, 0), settings.length);
   // Today still counts as a reading day.
   const daysLeft = settings.length - Math.max(elapsed - 1, 0);
-  const readBeforeToday = pages - (elapsed > 0 ? logs[today]?.pages ?? 0 : 0);
+  const readBeforeToday = pages - (ramadanDay(today, settings) ? logs[today]?.pages ?? 0 : 0);
   const pagesPerDay = Math.ceil(Math.max(MUSHAF_PAGES - readBeforeToday, 0) / Math.max(daysLeft, 1));
   return { kept, missed, exempt, taraweeh, pages, elapsed, pagesPerDay };
 }

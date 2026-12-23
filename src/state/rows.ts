@@ -20,6 +20,18 @@ export const TABLES = {
   ramadan_seasons: ["user_id", "hijri_year"],
 } as const;
 export type Table = keyof typeof TABLES;
+/** What the app reads back. Leaving out the rest makes opening an account much lighter. */
+export const COLUMNS: Record<Table, string> = {
+  profiles: "display_name,hijri_offset,quran_target,started_on,onboarded_at",
+  days: "date,intention,exempt,quran_pages,quran_target,taraweeh",
+  prayer_logs: "date,prayer",
+  habits: "id,kind,key,name,arabic,target,weekdays,position,since,until",
+  habit_logs: "habit_id,date,amount",
+  goals: "id,title,planned_date,priority,deadline,completed_at,created_at",
+  aims: "id,title,target,current,due,created_at",
+  fasts: "date,status",
+  ramadan_seasons: "hijri_year,start_date,length",
+};
 export type Rows = Record<Table, Row[]>;
 export type Change = { table: Table; upsert: Row[]; remove: Row[] };
 
@@ -49,11 +61,13 @@ export function hijriYear(start: DateKey): number {
 
 // Values are kept inside the limits the database enforces, so one odd entry can never block saving.
 const whole = (n: number, min: number, max: number) => Math.min(Math.max(Math.round(Number(n) || 0), min), max);
-const words = (text: string, max: number) => Array.from(text.trim()).slice(0, max).join("");
-const orNull = (date?: string) => date || null;
+const words = (text: string, max: number) => Array.from(text.toWellFormed().replaceAll("\0", "").trim()).slice(0, max).join("");
+const orNull = (date?: string) => (date && /^[12]\d{3}-\d\d-\d\d$/.test(date) ? date : null);
 
 export function toRows(userId: string, data: AppData): Rows {
   const user_id = userId;
+  // Items from before the app noted when they were made keep their place in the list.
+  const madeAt = (item: Goal | Aim, i: number) => item.createdAt ?? new Date(Date.parse(data.startedOn) + i).toISOString();
   const rows: Rows = {
     profiles: [{
       user_id,
@@ -64,15 +78,18 @@ export function toRows(userId: string, data: AppData): Rows {
       onboarded_at: data.onboarded ? `${data.startedOn}T00:00:00+00:00` : null,
     }],
     days: [], prayer_logs: [], habits: [], habit_logs: [], fasts: [],
-    goals: data.goals.map((g) => ({
+    goals: data.goals.map((g, i) => ({
       user_id, id: rowId(userId, g.id), title: words(g.title, 300) || "Untitled", planned_date: g.date, priority: g.priority,
-      deadline: orNull(g.deadline), completed_at: g.done ? g.doneAt ?? `${g.date}T12:00:00+00:00` : null,
+      deadline: orNull(g.deadline), completed_at: g.done ? g.doneAt ?? `${g.date}T12:00:00+00:00` : null, created_at: madeAt(g, i),
     })),
-    aims: data.aims.map((a) => ({
+    aims: data.aims.map((a, i) => ({
       user_id, id: rowId(userId, a.id), title: words(a.title, 300) || "Untitled", target: whole(a.target, 1, 1_000_000),
-      current: whole(a.current, 0, 1_000_000), due: orNull(a.due),
+      current: whole(a.current, 0, 1_000_000), due: orNull(a.due), created_at: madeAt(a, i),
     })),
-    ramadan_seasons: [{ user_id, hijri_year: hijriYear(data.ramadan.start), start_date: data.ramadan.start, length: data.ramadan.length }],
+    // The one being counted goes last, so it wins when two fall in the same year.
+    ramadan_seasons: [...data.pastRamadans, data.ramadan]
+      .filter((r) => orNull(r.start))
+      .map((r) => ({ user_id, hijri_year: whole(hijriYear(r.start), 1400, 1600), start_date: r.start, length: r.length })),
   };
 
   const practice = (item: Habit | Dhikr, position: number, own: Row): Row => ({
@@ -113,15 +130,17 @@ export function fromRows(rows: Rows, today: DateKey): AppData {
     data.quranTarget = profile.quran_target as number;
     data.hijriOffset = profile.hijri_offset as number;
   }
-  const season = [...rows.ramadan_seasons].sort((a, b) => Number(b.hijri_year) - Number(a.hijri_year))[0];
-  if (season) data.ramadan = { start: season.start_date as string, length: season.length as 29 | 30 };
+  const known = [...rows.ramadan_seasons].sort((a, b) => Number(a.hijri_year) - Number(b.hijri_year))
+    .map((r) => ({ start: r.start_date as string, length: r.length as 29 | 30 }));
+  const latest = known.pop();
+  if (latest) { data.ramadan = latest; data.pastRamadans = known; }
 
-  const byAge = (list: Row[]) => [...list].sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+  const byAge = (list: Row[]) => [...list].sort((a, b) => Date.parse(String(a.created_at)) - Date.parse(String(b.created_at)));
   data.goals = byAge(rows.goals).map((r) => ({
-    id: r.id, title: r.title, date: r.planned_date, priority: r.priority, done: Boolean(r.completed_at),
+    id: r.id, title: r.title, date: r.planned_date, priority: r.priority, done: Boolean(r.completed_at), createdAt: r.created_at,
     ...(r.deadline && { deadline: r.deadline }), ...(r.completed_at && { doneAt: r.completed_at }),
   }) as Goal);
-  data.aims = byAge(rows.aims).map((r) => ({ id: r.id, title: r.title, target: r.target, current: r.current, ...(r.due && { due: r.due }) }) as Aim);
+  data.aims = byAge(rows.aims).map((r) => ({ id: r.id, title: r.title, target: r.target, current: r.current, createdAt: r.created_at, ...(r.due && { due: r.due }) }) as Aim);
 
   const practices = new Map<string, { id: string; dhikr: boolean }>();
   for (const r of [...rows.habits].sort((a, b) => Number(a.position) - Number(b.position))) {
@@ -158,32 +177,84 @@ export function fromRows(rows: Rows, today: DateKey): AppData {
   return data;
 }
 
+/** A day with nothing on it. It is the same as having no row. */
+const BLANK_DAY: Row = { intention: "", exempt: false, quran_pages: 0, quran_target: null, taraweeh: null };
+
+/**
+ * Only the fields that changed, so that two devices can each change something about the
+ * same day. A row is never deleted here, because another device may have written to it.
+ */
+function dayChanges(before: Row[], after: Row[]): Row[] {
+  const old = new Map(before.map((r) => [r.date, r])), now = new Map(after.map((r) => [r.date, r]));
+  const { user_id } = before[0] ?? after[0] ?? {};
+  return [...new Set([...old.keys(), ...now.keys()])].flatMap((date) => {
+    const a = old.get(date) ?? BLANK_DAY, b = now.get(date) ?? BLANK_DAY;
+    const fields = Object.keys(BLANK_DAY).filter((k) => a[k] !== b[k]);
+    return fields.length ? [{ user_id, date, ...Object.fromEntries(fields.map((k) => [k, b[k]])) }] : [];
+  });
+}
+
 /** The smallest set of writes that turns `before` into `after`. */
 export function changes(before: Rows, after: Rows): Change[] {
-  return (Object.keys(TABLES) as Table[]).flatMap((table) => {
+  return (Object.keys(TABLES) as Table[]).flatMap((table): Change[] => {
+    if (table === "days") {
+      const upsert = dayChanges(before.days, after.days);
+      return upsert.length ? [{ table, upsert, remove: [] }] : [];
+    }
     const keyOf = (r: Row) => TABLES[table].map((k) => r[k]).join("|");
     const old = new Map(before[table].map((r) => [keyOf(r), r]));
     const now = new Map(after[table].map((r) => [keyOf(r), r]));
     // A dhikr count keeps the target of the day it was made, so a new target alone changes nothing.
     const differs = (a: Row, b: Row) => Object.keys(b).some((k) => !(table === "habit_logs" && k === "target") && JSON.stringify(a[k]) !== JSON.stringify(b[k]));
     const upsert = [...now].filter(([k, r]) => !old.has(k) || differs(old.get(k)!, r)).map(([, r]) => r);
-    // A past Ramadan stays on record when the dates move to a new year.
-    const remove = table === "profiles" || table === "ramadan_seasons" ? [] : [...old].filter(([k]) => !now.has(k)).map(([, r]) => r);
+    const remove = table === "profiles" ? [] : [...old].filter(([k]) => !now.has(k)).map(([, r]) => r);
     return upsert.length || remove.length ? [{ table, upsert, remove }] : [];
   });
 }
 
-/** Adds entries made in this browser to an account. Where both have one, the account's stays. */
+/** One day from both: everything done in either counts, and the account's own words stay. */
+function joinDay(a: DayLog, b: DayLog): DayLog {
+  const most = (x: Record<string, number> = {}, y: Record<string, number> = {}) =>
+    Object.fromEntries([...new Set([...Object.keys(x), ...Object.keys(y)])].map((k) => [k, Math.max(x[k] ?? 0, y[k] ?? 0)]));
+  const either = <T extends object>(x: T | undefined, y: T | undefined) =>
+    ({ ...y, ...Object.fromEntries(Object.entries(x ?? {}).filter(([, done]) => done)) }) as T;
+  return {
+    ...b, ...a,
+    prayers: either(a.prayers, b.prayers),
+    pages: Math.max(a.pages, b.pages),
+    dhikr: most(a.dhikr, b.dhikr),
+    habits: either(a.habits, b.habits),
+    intention: a.intention || b.intention,
+    fast: a.fast ?? b.fast,
+    fastIntended: a.fastIntended || b.fastIntended,
+    taraweeh: a.taraweeh ?? b.taraweeh,
+    exempt: a.exempt || b.exempt,
+  };
+}
+
+/** Adds entries made in this browser to an account, without losing any from either. */
 export function combine(account: AppData, browser: AppData): AppData {
   const join = <T extends { id: string }>(a: T[], b: T[]) => [...a, ...b.filter((x) => !a.some((y) => y.id === x.id))];
+  /** A practice kept in both applies from the earlier start, and only ends if both ended. */
+  const lasting = <T extends Habit | Dhikr>(a: T[], b: T[]) => join(a, b).map((x) => {
+    const other = b.find((y) => y.id === x.id);
+    if (!other || other === x) return x;
+    const until = x.until && other.until ? (x.until > other.until ? x.until : other.until) : undefined;
+    return { ...x, since: x.since < other.since ? x.since : other.since, until };
+  });
+  const logs = { ...account.logs };
+  for (const [date, log] of Object.entries(browser.logs)) {
+    const judged = { ...log, quranTarget: log.quranTarget ?? browser.quranTarget };
+    logs[date] = logs[date] ? joinDay({ ...logs[date], quranTarget: logs[date].quranTarget ?? account.quranTarget }, judged) : judged;
+  }
   return {
     ...account,
     name: account.name || browser.name,
     startedOn: account.startedOn < browser.startedOn ? account.startedOn : browser.startedOn,
-    logs: { ...browser.logs, ...account.logs },
+    logs,
     goals: join(account.goals, browser.goals),
     aims: join(account.aims, browser.aims),
-    habits: join(account.habits, browser.habits),
-    dhikr: join(account.dhikr, browser.dhikr),
+    habits: lasting(account.habits, browser.habits),
+    dhikr: lasting(account.dhikr, browser.dhikr),
   };
 }

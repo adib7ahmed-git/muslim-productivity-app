@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppData } from "@/lib/types";
 import { quranTargetOn } from "@/lib/tracking";
-import type { Remote } from "./remote";
+import { isRefused, type Remote } from "./remote";
 import { changes, combine, fromRows, hijriYear, rowId, toRows } from "./rows";
 import { sampleData } from "./sample-data";
 import { emptyData } from "./storage";
@@ -49,6 +49,28 @@ describe("rows", () => {
     const joined = combine(account, browser);
     expect([joined.logs[today].pages, joined.logs["2027-01-02"].pages, joined.startedOn]).toEqual([5, 3, "2027-01-01"]);
   });
+  it("joins one day from both without losing anything", () => {
+    const account = day(emptyData(today), { intention: "Mine", prayers: { Fajr: true, Asr: false }, dhikr: { a: 5 } });
+    const browser = day(emptyData(today), { intention: "Other", prayers: { Asr: true, Isha: true }, pages: 9, dhikr: { a: 3, b: 7 }, fast: "kept" });
+    expect(combine(account, browser).logs[today]).toMatchObject({ intention: "Mine", prayers: { Fajr: true, Asr: true, Isha: true }, pages: 9, dhikr: { a: 5, b: 7 }, fast: "kept" });
+  });
+  it("sends only the fields of a day that changed, and never deletes a day", () => {
+    const empty = emptyData(today), one = day(empty, { pages: 3 });
+    expect(changes(rows(empty), rows(one))).toEqual([{ table: "days", upsert: [{ user_id: user, date: today, quran_pages: 3 }], remove: [] }]);
+    expect(changes(rows(one), rows(empty))).toEqual([{ table: "days", upsert: [{ user_id: user, date: today, quran_pages: 0 }], remove: [] }]);
+  });
+  it("replaces a Ramadan year entered by mistake", () => {
+    const at = (start: string) => rows({ ...emptyData(today), ramadan: { start, length: 30 } });
+    expect(changes(at("2028-01-29"), at("2027-02-09"))[0]).toMatchObject({ upsert: [{ hijri_year: 1448 }], remove: [{ hijri_year: 1449 }] });
+  });
+  it("keeps goals in the order they were written", () => {
+    const goal = (id: string) => ({ id, title: id, date: today, priority: "medium" as const, done: false });
+    const back = fromRows(rows({ ...emptyData(today), goals: ["one", "two", "three"].map(goal) }), today);
+    expect(back.goals.map((g) => g.title)).toEqual(["one", "two", "three"]);
+  });
+  it("removes characters the database cannot hold", () => {
+    expect(rows({ ...emptyData(today), name: "A\0b\ud83d" }).profiles[0].display_name).toBe("Ab\ufffd");
+  });
   it("uses the target a day had", () => {
     const d = { ...day(emptyData(today), { quranTarget: 4 }), quranTarget: 20 };
     expect([quranTargetOn(d, today), quranTargetOn(d, "2027-02-20")]).toEqual([4, 20]);
@@ -60,11 +82,12 @@ describe("Sync", () => {
   afterEach(() => { vi.useRealTimers(); });
 
   function setup(account: AppData, mine = account, synced: AppData | null = account) {
-    const server = { data: account, down: false, pushes: 0 };
+    const server = { data: account, down: false, pushes: 0, pulls: 0, error: null as object | null };
     const seen: { status: SyncStatus; data: AppData } = { status: "saved", data: mine };
     const remote: Remote = {
-      async pull() { if (server.down) throw new Error("offline"); return server.data; },
-      async push(_, after) { if (server.down) throw new Error("offline"); server.pushes++; server.data = after; },
+      async pull() { if (server.down) throw new Error("offline"); server.pulls++; return server.data; },
+      async push(_, after) { if (server.down) throw new Error("offline"); if (server.error) throw server.error; server.pushes++; server.data = after; },
+      async erase() { if (server.down) throw new Error("offline"); server.data = emptyData(today); },
     };
     const sync = new Sync(remote, { receive: (d) => { seen.data = d; }, remember: () => {}, status: (s) => { seen.status = s; } }, mine, synced);
     return { server, seen, sync };
@@ -104,6 +127,31 @@ describe("Sync", () => {
     await vi.advanceTimersByTimeAsync(1000);
     expect([server.pushes, seen.status]).toEqual([1, "saved"]);
     expect(seen.data.name).toBe("Maryam");
+  });
+  it("says so when the account turns a change down, instead of blaming the connection", async () => {
+    const { server, seen, sync } = setup(start);
+    server.error = { code: "23514" };
+    sync.change(day(start, { pages: 1 }));
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(seen.status).toBe("refused");
+    expect([isRefused({ code: "42501" }), isRefused(new TypeError("Failed to fetch"))]).toEqual([false, false]);
+  });
+  it("takes over an account that was erased elsewhere", async () => {
+    const { server, seen, sync } = setup(start);
+    server.error = { code: "23503" };
+    server.data = emptyData(today);
+    sync.change(day(start, { pages: 1 }));
+    await vi.advanceTimersByTimeAsync(3000);
+    expect([seen.status, seen.data.onboarded]).toEqual(["saved", false]);
+  });
+  it("does not fetch again straight after a fetch", async () => {
+    const { server, sync } = setup(start);
+    await sync.refresh();
+    await sync.refresh(15_000);
+    expect(server.pulls).toBe(1);
+    await vi.advanceTimersByTimeAsync(16_000);
+    await sync.refresh(15_000);
+    expect(server.pulls).toBe(2);
   });
   it("fetches first on a new device, and keeps trying", async () => {
     const { server, seen, sync } = setup(day(start, { pages: 5 }), emptyData(today), null);

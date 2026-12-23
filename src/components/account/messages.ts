@@ -2,6 +2,10 @@ import type { AuthError } from "@supabase/supabase-js";
 
 export const MIN_PASSWORD = 8;
 
+/** Supabase stores at most 72 bytes of a password. Letters outside English take two or more. */
+export const tooLong = (password: string) => new TextEncoder().encode(password).length > 72;
+export const TOO_LONG = "That password is too long. Use 72 characters or fewer.";
+
 /** Says what to do next, in plain words, without revealing which emails have accounts. */
 export function explain(error: AuthError): string {
   switch (error.code) {

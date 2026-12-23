@@ -7,7 +7,7 @@ import { FastingTabs } from "@/components/shell/fasting-tabs";
 import { cx, fieldClass, PageHeader, Panel, ProgressBar, Section, Segmented } from "@/components/ui";
 import { addDays, daysBetween, daysUpTo, formatDate } from "@/lib/dates";
 import { MUSHAF_PAGES, ramadanTotals } from "@/lib/progress";
-import { streak, tracks, worshipProgress, type Track } from "@/lib/tracking";
+import { streak, trackedFrom, tracks, worshipProgress, type Track } from "@/lib/tracking";
 import { useAppState } from "@/state/app-state";
 import { FastControls } from "./fast-controls";
 
@@ -19,6 +19,7 @@ export function RamadanScreen() {
   const pickedDate = addDays(ramadan.start, day - 1);
   const totals = ramadanTotals(logs, ramadan, today);
   const until = daysBetween(today, ramadan.start);
+  const over = until < 0 && !currentDay;
   const readPercent = Math.round((totals.pages / MUSHAF_PAGES) * 100);
 
   return (
@@ -57,7 +58,7 @@ export function RamadanScreen() {
         <p className="mt-5 px-2 text-sm text-panel-muted sm:px-0">A filled bowl is a fast kept. A gold diamond is Taraweeh prayed.</p>
       </Panel>
 
-      <div className="mt-10 grid gap-x-14 gap-y-10 lg:grid-cols-2">
+      <div className="mt-10 grid grid-cols-1 gap-x-14 gap-y-10 lg:grid-cols-2">
         <Section id="day" title={formatDate(pickedDate, { weekday: "long", day: "numeric", month: "long" }).replace(",", "")} aside={`Day ${day}`}>
           <FastControls date={pickedDate} />
         </Section>
@@ -66,7 +67,7 @@ export function RamadanScreen() {
           <p><span className="text-[2.5rem] font-semibold leading-none tracking-[-0.04em]">{totals.pages}</span> <span className="ml-1 text-muted">of {MUSHAF_PAGES} pages, {readPercent}%</span></p>
           <div className="mt-4"><ProgressBar value={totals.pages} max={MUSHAF_PAGES} label="Quran pages read this Ramadan" /></div>
           <p className="mt-3 text-[15px] text-muted">
-            {totals.pages >= MUSHAF_PAGES ? "Completed this Ramadan." : `${totals.pagesPerDay} pages a day finishes it by day ${ramadan.length}.`}
+            {totals.pages >= MUSHAF_PAGES ? "Completed this Ramadan." : over ? "Every page you read still counts." : `${totals.pagesPerDay} pages a day finishes it by day ${ramadan.length}.`}
           </p>
         </Section>
 
@@ -79,14 +80,10 @@ export function RamadanScreen() {
 
       <Section id="dates" title="Ramadan dates" className="mt-12">
         <p className="mb-4 max-w-[60ch] text-[15px] text-muted">These dates are calculated. Change them once the moon is sighted where you are.</p>
-        <div className="grid items-end gap-4 sm:max-w-xl sm:grid-cols-2">
+        <div className="grid grid-cols-1 items-end gap-4 sm:max-w-xl sm:grid-cols-2">
           <label className="grid gap-2 text-sm text-muted">
             First day of fasting
-            <input
-              id="ramadan-start" type="date" value={ramadan.start}
-              onChange={(e) => e.target.value && setRamadan({ ...ramadan, start: e.target.value })}
-              className={cx(fieldClass, "min-h-12 w-full")}
-            />
+            <StartDate />
           </label>
           <div className="grid gap-2 text-sm text-muted">
             Length of the month
@@ -98,6 +95,29 @@ export function RamadanScreen() {
           </div>
         </div>
       </Section>
+    </>
+  );
+}
+
+/** Half-typed dates, such as the year 0002, stay in the box and are never saved. */
+function StartDate() {
+  const { today, ramadan, setRamadan } = useAppState();
+  const [typed, setTyped] = useState<string | null>(null);
+  const near = (date: string) => Boolean(date) && Math.abs(daysBetween(today, date)) <= 400;
+  const wrong = typed !== null && !near(typed);
+  return (
+    <>
+      <input
+        id="ramadan-start" type="date" value={typed ?? ramadan.start} min={addDays(today, -400)} max={addDays(today, 400)}
+        aria-invalid={wrong} aria-describedby={wrong ? "ramadan-start-help" : undefined}
+        onChange={(e) => {
+          setTyped(e.target.value);
+          if (near(e.target.value)) setRamadan({ ...ramadan, start: e.target.value });
+        }}
+        onBlur={() => setTyped(null)}
+        className={cx(fieldClass, "min-h-12 w-full")}
+      />
+      {wrong && <span id="ramadan-start-help">Choose a date within a year of today.</span>}
     </>
   );
 }
@@ -135,9 +155,10 @@ function Challenges({ pages, taraweeh }: { pages: number; taraweeh: number }) {
 
 function WorshipBars() {
   const { data, today } = useAppState();
+  const from = trackedFrom(data, today);
   return (
     <ul className="grid gap-3">
-      {daysUpTo(today, 7).reverse().map((date) => {
+      {daysUpTo(today, 7).filter((d) => d >= from).reverse().map((date) => {
         const { done, total } = worshipProgress(data, date);
         return (
           <li key={date} className="grid grid-cols-[3.5rem_minmax(0,1fr)_4rem] items-center gap-3 text-[15px]">

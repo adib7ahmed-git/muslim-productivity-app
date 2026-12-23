@@ -1,16 +1,17 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { createContext, useContext, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Splash } from "@/components/brand/splash";
 import { Button } from "@/components/ui";
-import { toKey, type DateKey } from "@/lib/dates";
-import { EMPTY_DAY, ramadanDay, type DayLog, type RamadanSettings } from "@/lib/progress";
+import { addDays, toKey, type DateKey } from "@/lib/dates";
+import { EMPTY_DAY, ramadanDay, rollRamadan, type DayLog, type RamadanSettings } from "@/lib/progress";
+import { startPractice, trackedFrom } from "@/lib/tracking";
 import type { Aim, AppData, Dhikr, Goal, Habit } from "@/lib/types";
 import { AccountProvider, useAccount } from "./account";
 import { createRemote } from "./remote";
 import { combine } from "./rows";
 import { PREVIEW_RAMADAN_DAY, sampleData } from "./sample-data";
-import { emptyData, erase, load, onOtherTab, save } from "./storage";
+import { emptyData, erase, leaveEntries, leftEntries, load, onOtherTab, save } from "./storage";
 import { Sync, type SyncStatus } from "./sync";
 
 /**
@@ -25,13 +26,35 @@ type State = { mode: Mode; today: DateKey; selected: DateKey; data: AppData; /**
 
 const start = (mode: Mode, userId: string | null, known?: AppData): State => {
   const today = mode === "sample-ramadan" ? PREVIEW_RAMADAN_DAY : toKey(new Date());
-  const own = mode === "own" ? known ?? load(userId)?.data : undefined;
-  const data = mode === "own" ? own ?? emptyData(today) : sampleData(today, mode === "sample-ramadan");
-  return { mode, today, selected: today, data, ready: mode !== "own" || !userId || Boolean(own) };
+  const data = mode === "own" ? rollRamadan(known ?? emptyData(today), today) : sampleData(today, mode === "sample-ramadan");
+  return { mode, today, selected: today, data, ready: mode !== "own" || !userId || Boolean(known) };
 };
+
+/** The state as of the last change, which can be ahead of what is on screen. */
+class Held {
+  /** The person's own data, also while they look at the sample. */
+  own: AppData;
+
+  constructor(public state: State) {
+    this.own = state.data;
+  }
+
+  put(change: (s: State) => State): State {
+    this.state = change(this.state);
+    if (this.state.mode === "own") this.own = this.state.data;
+    return this.state;
+  }
+
+  keepOwn(data: AppData) {
+    this.own = data;
+  }
+}
 
 /** randomUUID needs a secure page, which a phone on the home network does not have. */
 const newId = () => crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+
+/** Coming back to the app fetches the account again, unless that was just done. */
+const FRESH = 15_000;
 
 const browserHasEntries = () => Boolean(load(null)?.data.onboarded);
 
@@ -40,18 +63,22 @@ function useAppStateValue() {
   const userId = user?.id ?? null;
   // Read once: syncing tells changes apart by identity, so both must hold the same object.
   const [saved] = useState(() => load(userId));
-  const [state, setState] = useState(() => start("own", userId, saved?.data));
+  const [state, show] = useState(() => start("own", userId, saved?.data));
+  const [held] = useState(() => new Held(state));
   const [saveFailed, setSaveFailed] = useState(false);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>("saved");
   /** Entries made here before signing in to an account that already had its own. */
-  const [unclaimed, setUnclaimed] = useState(false);
+  const [unclaimed, setUnclaimed] = useState<false | "ask" | "left">(false);
   const { data, mode } = state;
+
+  const put = useCallback((change: (s: State) => State) => show(held.put(change)), [held]);
 
   const [sync] = useState(() => {
     if (!client || !userId) return null;
     const engine: Sync = new Sync(createRemote(client, userId), {
       receive(received) {
-        let next = received;
+        const today = toKey(new Date());
+        let next = received.onboarded ? rollRamadan(received, today) : received;
         const before = load(null)?.data;
         if (before?.onboarded && !received.onboarded) {
           // A new account starts with what this browser already holds.
@@ -59,9 +86,10 @@ function useAppStateValue() {
           engine.change(next);
           void engine.flush().then((sent) => { if (sent) erase(null); });
         } else {
-          setUnclaimed(Boolean(before?.onboarded));
+          setUnclaimed(before?.onboarded ? (leftEntries(userId) ? "left" : "ask") : false);
+          engine.change(next);
         }
-        setState((s) => (s.mode === "own" ? { ...s, data: next, ready: true } : s));
+        put((s) => (s.mode === "own" ? { ...s, data: next, ready: true } : s));
       },
       // Not a warning when this fails: the account has the data.
       remember: (mine, synced) => void save(userId, mine, synced),
@@ -73,53 +101,55 @@ function useAppStateValue() {
   useEffect(() => {
     if (!sync) return;
     sync.start();
-    const again = () => { if (document.visibilityState === "visible") void sync.refresh(); };
+    const online = () => void sync.refresh();
+    const again = () => { if (document.visibilityState === "visible") void sync.refresh(FRESH); };
     // Leaving the page is the last chance to send; anything unsent goes next time.
     const leave = () => { if (document.visibilityState === "hidden") void sync.flush(); };
-    addEventListener("online", again);
+    addEventListener("online", online);
     document.addEventListener("visibilitychange", again);
     document.addEventListener("visibilitychange", leave);
     return () => {
       sync.stop();
-      removeEventListener("online", again);
+      removeEventListener("online", online);
       document.removeEventListener("visibilitychange", again);
       document.removeEventListener("visibilitychange", leave);
     };
   }, [sync]);
 
-  useEffect(() => {
+  /** Changes the data and saves it at once, so nothing that arrives meanwhile can undo it. */
+  const edit = useCallback((change: (d: AppData, s: State) => Partial<AppData>) => {
+    put((s) => ({ ...s, data: { ...s.data, ...change(s.data, s) } }));
+    const { mode, data } = held.state;
     if (mode !== "own" || !data.onboarded) return;
-    if (sync) return sync.change(data);
-    const ok = save(null, data, null);
-    // Deferred so that a failed save never blocks the change on screen.
-    const timer = setTimeout(() => setSaveFailed(!ok));
-    return () => clearTimeout(timer);
-  }, [data, mode, sync]);
+    if (sync) sync.change(data);
+    else setSaveFailed(!save(null, data, null));
+  }, [held, put, sync]);
 
   useEffect(() => onOtherTab(userId, (saved) => {
     if (sync && !saved) return; // Signed out elsewhere; the account provider handles it.
     if (sync && saved) sync.adopt(saved.data, saved.synced);
-    setState((s) => (s.mode === "own" ? { ...s, data: saved?.data ?? emptyData(s.today) } : s));
-  }), [sync, userId]);
+    const data = saved?.data ?? emptyData(toKey(new Date()));
+    if (held.state.mode === "own") put((s) => ({ ...s, data }));
+    else held.keepOwn(data);
+  }), [held, put, sync, userId]);
 
   // Moves to the new day when the app is left open past midnight.
   useEffect(() => {
-    const check = () => setState((s) => {
-      const today = toKey(new Date());
-      if (s.mode === "sample-ramadan" || s.today === today) return s;
-      return { ...s, today, selected: s.selected === s.today ? today : s.selected };
-    });
+    const check = () => {
+      const today = toKey(new Date()), s = held.state;
+      if (s.mode === "sample-ramadan" || s.today === today) return;
+      put((s) => ({ ...s, today, selected: s.selected === s.today || s.selected > today ? today : s.selected }));
+      if (rollRamadan(s.data, today) !== s.data) edit((d) => rollRamadan(d, today));
+    };
     const timer = setInterval(check, 60_000);
     document.addEventListener("visibilitychange", check);
     return () => {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", check);
     };
-  }, []);
+  }, [edit, held, put]);
 
   return useMemo(() => {
-    const edit = (change: (d: AppData, s: State) => Partial<AppData>) =>
-      setState((s) => ({ ...s, data: { ...s.data, ...change(s.data, s) } }));
     const patch = <T extends { id: string }>(list: T[], id: string, change: Partial<T>) =>
       list.map((item) => (item.id === id ? { ...item, ...change } : item));
 
@@ -134,32 +164,40 @@ function useAppStateValue() {
       unclaimed,
       /** Adds the browser's earlier entries to the account, or leaves them where they are. */
       async claim(add: boolean) {
+        if (!userId || !sync) return;
+        if (!add) {
+          leaveEntries(userId);
+          return setUnclaimed("left");
+        }
         setUnclaimed(false);
         const before = load(null)?.data;
-        if (!add || !sync || !before) return;
-        const next = combine(sync.data, before);
-        setState((s) => (s.mode === "own" ? { ...s, data: next } : s));
-        sync.change(next);
+        if (!before) return;
+        edit((d) => combine(d, before));
         if (await sync.flush()) erase(null);
-        else setUnclaimed(browserHasEntries());
+        else setUnclaimed(browserHasEntries() && "left");
       },
       today: state.today,
       selected: state.selected,
-      select: (selected: DateKey) => setState((s) => ({ ...s, selected })),
-      setMode: (next: Mode) => setState(start(next, userId, sync?.data)),
+      select: (selected: DateKey) => put((s) => ({ ...s, selected })),
+      setMode: (next: Mode) => {
+        const mine = held.own;
+        put(() => start(next, userId, sync?.data ?? mine));
+      },
       /** Resolves to false when the account could not be reached and nothing was erased. */
       async eraseAll() {
         if (sync && !(await sync.erase())) return false;
         erase(userId);
-        setState(start("own", userId, emptyData(toKey(new Date()))));
+        put(() => start("own", userId, emptyData(toKey(new Date()))));
         return true;
       },
-      /** Resolves to false when unsent changes would be lost. */
-      async signOut() {
-        if (!client || !sync || !(await sync.flush())) return false;
+      /** "unsent" means that signing out now would lose changes. */
+      async signOut(): Promise<"done" | "unsent" | "failed"> {
+        if (!client || !sync) return "failed";
+        if (!(await sync.flush())) return "unsent";
         const { error } = await client.auth.signOut({ scope: "local" });
-        if (!error) erase(userId);
-        return !error;
+        if (error) return "failed";
+        erase(userId);
+        return "done";
       },
       async deleteAccount() {
         if (!client) return false;
@@ -180,32 +218,36 @@ function useAppStateValue() {
           return { logs: { ...d.logs, [date]: { ...log, ...(typeof change === "function" ? change(log) : change) } } };
         }),
 
-      addGoal: (goal: Omit<Goal, "id" | "done">) => edit((d) => ({ goals: [...d.goals, { ...goal, id: newId(), done: false }] })),
+      addGoal: (goal: Omit<Goal, "id" | "done" | "createdAt">) => edit((d) => ({ goals: [...d.goals, { ...goal, id: newId(), done: false, createdAt: new Date().toISOString() }] })),
       updateGoal: (id: string, change: Partial<Goal>) =>
         edit((d) => ({ goals: patch(d.goals, id, change.done === undefined ? change : { ...change, doneAt: change.done ? new Date().toISOString() : undefined }) })),
       setGoals: (goals: Goal[]) => edit(() => ({ goals })),
 
-      addAim: (aim: Omit<Aim, "id" | "current">) => edit((d) => ({ aims: [...d.aims, { ...aim, id: newId(), current: 0 }] })),
+      addAim: (aim: Omit<Aim, "id" | "current" | "createdAt">) => edit((d) => ({ aims: [...d.aims, { ...aim, id: newId(), current: 0, createdAt: new Date().toISOString() }] })),
       updateAim: (id: string, change: Partial<Aim>) => edit((d) => ({ aims: patch(d.aims, id, change) })),
       setAims: (aims: Aim[]) => edit(() => ({ aims })),
 
-      // Adding back a suggested practice starts it again from today.
+      // With the id of an earlier practice, starts that one again from today and keeps its past.
       addHabit: (habit: Omit<Habit, "id" | "since"> & { id?: string }) =>
-        edit((d, s) => ({ habits: [...d.habits.filter((h) => h.id !== habit.id), { ...habit, id: habit.id ?? newId(), since: s.today }] })),
+        edit((d, s) => startPractice<Habit>(d, "habits", { ...habit, id: habit.id ?? newId(), since: s.today }, s.today, newId())),
       updateHabit: (id: string, change: Partial<Habit>) => edit((d) => ({ habits: patch(d.habits, id, change) })),
+      // Something new can be counted on an earlier day too, when that is the day on screen.
       addDhikr: (dhikr: Omit<Dhikr, "id" | "since"> & { id?: string }) =>
-        edit((d, s) => ({ dhikr: [...d.dhikr.filter((x) => x.id !== dhikr.id), { ...dhikr, id: dhikr.id ?? newId(), since: s.today }] })),
+        edit((d, s) => startPractice<Dhikr>(d, "dhikr", { ...dhikr, id: dhikr.id ?? newId(), since: s.selected < s.today ? s.selected : s.today }, s.today, newId())),
       updateDhikr: (id: string, change: Partial<Dhikr>) => edit((d) => ({ dhikr: patch(d.dhikr, id, change) })),
 
       setRamadan: (ramadan: RamadanSettings) => edit(() => ({ ramadan })),
-      // Days that have passed keep the target they had.
+      // Days that have passed keep the target they had, including empty ones that can still be filled in.
       setQuranTarget: (quranTarget: number) =>
-        edit((d, s) => ({
-          quranTarget,
-          logs: Object.fromEntries(Object.entries(d.logs).map(([date, log]) => [date, date < s.today && !log.quranTarget ? { ...log, quranTarget: d.quranTarget } : log])),
-        })),
+        edit((d, s) => {
+          const logs = { ...d.logs };
+          const from = trackedFrom(d, s.today);
+          for (let i = 1; i < 7; i++) if (addDays(s.today, -i) >= from) logs[addDays(s.today, -i)] ??= EMPTY_DAY;
+          for (const [date, log] of Object.entries(logs)) if (date < s.today && !log.quranTarget) logs[date] = { ...log, quranTarget: d.quranTarget };
+          return { quranTarget, logs };
+        }),
     };
-  }, [data, mode, saveFailed, syncStatus, unclaimed, client, sync, userId, state.ready, state.today, state.selected]);
+  }, [data, mode, saveFailed, syncStatus, unclaimed, client, edit, held, put, sync, userId, state.ready, state.today, state.selected]);
 }
 
 const Context = createContext<ReturnType<typeof useAppStateValue> | null>(null);

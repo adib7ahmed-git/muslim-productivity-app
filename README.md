@@ -20,6 +20,8 @@ Then open http://localhost:3000. On Windows, double-clicking `start-app.cmd` sta
 | `npm run dev` | Runs the app locally |
 | `npm test` | Tests dates, progress, streaks, insights and fasting days |
 | `npm run lint` | Checks code quality |
+| `npm run typecheck` | Checks the types |
+| `npm run e2e` | Uses the whole app with real accounts, on a local Supabase (see Tests) |
 | `npm run build` | Builds for production |
 | `npm run icons` | Redraws the app icons and logo files (needs Google Chrome) |
 | `npm run preview` | Bundles the screens into one HTML file, `preview/dist/index.html` |
@@ -35,7 +37,23 @@ Accounts are off until the app knows your Supabase project.
 
 Supabase's built-in email only reaches members of your Supabase team, a few times an hour. Set up your own email sender (custom SMTP) before inviting anyone.
 
+4. In **Authentication > Emails**, paste `supabase/templates/confirmation.html` into *Confirm sign up* and `recovery.html` into *Reset password*. Without this, the links in those emails open only in the browser that asked for them, so a password cannot be reset from the app on an iPhone's home screen.
+
 `supabase/tests/run.sh` proves that accounts cannot see each other's data. Run it on an empty local database, never the real one.
+
+## Tests
+
+`npm test` checks the rules (dates, streaks, Ramadan, joining entries, syncing). `npm run e2e` runs the main journeys and a regression test for each serious defect found so far, in a real browser against a real but local Supabase. It refuses to run against anything else.
+
+```bash
+npx supabase start            # needs Docker; prints the local address and key
+export NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...   # "anon key" or "publishable key"
+npx playwright install chromium
+npm run e2e
+```
+
+GitHub runs all of this for every pull request (`.github/workflows/tests.yml`).
 
 ## Install it as an app
 
@@ -54,7 +72,8 @@ Without a connection it shows an offline page. The offline page never contains p
 - `src/lib`: rules for dates, progress, streaks and fasting days, with tests. `content.ts` holds suggested practices and their sources
 - `src/state`: `useAppState()`, which every screen reads and writes through. `sync.ts` keeps the account up to date, `rows.ts` translates to the database tables, `storage.ts` is the copy in the browser
 - `src/lib/supabase`, `src/proxy.ts`: the connection and the session
-- `supabase`: the database tables, their privacy rules and tests
+- `supabase`: the database tables, their privacy rules and tests, and the email templates
+- `e2e`: the journeys and regressions that are tested in a browser
 
 ## Rules for this project
 

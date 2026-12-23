@@ -15,7 +15,7 @@ export function ProgressScreen() {
   const [period, setPeriod] = useState<"7" | "30">("7");
   const length = Number(period);
   const days = daysUpTo(today, length);
-  const from = trackedFrom(data);
+  const from = trackedFrom(data, today);
   const { prayers, practices } = tracks(data);
   const found = insights(data, today, length);
   const recorded = days.filter((d) => d >= from);
@@ -35,7 +35,7 @@ export function ProgressScreen() {
         <p>What you return to matters more than what you miss.</p>
       </PageHeader>
 
-      <Panel aria-label="Summary" className="mt-6 grid gap-x-12 gap-y-7 p-5 sm:mt-8 sm:p-8 lg:grid-cols-[auto_minmax(0,1fr)]">
+      <Panel aria-label="Summary" className="mt-6 grid grid-cols-1 gap-x-12 gap-y-7 p-5 sm:mt-8 sm:p-8 lg:grid-cols-[auto_minmax(0,1fr)]">
         <div className="flex items-center gap-5 sm:gap-7">
           <ProgressMark percent={average} onPanel className="w-24 sm:w-32" />
           <p>
@@ -47,7 +47,7 @@ export function ProgressScreen() {
           </p>
         </div>
         {found.length > 0 ? (
-          <ul className="grid content-center gap-x-10 gap-y-5 border-panel-line max-lg:border-t max-lg:pt-6 sm:grid-cols-2 lg:border-l lg:pl-12">
+          <ul className="grid grid-cols-1 content-center gap-x-10 gap-y-5 border-panel-line max-lg:border-t max-lg:pt-6 sm:grid-cols-2 lg:border-l lg:pl-12">
             {found.map((i) => (
               <li key={i.title}>
                 <p className="font-medium leading-snug">{i.title}</p>
@@ -64,14 +64,14 @@ export function ProgressScreen() {
 
       <Section id="practices" title="Consistency and streaks" className="mt-12">
         {practices.length === 2 && <div className="mb-6"><Empty action={<Link href="/worship" className="inline-flex min-h-11 items-center font-medium text-accent">Add a practice</Link>}>Add dhikr or habits to see them here beside your prayers and Quran.</Empty></div>}
-        <ul className="grid gap-x-14 gap-y-6 lg:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-x-14 gap-y-6 lg:grid-cols-2">
           {practices.map((track) => {
             const c = consistency(track, days, today, from), run = streak(track, today, from);
             const percent = Math.round((c.rate ?? 0) * 100);
             return (
               <li key={track.id}>
                 <p className="mb-2 flex items-baseline justify-between gap-4">
-                  <span className="truncate font-medium">{track.label}</span>
+                  <span className="min-w-0 break-words font-medium">{track.label}</span>
                   <span className="shrink-0">{c.rate === null ? <span className="text-muted">Not yet</span> : `${percent}%`}</span>
                 </p>
                 <ProgressBar value={percent} max={100} label={`${track.label} consistency`} />

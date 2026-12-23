@@ -1,9 +1,10 @@
 import { toKey } from "@/lib/dates";
 import type { AppData } from "@/lib/types";
-import type { Remote } from "./remote";
+import { isOrphan, isRefused, type Remote } from "./remote";
 import { emptyData } from "./storage";
 
-export type SyncStatus = "saved" | "saving" | "waiting";
+/** "refused" means the account is reachable but would not take a change. */
+export type SyncStatus = "saved" | "saving" | "waiting" | "refused";
 type Host = {
   /** The account's data arrived and replaces what is on screen. */
   receive: (data: AppData) => void;
@@ -25,6 +26,7 @@ export class Sync {
   private stopped = false;
   /** A fetch was set aside because something changed meanwhile, so another is due. */
   private stale = false;
+  private fetchedAt = 0;
 
   constructor(
     private remote: Remote,
@@ -60,16 +62,20 @@ export class Sync {
     else this.host.status("saved");
   }
 
-  /** Sends what is waiting, then fetches the account. Resolves to whether all of it worked. */
-  async refresh(): Promise<boolean> {
+  /**
+   * Sends what is waiting, then fetches the account. Resolves to whether all of it worked.
+   * With `maxAge`, a fetch that recent is good enough, so switching tabs back and forth costs nothing.
+   */
+  async refresh(maxAge = 0): Promise<boolean> {
     while (this.running) await this.running;
+    if (!this.pending && !this.stale && Date.now() - this.fetchedAt < maxAge) return true;
     return this.run(true);
   }
 
   /** Sends what is waiting now. */
   async flush(): Promise<boolean> {
     while (this.running) await this.running;
-    return this.pending ? this.run() : true;
+    return this.pending || this.stale ? this.run() : true;
   }
 
   /** Removes everything from the account, including what another device added. */
@@ -77,10 +83,8 @@ export class Sync {
     while (this.running) await this.running;
     clearTimeout(this.timer);
     try {
-      const today = toKey(new Date());
-      const empty = emptyData(today);
-      await this.remote.push(await this.remote.pull(today), empty);
-      this.mine = this.synced = empty;
+      await this.remote.erase();
+      this.mine = this.synced = emptyData(toKey(new Date()));
       this.host.status("saved");
       return true;
     } catch {
@@ -126,6 +130,7 @@ export class Sync {
         // Something changed while fetching: keep it, send it, and fetch again next time.
         this.stale = this.mine !== mine;
         if (!this.stopped && !this.stale) {
+          this.fetchedAt = Date.now();
           this.mine = this.synced = data;
           this.host.remember(data, data);
           this.host.receive(data);
@@ -135,9 +140,15 @@ export class Sync {
       if (this.pending) this.later(PAUSE);
       else this.host.status("saved");
       return true;
-    } catch {
-      if (!this.stopped) {
-        this.host.status("waiting");
+    } catch (error) {
+      if (this.stopped) return false;
+      if (isOrphan(error) && this.synced) {
+        // The account was erased on another device, which wins over what this one still held.
+        this.synced = this.mine;
+        this.stale = true;
+        this.later(PAUSE);
+      } else {
+        this.host.status(isRefused(error) ? "refused" : "waiting");
         this.later(RETRY);
       }
       return false;

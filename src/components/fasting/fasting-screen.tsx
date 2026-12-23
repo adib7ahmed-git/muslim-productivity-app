@@ -9,6 +9,8 @@ import { Button, cx, IconButton, PageHeader, Section, SourceLink } from "@/compo
 import { FASTING_SOURCES } from "@/lib/content";
 import { addDays, formatDate, fromKey, hijriDate, hijriDayMonth, toKey, weekday, type DateKey } from "@/lib/dates";
 import { FAST_LABEL, fastKind, fastTotals, isSuggested, nextSuggested } from "@/lib/fasting";
+import { ramadanDay } from "@/lib/progress";
+import { seasons } from "@/lib/tracking";
 import { useAppState } from "@/state/app-state";
 
 const monthStart = (key: DateKey) => `${key.slice(0, 7)}-01`;
@@ -38,9 +40,9 @@ export function FastingScreen() {
       <FastingTabs />
       <PageHeader title="Fasting"><p>Voluntary and Ramadan fasts in one calendar.</p></PageHeader>
 
-      <div className="mt-8 grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="mt-8 grid grid-cols-1 gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Calendar month={month} setMonth={setMonth} picked={picked} pick={pick} />
-        <div className="grid content-start gap-10">
+        <div className="grid grid-cols-1 content-start gap-10">
           <DayDetail key={picked} date={picked} />
           <Section id="next" title="Coming up">
             <ul className="-my-1">
@@ -48,7 +50,7 @@ export function FastingScreen() {
                 <li key={date}>
                   <button type="button" onClick={() => pick(date)} className="flex min-h-12 w-full items-center justify-between gap-3 rounded-lg text-left">
                     <span>{formatDate(date, { weekday: "long", day: "numeric", month: "short" }).replace(",", "")}</span>
-                    <span className="text-sm text-muted">{data.logs[date]?.fastIntended ? "Intended" : kind === "white" ? FAST_LABEL.white : ""}</span>
+                    <span className="shrink-0 text-sm text-muted">{data.logs[date]?.fastIntended ? "Intended" : kind === "white" ? FAST_LABEL.white : ""}</span>
                   </button>
                 </li>
               ))}
@@ -129,8 +131,8 @@ function Calendar({ month, setMonth, picked, pick }: { month: DateKey; setMonth:
 
 function DayDetail({ date }: { date: DateKey }) {
   const { data, today, logFor, updateLog, hijriOffset } = useAppState();
-  const log = logFor(date), kind = fastKind(date, data), kept = log.fast === "kept";
-  const inOwnRamadan = kind === "ramadan" && date >= data.ramadan.start && date < addDays(data.ramadan.start, data.ramadan.length);
+  const log = logFor(date), kind = fastKind(date, data), kept = !log.exempt && log.fast === "kept";
+  const inOwnRamadan = seasons(data).some((r) => ramadanDay(date, r) !== null);
   const noFast = kind === "eid" || kind === "tashriq";
 
   return (
@@ -143,7 +145,7 @@ function DayDetail({ date }: { date: DateKey }) {
             {log.fastIntended ? "Remove intention" : "I intend to fast"}
           </Button>
         ) : (
-          <Button tone={kept ? "quiet" : "solid"} aria-pressed={kept} onClick={() => updateLog(date, { fast: kept ? undefined : "kept" })} className="w-full">
+          <Button tone={kept ? "quiet" : "solid"} aria-pressed={kept} onClick={() => updateLog(date, kept ? { fast: undefined } : { fast: "kept", exempt: false })} className="w-full">
             {kept ? "Undo this fast" : date === today ? "I fasted today" : "I fasted this day"}
           </Button>
         )}

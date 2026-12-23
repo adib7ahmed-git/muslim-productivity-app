@@ -6,13 +6,18 @@ import { Button, cx, fieldClass } from "@/components/ui";
 import { useAccount } from "@/state/account";
 import { useAppState } from "@/state/app-state";
 import { Frame } from "./frame";
-import { explain, MIN_PASSWORD } from "./messages";
+import { explain, MIN_PASSWORD, TOO_LONG, tooLong } from "./messages";
 
 type View = "sign-in" | "create" | "forgot";
 const COPY: Record<View, { title: string; button: string }> = {
   "sign-in": { title: "Welcome back", button: "Sign in" },
   create: { title: "Create your account", button: "Create account" },
   forgot: { title: "Reset your password", button: "Send the link" },
+};
+
+const PROBLEMS: Record<string, string> = {
+  link: "That link has expired or was opened in a different browser. If you were confirming your email, try signing in.",
+  reset: "That link has expired or was opened in a different browser. Ask for a new one below, and open it in this browser.",
 };
 
 export function SignInScreen({ start = "sign-in" }: { start?: View }) {
@@ -24,10 +29,7 @@ export function SignInScreen({ start = "sign-in" }: { start?: View }) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
-  const [problem, setProblem] = useState(() =>
-    new URLSearchParams(location.search).get("problem") === "link"
-      ? "That link has expired or was opened in a different browser. If you were confirming your email, try signing in."
-      : "");
+  const [problem, setProblem] = useState(() => PROBLEMS[new URLSearchParams(location.search).get("problem") ?? ""] ?? "");
 
   useEffect(() => { if (user) router.replace("/"); }, [user, router]);
 
@@ -42,6 +44,7 @@ export function SignInScreen({ start = "sign-in" }: { start?: View }) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!client || busy) return;
+    if (view === "create" && tooLong(password)) return setProblem(TOO_LONG);
     setBusy(true);
     setProblem("");
     const link = (next: string) => `${location.origin}/auth/callback?next=${next}`;

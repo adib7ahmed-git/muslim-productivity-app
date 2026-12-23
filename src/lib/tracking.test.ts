@@ -3,12 +3,12 @@ import { sampleData } from "@/state/sample-data";
 import { emptyData } from "@/state/storage";
 import { addDays, daysUpTo } from "./dates";
 import { fastKind, fastTotals, nextSuggested } from "./fasting";
-import { consistency, daySummary, insights, streak, trackedFrom, tracks, worshipProgress, type Track } from "./tracking";
+import { consistency, daySummary, insights, startPractice, streak, trackedFrom, tracks, worshipProgress, type Track } from "./tracking";
 import type { AppData } from "./types";
 
 const today = "2026-12-23"; // A Wednesday.
 const all = { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true };
-const data = (change: Partial<AppData> = {}): AppData => ({ ...emptyData(today), quranTarget: 2, ...change });
+const data = (change: Partial<AppData> = {}): AppData => ({ ...emptyData(today), quranTarget: 2, ramadan: { start: "2027-02-08", length: 30 }, ...change });
 
 describe("daySummary", () => {
   it("starts with five prayers and the Quran", () => {
@@ -34,6 +34,39 @@ describe("daySummary", () => {
   });
 });
 
+describe("exempt days", () => {
+  const witr = { id: "witr", title: "Witr prayer", kind: "sunnah", since: "2026-12-01" } as const;
+  const walk = { id: "w", title: "Walk", kind: "personal", since: "2026-12-01" } as const;
+  it("expect no sunnah prayer, but do count one that was prayed", () => {
+    const day = (habits: Record<string, boolean>) => data({ habits: [witr, walk], logs: { [today]: { prayers: {}, pages: 0, exempt: true, habits } } });
+    expect(daySummary(day({}), today)).toMatchObject({ done: 0, total: 2 });
+    expect(daySummary(day({ witr: true }), today)).toMatchObject({ done: 1, total: 3 });
+  });
+  it("do not break a run of sunnah prayers", () => {
+    const logs = { "2026-12-20": { prayers: {}, pages: 0, habits: { witr: true } }, "2026-12-21": { prayers: {}, pages: 0, exempt: true }, "2026-12-22": { prayers: {}, pages: 0, habits: { witr: true } } };
+    const track = tracks(data({ habits: [witr], logs })).practices.find((t) => t.id === "witr")!;
+    expect(streak(track, today, "2026-12-20")).toEqual({ current: 2, best: 2 });
+  });
+  it("are left out of the fasts that count", () => {
+    expect(fastTotals(data({ logs: { [today]: { prayers: {}, pages: 0, fast: "kept", exempt: true } } }), today)).toMatchObject({ month: 0, year: 0 });
+  });
+});
+
+describe("startPractice", () => {
+  const logs = { "2026-12-22": { prayers: {}, pages: 0, habits: { h: true } }, [today]: { prayers: {}, pages: 0, habits: { h: true } } };
+  const old = { id: "h", title: "H", kind: "sunnah", since: "2026-12-20" } as const;
+  it("keeps past days as they were when a practice is added again or changed", () => {
+    const before = data({ habits: [{ ...old, until: today }], logs });
+    const after = { ...before, ...startPractice(before, "habits", { ...old, days: [3], since: today }, today, "archive") };
+    for (const d of ["2026-12-20", "2026-12-21", "2026-12-22"]) expect(daySummary(after, d), d).toEqual(daySummary(before, d));
+    expect(daySummary(after, today)).toMatchObject({ done: 1, total: 7 });
+  });
+  it("just replaces one that began today", () => {
+    const d = data({ habits: [{ ...old, since: today }], logs });
+    expect(startPractice(d, "habits", { ...old, title: "New", since: today }, today, "archive").habits).toHaveLength(1);
+  });
+});
+
 describe("consistency and streaks", () => {
   const from = addDays(today, -4);
   const track = (values: (number | null)[]): Track => ({ id: "t", label: "T", on: (d) => values[daysUpTo(today, 5).indexOf(d)] });
@@ -47,6 +80,7 @@ describe("consistency and streaks", () => {
   it("starts again after a missed day and remembers the best", () => {
     expect(streak(track([1, 1, 0, 1, 1]), today, from)).toEqual({ current: 2, best: 2 });
   });
+  it("never starts after today", () => expect(trackedFrom(data({ startedOn: "2026-12-24" }), today)).toBe(today));
   it("counts from earlier days once they are filled in, but not from a voluntary fast", () => {
     expect(trackedFrom(data({ logs: { "2026-12-20": { prayers: all, pages: 0 }, "2026-11-02": { prayers: {}, pages: 0, fast: "kept" } } }))).toBe("2026-12-20");
   });

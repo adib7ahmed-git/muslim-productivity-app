@@ -7,7 +7,7 @@ import { Matrix } from "@/components/progress/matrix";
 import { QuranSection } from "@/components/quran/quran-section";
 import { FastControls } from "@/components/ramadan/fast-controls";
 import { PrayerRow } from "@/components/salah/prayer-row";
-import { PageHeader, Panel, Section } from "@/components/ui";
+import { asideLink, cx, PageHeader, Panel, Section } from "@/components/ui";
 import { daysBetween, daysUpTo, formatDate, hijriDate } from "@/lib/dates";
 import { daySummary, trackedFrom, tracks } from "@/lib/tracking";
 import { useAppState } from "@/state/app-state";
@@ -30,7 +30,7 @@ export function TodayScreen() {
   return (
     <>
       <PageHeader
-        title={isToday ? (name ? `${greeting()}, ${name}` : greeting()) : longDate}
+        title={isToday ? (name.trim() ? `${greeting()}, ${name.trim()}` : greeting()) : longDate}
         aside={<WeekStrip className="w-full sm:w-auto" />}
       >
         <p>{isToday && `${longDate}, `}{hijriDate(selected, hijriOffset)}</p>
@@ -38,20 +38,20 @@ export function TodayScreen() {
 
       <TodayPanel key={selected} />
 
-      <div className="mt-10 grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <div className="grid content-start gap-10">
+      <div className="mt-10 grid grid-cols-1 gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 content-start gap-10">
           <DailyGoals key={selected} date={selected} title={isToday ? "Goals for today" : "Goals"} />
-          <Section id="week" title="Your week" aside={<Link href="/progress" className="inline-flex min-h-7 items-center font-medium text-accent">See progress</Link>}>
-            <Matrix tracks={practices.length > 2 ? practices : [...prayers, ...practices.slice(1)]} days={daysUpTo(today, 7)} today={today} from={trackedFrom(data)} caption="Each practice over the past seven days" />
+          <Section id="week" title="Your week" aside={<Link href="/progress" className={cx(asideLink, "font-medium text-accent")}>See progress</Link>}>
+            <Matrix tracks={practices.length > 2 ? practices : [...prayers, ...practices.slice(1)]} days={daysUpTo(today, 7)} today={today} from={trackedFrom(data, today)} caption="Each practice over the past seven days" />
           </Section>
         </div>
-        <div className="grid content-start gap-10 max-lg:order-first">
+        <div className="grid grid-cols-1 content-start gap-10 max-lg:order-first">
           {ramadanDay && (
-            <Section id="fast" title="Fast and Taraweeh" aside={<Link href="/ramadan" className="hover:text-ink">Day {ramadanDay} of Ramadan</Link>}>
+            <Section id="fast" title="Fast and Taraweeh" aside={<Link href="/ramadan" className={cx(asideLink, "hover:text-ink")}>Day {ramadanDay} of Ramadan</Link>}>
               <FastControls date={selected} />
             </Section>
           )}
-          <QuranSection />
+          <QuranSection key={`quran-${selected}`} />
           <PracticeList />
         </div>
       </div>
@@ -73,7 +73,7 @@ function TodayPanel() {
 
   return (
     <Panel aria-label="The day" className="mt-6 overflow-hidden sm:mt-8">
-      <div className="grid gap-x-10 gap-y-6 px-5 pb-6 pt-6 sm:px-8 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="grid grid-cols-1 gap-x-10 gap-y-6 px-5 pb-6 pt-6 sm:px-8 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div className="flex min-w-0 flex-col justify-between gap-5 max-lg:order-last">
           <label className="block">
             <span className="text-[15px] text-panel-muted">My intention</span>
@@ -84,7 +84,7 @@ function TodayPanel() {
               className="-mx-2 mt-1 block w-[calc(100%+1rem)] resize-none rounded-lg [field-sizing:content] bg-transparent px-2 py-1 text-[clamp(1.35rem,1.1rem+1vw,1.75rem)] font-medium leading-snug tracking-[-0.02em] transition-colors placeholder:text-panel-muted hover:bg-white/5 focus:bg-white/5"
             />
           </label>
-          <dl className="flex justify-between gap-x-7 sm:justify-start">
+          <dl className={cx("gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-7", parts.length > 5 ? "grid grid-cols-3" : "flex flex-wrap")}>
             {parts.map((p) => (
               <div key={p.key} className="flex flex-col-reverse sm:flex-row sm:items-baseline sm:gap-2">
                 <dt className="text-[13px] text-panel-muted sm:text-[15px]">{p.label}</dt>

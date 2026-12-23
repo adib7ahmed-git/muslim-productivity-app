@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { BookOpen, CalendarDays, ChartNoAxesColumn, MoonStar, Settings, Sunrise, Target, type LucideIcon } from "lucide-react";
 import { Wordmark } from "@/components/brand/logo";
 import { Onboarding } from "@/components/onboarding/onboarding";
 import { cx, Segmented } from "@/components/ui";
+import { followSystem } from "@/lib/theme";
 import { AppStateProvider, useAppState } from "@/state/app-state";
 
 type Item = { href: string; label: string; icon: LucideIcon; also?: string };
@@ -25,6 +27,7 @@ const TABS: Item[] = NAV.filter((n) => n.href !== "/ramadan").map((n) => (n.href
 const OUTSIDE = ["/sign-in", "/sign-up", "/new-password"];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  useEffect(followSystem, []);
   return (
     <AppStateProvider>
       <Shell>{children}</Shell>
@@ -45,7 +48,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       </a>
 
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line px-3 pb-5 pt-7 md:flex">
-        <Link href="/" className="mx-3 w-fit rounded text-accent"><Wordmark className="h-9" /></Link>
+        <Link href="/" aria-label="NIYYAH, Today" className="mx-3 flex min-h-11 w-fit items-center rounded text-accent"><Wordmark className="h-9" /></Link>
         <nav aria-label="Main" className="mt-8 grid gap-0.5">
           {NAV.map((item) => <SideLink key={item.href} {...item} active={path === item.href} />)}
         </nav>
@@ -74,7 +77,12 @@ function Shell({ children }: { children: React.ReactNode }) {
             Not connected. Your changes are kept on this device and will be sent to your account when you are back online.
           </p>
         )}
-        {mode === "own" && unclaimed && (
+        {mode === "own" && syncStatus === "refused" && (
+          <p role="status" className="bg-sunken px-4 py-3 text-sm sm:px-8">
+            Something recorded here could not be saved to your account. It is still on this device.
+          </p>
+        )}
+        {mode === "own" && unclaimed === "ask" && (
           <div role="status" className="flex flex-wrap items-center justify-between gap-x-5 gap-y-1 bg-sunken px-4 py-2 text-sm sm:px-8">
             <p>This browser has entries from before you signed in.</p>
             <div className="flex gap-5 font-medium text-accent">
@@ -108,7 +116,7 @@ function SideLink({ href, label, icon: Icon, active }: Item & { active: boolean 
     <Link
       href={href} aria-current={active ? "page" : undefined}
       className={cx(
-        "flex min-h-10 items-center gap-3 rounded-lg px-3 text-[15px] transition-colors",
+        "flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] transition-colors",
         active ? "bg-accent-soft font-medium text-ink" : "text-muted hover:bg-sunken hover:text-ink",
       )}
     >
@@ -121,7 +129,7 @@ function SideLink({ href, label, icon: Icon, active }: Item & { active: boolean 
 function SampleBar() {
   const { mode, setMode } = useAppState();
   return (
-    <div className="mt-1 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-y border-line px-4 py-2 text-sm text-muted sm:px-8 md:mt-0 md:border-t-0">
+    <aside aria-label="Sample data" className="mt-1 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-y border-line px-4 py-2 text-sm text-muted sm:px-8 md:mt-0 md:border-t-0">
       <p>Sample data. Changes here are not saved.</p>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Segmented
@@ -131,6 +139,6 @@ function SampleBar() {
         />
         <button type="button" onClick={() => setMode("own")} className="min-h-11 rounded-lg font-medium text-accent">Use my own</button>
       </div>
-    </div>
+    </aside>
   );
 }

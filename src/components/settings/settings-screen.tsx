@@ -18,13 +18,19 @@ export function SettingsScreen() {
   const { user } = useAccount();
   const [confirming, setConfirming] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const eraseEverything = async () => {
+    setBusy(true);
+    setFailed(!(await eraseAll()));
+    setBusy(false);
+  };
 
   return (
     <div className="max-w-2xl">
       <PageHeader title="Settings" />
       <div className="mt-8 grid gap-10">
         <Section id="you" title="You">
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <label className="grid gap-2 text-sm text-muted">Name<input id="name" autoComplete="given-name" maxLength={40} value={name} onChange={(e) => update({ name: e.target.value })} className={cx(fieldClass, "min-h-12")} /></label>
             <label className="grid gap-2 text-sm text-muted">Daily Quran target<QuranTarget className={cx(fieldClass, "min-h-12")} /></label>
           </div>
@@ -54,10 +60,10 @@ export function SettingsScreen() {
           {confirming && (
             <div role="alert" className="mt-4 rounded-xl bg-sunken p-5">
               <p>Erase every record, goal and habit {user ? "in your account, on every device" : "in this browser"}? This cannot be undone.</p>
-              {failed && <p className="mt-2 text-muted">We could not reach your account, so nothing was erased. Try again when you are connected.</p>}
+              {failed && <p className="mt-2 text-muted">We could not reach your account, so not everything was erased. Try again when you are connected.</p>}
               <div className="mt-4 flex flex-wrap gap-2">
-                <Button onClick={async () => setFailed(!(await eraseAll()))}>Erase everything</Button>
-                <Button tone="quiet" onClick={() => setConfirming(false)}>Keep my data</Button>
+                <Button disabled={busy} onClick={eraseEverything}>Erase everything</Button>
+                <Button tone="quiet" disabled={busy} onClick={() => setConfirming(false)}>Keep my data</Button>
               </div>
             </div>
           )}

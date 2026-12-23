@@ -1,3 +1,4 @@
+import { SUNNAH } from "./content";
 import { addDays, daysUpTo, weekday, type DateKey } from "./dates";
 import { dayProgress, EMPTY_DAY, PRAYERS, ramadanDay } from "./progress";
 import type { AppData, Dhikr, Habit } from "./types";
@@ -6,8 +7,18 @@ const applies = (item: Dhikr | Habit, date: DateKey) =>
   date >= item.since && (!item.until || date < item.until) && (!("days" in item) || !item.days || item.days.includes(weekday(date)));
 
 export const dhikrOn = (data: AppData, date: DateKey) => data.dhikr.filter((d) => applies(d, date));
+
+const isPrayer = (h: Habit) => h.kind === "sunnah" && SUNNAH.some((p) => p.id === h.id || p.title === h.title);
+/** A sunnah prayer is not expected on an exempt day, but counts if it was recorded. */
+const expected = (data: AppData, h: Habit, date: DateKey) =>
+  applies(h, date) && !(data.logs[date]?.exempt && isPrayer(h) && !data.logs[date].habits?.[h.id]);
+
 export const habitsOn = (data: AppData, date: DateKey, kind?: Habit["kind"]) =>
-  data.habits.filter((h) => applies(h, date) && (!kind || h.kind === kind));
+  data.habits.filter((h) => expected(data, h, date) && (!kind || h.kind === kind));
+
+/** Every Ramadan the person has kept dates for. */
+export const seasons = (data: Pick<AppData, "ramadan" | "pastRamadans">) => [data.ramadan, ...data.pastRamadans];
+const inRamadan = (data: AppData, date: DateKey) => seasons(data).some((r) => ramadanDay(date, r) !== null);
 
 /** Changing the target never rewrites a day that has passed. */
 export const quranTargetOn = (data: AppData, date: DateKey) => data.logs[date]?.quranTarget ?? data.quranTarget;
@@ -17,13 +28,13 @@ export type Part = { key: "prayers" | "quran" | "fast" | "dhikr" | "habits" | "g
 /** Everything that counts towards one day, by kind. Kinds with nothing in them are left out. */
 export function daySummary(data: AppData, date: DateKey) {
   const log = data.logs[date] ?? EMPTY_DAY;
-  const inRamadan = ramadanDay(date, data.ramadan) !== null;
+  const prayed = PRAYERS.filter((p) => log.prayers[p]).length;
   const habits = habitsOn(data, date);
   const dhikr = dhikrOn(data, date);
   const goals = data.goals.filter((g) => g.date === date);
   const all: Part[] = [
-    { key: "prayers", label: "Prayers", done: PRAYERS.filter((p) => log.prayers[p]).length, total: log.exempt ? 0 : PRAYERS.length },
-    { key: "fast", label: "Fast", done: Number(log.fast === "kept"), total: Number(inRamadan && !log.exempt) },
+    { key: "prayers", label: "Prayers", done: prayed, total: log.exempt ? prayed : PRAYERS.length },
+    { key: "fast", label: "Fast", done: Number(log.fast === "kept"), total: Number(inRamadan(data, date) && !log.exempt) },
     { key: "quran", label: "Quran", done: Number(log.pages >= quranTargetOn(data, date)), total: 1 },
     { key: "dhikr", label: "Dhikr", done: dhikr.filter((d) => (log.dhikr?.[d.id] ?? 0) >= d.target).length, total: dhikr.length },
     { key: "habits", label: "Habits", done: habits.filter((h) => log.habits?.[h.id]).length, total: habits.length },
@@ -38,7 +49,7 @@ export function daySummary(data: AppData, date: DateKey) {
 /** Worship only: prayers, Quran, the Ramadan fast, dhikr and sunnah habits. */
 export function worshipProgress(data: AppData, date: DateKey) {
   const log = data.logs[date] ?? EMPTY_DAY;
-  const base = dayProgress(log, quranTargetOn(data, date), ramadanDay(date, data.ramadan) !== null);
+  const base = dayProgress(log, quranTargetOn(data, date), inRamadan(data, date));
   const dhikr = dhikrOn(data, date), sunnah = habitsOn(data, date, "sunnah");
   const done = base.done + dhikr.filter((d) => (log.dhikr?.[d.id] ?? 0) >= d.target).length + sunnah.filter((h) => log.habits?.[h.id]).length;
   const total = base.total + dhikr.length + sunnah.length;
@@ -50,25 +61,44 @@ export type Track = { id: string; label: string; on: (date: DateKey) => number |
 
 export function tracks(data: AppData): { prayers: Track[]; practices: Track[] } {
   const log = (date: DateKey) => data.logs[date] ?? EMPTY_DAY;
-  const lasting = (item: Dhikr | Habit, label: string, done: (date: DateKey) => boolean): Track => ({
-    id: item.id, label, on: (date) => (applies(item, date) ? Number(done(date)) : null),
-  });
   return {
-    prayers: PRAYERS.map((p) => ({ id: p, label: p, on: (date) => (log(date).exempt ? null : Number(Boolean(log(date).prayers[p]))) })),
+    prayers: PRAYERS.map((p) => ({ id: p, label: p, on: (date) => (log(date).prayers[p] ? 1 : log(date).exempt ? null : 0) })),
     practices: [
-      { id: "prayers", label: "Five prayers", on: (date) => (log(date).exempt ? null : PRAYERS.filter((p) => log(date).prayers[p]).length / PRAYERS.length) },
+      { id: "prayers", label: "Five prayers", on: (date) => { const n = PRAYERS.filter((p) => log(date).prayers[p]).length; return log(date).exempt && n < PRAYERS.length ? null : n / PRAYERS.length; } },
       { id: "quran", label: "Quran", on: (date) => Number(log(date).pages >= quranTargetOn(data, date)) },
-      ...data.dhikr.filter((d) => !d.until).map((d) => lasting(d, d.label, (date) => (log(date).dhikr?.[d.id] ?? 0) >= d.target)),
-      ...data.habits.filter((h) => !h.until).map((h) => lasting(h, h.title, (date) => Boolean(log(date).habits?.[h.id]))),
+      ...data.dhikr.filter((d) => !d.until).map((d) => ({ id: d.id, label: d.label, on: (date: DateKey) => (applies(d, date) ? Number((log(date).dhikr?.[d.id] ?? 0) >= d.target) : null) })),
+      ...data.habits.filter((h) => !h.until).map((h) => ({ id: h.id, label: h.title, on: (date: DateKey) => (expected(data, h, date) ? Number(Boolean(log(date).habits?.[h.id])) : null) })),
     ],
   };
 }
 
-/** The first day that counts: when the person joined, or earlier if they filled in earlier days. */
-export function trackedFrom(data: AppData): DateKey {
+/**
+ * Adds a practice, or changes one that has a past. The old version ends today under a new id
+ * and takes its records with it, so past days keep what applied to them.
+ */
+export function startPractice<T extends Habit | Dhikr>(data: AppData, field: "habits" | "dhikr", next: T, today: DateKey, archiveId: string): Partial<AppData> {
+  const list = data[field] as T[];
+  const old = list.find((x) => x.id === next.id);
+  if (!old) return { [field]: [...list, next] };
+  if (old.since >= today) return { [field]: list.map((x) => (x === old ? next : x)) };
+  const past = { ...old, id: archiveId, until: old.until && old.until < today ? old.until : today };
+  const logs = Object.fromEntries(Object.entries(data.logs).map(([date, log]) => {
+    const records = log[field];
+    if (date >= today || !records || !(next.id in records)) return [date, log];
+    const { [next.id]: value, ...others } = records;
+    return [date, { ...log, [field]: { ...others, [archiveId]: value } }];
+  }));
+  return { [field]: [...list.map((x) => (x === old ? { ...next, since: today } : x)), past], logs };
+}
+
+/**
+ * The first day that counts: when the person joined, or earlier if they filled in earlier days.
+ * Never after today, which flying west across the date line could otherwise cause.
+ */
+export function trackedFrom(data: AppData, today: DateKey = data.startedOn): DateKey {
   return Object.entries(data.logs).reduce(
     (first, [date, log]) => (date < first && (log.pages > 0 || PRAYERS.some((p) => log.prayers[p])) ? date : first),
-    data.startedOn,
+    data.startedOn < today ? data.startedOn : today,
   );
 }
 
@@ -102,7 +132,7 @@ export type Insight = { title: string; body: string };
 
 /** Plain observations about the period. Needs at least three days of records. */
 export function insights(data: AppData, today: DateKey, length: number): Insight[] {
-  const from = trackedFrom(data);
+  const from = trackedFrom(data, today);
   const days = daysUpTo(today, length);
   const { prayers, practices } = tracks(data);
   const rated = (list: Track[], over = days) =>

@@ -30,10 +30,10 @@ export function WorshipScreen() {
 
       <Panel aria-label="Five daily prayers" className="mt-6 pt-3 sm:mt-8"><PrayerRow /></Panel>
 
-      <div className="mt-10 grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
-        <QuranSection />
+      <div className="mt-10 grid grid-cols-1 gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+        <QuranSection key={`quran-${selected}`} />
         <Section id="prayer-week" title="Prayers this week">
-          <Matrix tracks={tracks(data).prayers} days={daysUpTo(today, 7)} today={today} from={trackedFrom(data)} caption="Each prayer over the past seven days" />
+          <Matrix tracks={tracks(data).prayers} days={daysUpTo(today, 7)} today={today} from={trackedFrom(data, today)} caption="Each prayer over the past seven days" />
         </Section>
       </div>
 

@@ -10,8 +10,8 @@ export const fieldClass = "min-h-11 min-w-0 rounded-lg border border-field bg-su
 export function PageHeader({ title, children, aside }: { title: string; children?: ReactNode; aside?: ReactNode }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
-      <div>
-        <h1 className="text-[clamp(1.75rem,1.3rem+1.8vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.03em]">{title}</h1>
+      <div className="min-w-0 max-w-full">
+        <h1 className="break-words text-[clamp(1.75rem,1.3rem+1.8vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.03em]">{title}</h1>
         {children && <div className="mt-2 text-muted">{children}</div>}
       </div>
       {aside}
@@ -127,11 +127,14 @@ export function CheckRow({ on, onChange, children, note }: { on: boolean; onChan
   return (
     <button type="button" role="checkbox" aria-checked={on} onClick={() => onChange(!on)} className="group flex min-h-12 w-full items-center gap-3.5 rounded-lg text-left">
       <Nuqta on={on} className="size-6" />
-      <span className={cx("min-w-0 flex-1 transition-colors", on && "text-muted")}>{children}</span>
-      {note && <span className="text-sm text-muted">{note}</span>}
+      <span className={cx("min-w-0 flex-1 break-words transition-colors", on && "text-muted")}>{children}</span>
+      {note && <span className="shrink-0 text-sm text-muted">{note}</span>}
     </button>
   );
 }
+
+/** A link beside a section's title, large enough to tap. */
+export const asideLink = "-my-2 inline-flex min-h-11 items-center";
 
 /** What a section says before there is anything in it. */
 export function Empty({ children, action }: { children: ReactNode; action?: ReactNode }) {
