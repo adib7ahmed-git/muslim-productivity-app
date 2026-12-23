@@ -21,7 +21,17 @@ Then open http://localhost:3000.
 | `npm test` | Tests dates, progress and Ramadan totals |
 | `npm run lint` | Checks code quality |
 | `npm run build` | Builds for production |
+| `npm run icons` | Redraws the app icons (needs Google Chrome) |
 | `npm run preview` | Bundles the screens into one HTML file, `preview/dist/index.html` |
+
+## Install it as an app
+
+The app can be installed from the browser, with its own icon and window.
+
+- **On this computer:** start it, open http://localhost:3000 in Chrome or Edge, and choose the install icon in the address bar. It opens only while the app is running.
+- **On a phone:** the app must first be hosted at an `https` address, for example on Vercel. Then use *Install app* in Chrome on Android, or *Share > Add to Home Screen* in Safari on iPhone.
+
+Without a connection it shows an offline page. It does not store worship data on the device.
 
 ## Where things are
 

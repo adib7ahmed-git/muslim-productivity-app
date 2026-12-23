@@ -57,7 +57,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </button>
         </aside>
 
-        <main className="mx-auto w-full max-w-5xl px-4 pb-28 pt-4 sm:px-8 md:pb-12 md:pt-6">
+        <main className="mx-auto w-full max-w-5xl px-4 pb-28 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8 md:pb-12 md:pt-6">
           <PreviewBar />
           {children}
         </main>
