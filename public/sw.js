@@ -1,6 +1,6 @@
 // Shows a friendly page when there is no connection. It stores only that page:
 // worship records are private, so no personal data is cached here.
-const CACHE = "offline-v1";
+const CACHE = "offline-v2";
 const PAGE = "/offline.html";
 
 self.addEventListener("install", (event) => {

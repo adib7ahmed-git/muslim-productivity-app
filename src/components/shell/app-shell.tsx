@@ -2,95 +2,116 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChartNoAxesColumn, ListTodo, Moon, Settings, Sun, SunMoon } from "lucide-react";
-import { Segmented } from "@/components/ui";
+import { BookOpen, CalendarDays, ChartNoAxesColumn, MoonStar, Settings, Sunrise, Target, type LucideIcon } from "lucide-react";
+import { Wordmark } from "@/components/brand/logo";
+import { Onboarding } from "@/components/onboarding/onboarding";
+import { cx, Segmented } from "@/components/ui";
 import { AppStateProvider, useAppState } from "@/state/app-state";
 
-const NAV = [
-  { href: "/", label: "Today", icon: Sun },
-  { href: "/ramadan", label: "Ramadan", icon: Moon },
+type Item = { href: string; label: string; icon: LucideIcon; also?: string };
+const NAV: Item[] = [
+  { href: "/", label: "Today", icon: Sunrise },
+  { href: "/worship", label: "Worship", icon: BookOpen },
+  { href: "/goals", label: "Goals", icon: Target },
+  { href: "/fasting", label: "Fasting", icon: CalendarDays },
+  { href: "/ramadan", label: "Ramadan", icon: MoonStar },
+  { href: "/progress", label: "Progress", icon: ChartNoAxesColumn },
 ];
-const LATER = [
-  { label: "Goals", icon: ListTodo },
-  { label: "Progress", icon: ChartNoAxesColumn },
-  { label: "Settings", icon: Settings },
-];
-
-function toggleTheme() {
-  const root = document.documentElement;
-  const dark = root.dataset.theme
-    ? root.dataset.theme === "dark"
-    : matchMedia("(prefers-color-scheme: dark)").matches;
-  root.dataset.theme = dark ? "light" : "dark";
-  try {
-    localStorage.setItem("theme", root.dataset.theme);
-  } catch {
-    // Storage can be blocked; the theme still changes for this visit.
-  }
-}
+const SETTINGS: Item = { href: "/settings", label: "Settings", icon: Settings };
+/** Five tabs fit a phone. Ramadan opens from the Fasting tab and from Today. */
+const TABS: Item[] = NAV.filter((n) => n.href !== "/ramadan").map((n) => (n.href === "/fasting" ? { ...n, also: "/ramadan" } : n));
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const path = usePathname();
   return (
     <AppStateProvider>
-      <div className="min-h-dvh md:grid md:grid-cols-[13.5rem_minmax(0,1fr)]">
-        <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line px-3 py-6 md:flex">
-          <p className="px-3 text-[15px] font-semibold leading-tight tracking-tight">Muslim Productivity</p>
-          <nav aria-label="Main" className="mt-7 grid gap-1">
-            {NAV.map(({ href, label, icon: Icon }) => (
-              <Link
-                key={href} href={href} aria-current={path === href ? "page" : undefined}
-                className="flex min-h-10 items-center gap-3 rounded-lg px-3 text-[15px] text-muted transition-colors hover:text-ink aria-[current]:bg-sunken aria-[current]:font-medium aria-[current]:text-ink"
-              >
-                <Icon size={18} strokeWidth={1.75} aria-hidden /> {label}
-              </Link>
-            ))}
-            {LATER.map(({ label, icon: Icon }) => (
-              <span key={label} className="flex min-h-10 items-center gap-3 px-3 text-[15px] text-muted opacity-70">
-                <Icon size={18} strokeWidth={1.75} aria-hidden /> {label}
-                <span className="ml-auto text-[13px]">Later</span>
-              </span>
-            ))}
-          </nav>
-          <button type="button" onClick={toggleTheme} className="mt-auto flex min-h-10 items-center gap-3 rounded-lg px-3 text-[15px] text-muted hover:text-ink">
-            <SunMoon size={18} strokeWidth={1.75} aria-hidden /> Light or dark
-          </button>
-        </aside>
-
-        <main className="mx-auto w-full max-w-5xl px-4 pb-28 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8 md:pb-12 md:pt-6">
-          <PreviewBar />
-          {children}
-        </main>
-
-        <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-3 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
-          {NAV.map(({ href, label, icon: Icon }) => (
-            <Link
-              key={href} href={href} aria-current={path === href ? "page" : undefined}
-              className="grid min-h-16 place-content-center justify-items-center gap-1 text-[13px] text-muted aria-[current]:font-medium aria-[current]:text-accent"
-            >
-              <Icon size={21} strokeWidth={1.75} aria-hidden /> {label}
-            </Link>
-          ))}
-          <button type="button" onClick={toggleTheme} className="grid min-h-16 place-content-center justify-items-center gap-1 text-[13px] text-muted">
-            <SunMoon size={21} strokeWidth={1.75} aria-hidden /> Theme
-          </button>
-        </nav>
-      </div>
+      <Shell>{children}</Shell>
     </AppStateProvider>
   );
 }
 
-/** Phase 1 only: lets a reviewer see both states of the app. */
-function PreviewBar() {
-  const { duringRamadan, showRamadan } = useAppState();
+function Shell({ children }: { children: React.ReactNode }) {
+  const path = usePathname();
+  const { onboarded, mode, saveFailed } = useAppState();
+  if (!onboarded) return <Onboarding />;
+
   return (
-    <div className="mb-7 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-muted">
-      <p>Design preview with sample data. Changes reset on reload.</p>
-      <Segmented
-        label="Preview date" value={duringRamadan ? "during" : "now"}
-        options={[{ value: "now", label: "Today" }, { value: "during", label: "During Ramadan" }]}
-        onChange={(v) => showRamadan(v === "during")}
-      />
+    <div className="min-h-dvh md:grid md:grid-cols-[14rem_minmax(0,1fr)]">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-30 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-3 focus:text-on-accent">
+        Skip to content
+      </a>
+
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line px-3 pb-5 pt-7 md:flex">
+        <Link href="/" className="mx-3 w-fit rounded text-accent"><Wordmark className="h-9" /></Link>
+        <nav aria-label="Main" className="mt-8 grid gap-0.5">
+          {NAV.map((item) => <SideLink key={item.href} {...item} active={path === item.href} />)}
+        </nav>
+        <nav aria-label="Account" className="mt-auto"><SideLink {...SETTINGS} active={path === "/settings"} /></nav>
+      </aside>
+
+      <div className="min-w-0">
+        <header className="flex items-center justify-between pl-4 pr-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:hidden">
+          <Link href="/" className="flex min-h-11 items-center gap-2.5 rounded text-accent">
+            <Wordmark className="h-8" />
+          </Link>
+          <Link href="/settings" aria-label="Settings" aria-current={path === "/settings" ? "page" : undefined} className="grid size-11 place-items-center rounded-lg text-muted aria-[current]:text-accent">
+            <Settings size={21} strokeWidth={1.75} aria-hidden />
+          </Link>
+        </header>
+
+        {mode !== "own" && <SampleBar />}
+        {saveFailed && (
+          <p role="alert" className="bg-sunken px-4 py-3 text-sm sm:px-8">
+            This browser is not letting NIYYAH save. Your changes will be lost when you close the page.
+          </p>
+        )}
+
+        <main id="main" key={path} className="mx-auto w-full max-w-[68rem] animate-enter px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-3 sm:px-8 md:pb-16 md:pt-9">
+          {children}
+        </main>
+      </div>
+
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+        {TABS.map(({ href, label, icon: Icon, also }) => (
+          <Link
+            key={href} href={href} aria-current={path === href || path === also ? "page" : undefined}
+            className="grid min-h-16 place-content-center justify-items-center gap-1 text-[13px] text-muted transition-colors aria-[current]:font-medium aria-[current]:text-accent"
+          >
+            <Icon size={21} strokeWidth={1.75} aria-hidden /> {label}
+          </Link>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+function SideLink({ href, label, icon: Icon, active }: Item & { active: boolean }) {
+  return (
+    <Link
+      href={href} aria-current={active ? "page" : undefined}
+      className={cx(
+        "flex min-h-10 items-center gap-3 rounded-lg px-3 text-[15px] transition-colors",
+        active ? "bg-accent-soft font-medium text-ink" : "text-muted hover:bg-sunken hover:text-ink",
+      )}
+    >
+      <Icon size={18} strokeWidth={1.75} aria-hidden /> {label}
+    </Link>
+  );
+}
+
+/** Shown while looking around with sample data, with the way back out. */
+function SampleBar() {
+  const { mode, setMode } = useAppState();
+  return (
+    <div className="mt-1 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-y border-line px-4 py-2 text-sm text-muted sm:px-8 md:mt-0 md:border-t-0">
+      <p>Sample data. Changes here are not saved.</p>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <Segmented
+          label="Sample date" value={mode === "sample-ramadan" ? "during" : "now"}
+          options={[{ value: "now", label: "Today" }, { value: "during", label: "During Ramadan" }]}
+          onChange={(v) => setMode(v === "during" ? "sample-ramadan" : "sample")}
+        />
+        <button type="button" onClick={() => setMode("own")} className="min-h-11 rounded-lg font-medium text-accent">Use my own</button>
+      </div>
     </div>
   );
 }
