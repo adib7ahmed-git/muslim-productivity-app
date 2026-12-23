@@ -13,6 +13,14 @@ export type DayLog = {
   taraweeh?: boolean;
   /** Prayer and fasting do not count towards progress on an exempt day. */
   exempt?: boolean;
+  /** One line the person writes for the day. */
+  intention?: string;
+  /** Planned ahead on the fasting calendar. */
+  fastIntended?: boolean;
+  /** Counts by dhikr id. */
+  dhikr?: Record<string, number>;
+  /** Completed habits by habit id. */
+  habits?: Record<string, boolean>;
 };
 
 export type RamadanSettings = { start: DateKey; length: 29 | 30 };

@@ -11,14 +11,15 @@ const js = await build({
 });
 execFileSync("npx", ["tailwindcss", "-i", "src/app/globals.css", "-o", "preview/dist/app.css", "--minify"], { stdio: "inherit" });
 
-const font = readFileSync("node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2").toString("base64");
+const font = (name) => readFileSync(`src/app/fonts/${name}.woff2`).toString("base64");
+const face = (family, name) => `@font-face{font-family:${family};src:url(data:font/woff2;base64,${font(name)}) format("woff2");font-weight:400 700}`;
 const css = readFileSync("preview/dist/app.css", "utf8");
 const script = js.outputFiles[0].text.replaceAll("</script", "<\\/script");
 writeFileSync("preview/dist/index.html", `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Muslim productivity preview</title>
-<meta name="claude:search" content="A clickable design preview of a habit tracking web app with sample data. A person ticks five daily prayers, counts Quran pages, manages daily goals and records Ramadan fasts and Taraweeh on a grid of moon phases. Clean neutral dashboard with a deep green accent, in light and dark. Also known as a prayer tracker, Ramadan tracker or habit tracker mock-up.">
+<html lang="en"><head><meta charset="utf-8"><title>NIYYAH preview</title>
+<meta name="claude:search" content="A working preview of NIYYAH, a prayer, Quran, habit and goal tracking web app. A person sets a daily intention, ticks five prayers, counts dhikr, plans goals, records fasts on a calendar and sees streaks and progress charts. Deep forest green and warm ivory, in light and dark. Also known as a Muslim habit tracker or Ramadan tracker.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>@font-face{font-family:Geist;src:url(data:font/woff2;base64,${font}) format("woff2");font-weight:100 900}:root{--font-geist-sans:Geist}
+<style>${face("Instrument", "instrument-sans")}${face("Naskh", "noto-naskh-arabic")}:root{--font-instrument:Instrument;--font-naskh:Naskh}
 ${css}</style>
 <script>if(!document.documentElement.dataset.theme)document.documentElement.dataset.theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"</script>
 </head><body class="antialiased"><div id="root"></div><script>${script}</script></body></html>`);

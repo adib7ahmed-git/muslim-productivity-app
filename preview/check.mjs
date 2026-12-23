@@ -1,30 +1,176 @@
-// Opens the built preview at desktop and phone sizes and saves screenshots.
-import { chromium } from "playwright-core";
+// Uses NIYYAH the way a person would, at phone and desktop sizes in both themes, and
+// saves screenshots. Checks the built preview, or a running app: BASE_URL=http://localhost:3000.
+import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
-const out = process.argv[2] ?? "preview/dist";
+import { chromium } from "playwright-core";
+
+const out = process.argv[2] ?? "preview/dist/shots";
 mkdirSync(out, { recursive: true });
-const browser = await chromium.launch({ channel: "chrome", args: ["--no-sandbox"] });
-const file = "file://" + process.cwd() + "/preview/dist/index.html";
-const sizes = { desktop: [1280, 900], phone: [375, 800] };
-await Promise.all(Object.entries(sizes).flatMap(([size, [width, height]]) => ["light", "dark"].map(async (scheme) => {
-  const page = await browser.newPage({ viewport: { width, height }, colorScheme: scheme });
-  page.on("pageerror", (e) => console.log("ERROR", size, scheme, e.message));
-  await page.goto(file);
-  const shot = (n) => page.screenshot({ path: `${out}/${size}-${scheme}-${n}.png`, fullPage: true });
-  await page.getByRole("heading", { level: 1 }).waitFor();
-  await page.waitForTimeout(600); await shot("today");
-  await page.getByRole("button", { name: "Asr" }).click();
+const base = process.env.BASE_URL ?? `file://${process.cwd()}/preview/dist/index.html`;
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome", args: ["--no-sandbox"] });
+const sizes = { desktop: { width: 1360, height: 900 }, phone: { width: 375, height: 812 } };
+
+async function run(size, scheme) {
+  const context = await browser.newContext({ viewport: sizes[size], colorScheme: scheme, reducedMotion: "reduce", serviceWorkers: "block", hasTouch: size === "phone" });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+
+  const button = (name, exact = true) => page.getByRole("button", { name, exact });
+  const box = (name) => page.getByRole("checkbox", { name, exact: true });
+  const see = (text) => page.getByText(text, { exact: true }).first().waitFor({ timeout: 5000 });
+  const go = async (name) => {
+    if (name === "Ramadan" && size === "phone") await go("Fasting");
+    await page.getByRole("link", { name, exact: true }).locator("visible=true").first().click();
+    await page.waitForTimeout(150);
+  };
+  const shot = async (name) => {
+    await page.waitForTimeout(150);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    assert(overflow <= 0, `${name} is ${overflow}px too wide`);
+    await page.screenshot({ path: `${out}/${size}-${scheme}-${name}.png`, fullPage: true });
+  };
+
+  // First visit.
+  await page.goto(base);
+  await shot("welcome");
+  await button("Begin").click();
+  await page.getByLabel("Your name").fill("Maryam");
+  await button("Continue").click();
+  await button("4 pages").click();
+  await page.getByRole("checkbox", { name: /^Witr prayer/ }).click();
+  await page.getByRole("checkbox", { name: /^SubhanAllah, 33/ }).click();
+  await shot("onboarding");
+  await button("Continue").click();
+  await page.getByLabel("Today's intention").fill("Be present in every prayer");
+  await button("Start my day").click();
+  await page.getByRole("heading", { level: 1, name: /Maryam/ }).waitFor();
+
+  // Today: five prayers, 4 pages of Quran, one dhikr and one habit.
+  await see("0 of 8 done");
+  await shot("today-new");
+  await button("Fajr").click();
+  await button("Asr").click();
+  await see("2 of 5 prayed");
+  await button("Asr").click();
+  await see("1 of 5 prayed");
+  for (let i = 0; i < 4; i++) await button("One page more").click();
+  await box("Witr prayer").click();
+  await see("3 of 8 done");
   await page.getByPlaceholder("Add a goal").fill("Test goal");
-  await page.getByRole("button", { name: "Add", exact: true }).click();
-  await page.getByRole("button", { name: "Delete Test goal" }).click();
-  await page.getByRole("button", { name: "Undo" }).click();
-  console.log(size, scheme, "goal restored", await page.getByRole("button", { name: "Delete Test goal" }).count(), "| prayed:", await page.getByText("of 5 prayed").innerText());
-  await page.getByRole("button", { name: "During Ramadan" }).click();
-  await page.waitForTimeout(600); await shot("today-ramadan");
-  await page.getByRole("link", { name: "Ramadan", exact: true }).click();
-  await page.getByRole("button", { name: /^Day 12,/ }).waitFor();
-  await page.getByRole("button", { name: "Fasted", exact: true }).click();
-  await page.waitForTimeout(400); await shot("ramadan");
-  console.log(size, scheme, await page.getByRole("heading", { name: /fasts kept/ }).innerText(), "| overflow px:", await page.evaluate(() => document.documentElement.scrollWidth - innerWidth));
-})));
+  await page.getByLabel("Priority", { exact: true }).selectOption("high");
+  await button("Add").first().click();
+  await see("High priority");
+  await button("Delete Test goal").click();
+  await button("Undo").click();
+  await box("Test goal").click();
+  await see("4 of 9 done");
+  await page.getByRole("switch", { name: "Exempt day" }).click();
+  await see("3 of 4 done");
+  await page.getByRole("switch", { name: "Exempt day" }).click();
+  await see("4 of 9 done");
+
+  // Yesterday can be corrected without touching today.
+  await page.getByRole("group", { name: "Choose a day" }).getByRole("button").nth(5).click();
+  await see("0 of 5 prayed");
+  await button("Isha").click();
+  await see("1 of 5 prayed");
+  await button("Back to today").click();
+  await see("4 of 9 done");
+
+  // Everything is still there after a reload.
+  await page.reload();
+  await see("4 of 9 done");
+  assert.equal(await page.getByLabel("My intention").inputValue(), "Be present in every prayer");
+
+  await go("Worship");
+  const count = page.getByRole("button", { name: /^Count SubhanAllah/ });
+  for (let i = 0; i < 33; i++) await count.click();
+  await see("Complete");
+  await button("Astaghfirullah, 100").click();
+  await button("Remove Astaghfirullah").click();
+  await button("Undo").click();
+  await page.getByRole("button", { name: /^Count Astaghfirullah/ }).waitFor();
+  await button("Add Duha prayer").click();
+  await page.getByRole("checkbox", { name: /^Duha prayer/ }).last().click();
+  await shot("worship");
+
+  await go("Goals");
+  await page.getByPlaceholder("Add a habit").fill("Read before bed");
+  await button("Mon").click();
+  await page.getByPlaceholder("Add a habit").press("Enter");
+  await button("Remove Read before bed").waitFor();
+  await page.getByPlaceholder("Add a long-term goal").fill("Read 3 books");
+  await page.getByLabel("Number of steps").fill("3");
+  await page.getByPlaceholder("Add a long-term goal").press("Enter");
+  for (let i = 0; i < 3; i++) await button("One step forward on Read 3 books").click();
+  await see("Reached, alhamdulillah");
+  await button("Tomorrow").click();
+  await page.getByPlaceholder("Add a goal").fill("Plan the week");
+  await page.getByPlaceholder("Add a goal").press("Enter");
+  await box("Plan the week").waitFor();
+  await shot("goals");
+
+  await go("Fasting");
+  await button("I fasted today").click();
+  await button("Undo this fast").waitFor();
+  await page.getByRole("region", { name: "Coming up" }).getByRole("button").first().click();
+  await button("I intend to fast").click();
+  await button("Remove intention").waitFor();
+  await see("Intended");
+  await button("Next month").click();
+  await button("Previous month").click();
+  await shot("fasting");
+
+  await go("Ramadan");
+  await page.getByLabel("First day of fasting").fill("2027-02-09");
+  await see("Expected to begin Tuesday 9 February, subject to moon sighting");
+  await button("29 days").click();
+  assert.equal(await page.getByRole("button", { name: /^Day \d+,/ }).count(), 29);
+
+  await go("Progress");
+  await button("30 days").click();
+  await shot("progress-new");
+
+  await go("Settings");
+  await button("Dark").click();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "dark");
+  await button("System").click();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), scheme);
+  await shot("settings");
+
+  // Sample data never replaces the person's own.
+  await button("Look at sample data").click();
+  await go("Today");
+  await page.getByRole("heading", { level: 1, name: /Yusuf/ }).waitFor();
+  await shot("today");
+  await go("Progress");
+  await shot("progress");
+  await button("During Ramadan").click();
+  await go("Ramadan");
+  await page.getByRole("heading", { level: 1, name: "Day 12 of Ramadan" }).waitFor();
+  await button("Fasted").click();
+  await see("11 fasts kept");
+  await button("Prayed Taraweeh").click();
+  await shot("ramadan");
+  await button("Use my own").click();
+  await go("Today");
+  await page.getByRole("heading", { level: 1, name: /Maryam/ }).waitFor();
+
+  await go("Settings");
+  await button("Erase my data").click();
+  await button("Erase everything").click();
+  await button("Begin").waitFor();
+  await page.reload();
+  await button("Begin").waitFor();
+
+  assert.deepEqual(errors, []);
+  await context.close();
+  console.log("Passed:", size, scheme);
+}
+
+const results = await Promise.allSettled(Object.keys(sizes).flatMap((size) => ["light", "dark"].map((scheme) =>
+  run(size, scheme).catch((e) => { throw new Error(`${size} ${scheme}: ${e.message}\n${e.stack?.split("\n").find((l) => l.includes("check.mjs")) ?? ""}`); }))));
 await browser.close();
+for (const r of results) if (r.status === "rejected") { console.error("FAILED", r.reason.message); process.exitCode = 1; }
