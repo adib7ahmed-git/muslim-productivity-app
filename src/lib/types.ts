@@ -11,6 +11,7 @@ export type Goal = {
   priority: Priority;
   deadline?: DateKey;
   done: boolean;
+  doneAt?: string;
 };
 
 /** A longer goal that is reached in counted steps, such as 3 of 12 books. */

@@ -2,7 +2,7 @@
 
 **Live with intention.** NIYYAH (نِيَّة, "intention") brings prayer, Quran, dhikr, habits, goals and fasting into one calm place. Built with Next.js 16, TypeScript and Tailwind CSS.
 
-**Status: works in one browser, accounts come next.** What you record is saved in the browser you use. Sign-in and the Supabase database come in phases 2 and 3.
+**Status: accounts work, private beta next.** Entries are saved to the person's account, or in the browser when they have none.
 
 ## Run it
 
@@ -25,6 +25,18 @@ Then open http://localhost:3000. On Windows, double-clicking `start-app.cmd` sta
 | `npm run preview` | Bundles the screens into one HTML file, `preview/dist/index.html` |
 | `npm run check` | Uses the preview like a person would, on phone and desktop, light and dark (needs Google Chrome) |
 
+## Accounts
+
+Accounts are off until the app knows your Supabase project.
+
+1. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key. Never use the secret key.
+2. In a new project, run the file in `supabase/migrations` in the SQL Editor.
+3. In **Authentication > URL Configuration**, add `http://localhost:3000/**` to the redirect URLs, and later the live address.
+
+Supabase's built-in email only reaches members of your Supabase team, a few times an hour. Set up your own email sender (custom SMTP) before inviting anyone.
+
+`supabase/tests/run.sh` proves that accounts cannot see each other's data. Run it on an empty local database, never the real one.
+
 ## Install it as an app
 
 The app can be installed from the browser, with its own icon and window.
@@ -40,7 +52,9 @@ Without a connection it shows an offline page. The offline page never contains p
 - `src/app`: pages, fonts, and the design tokens in `globals.css`
 - `src/components`: one folder per feature, with the logo in `brand` and shared parts in `ui.tsx`
 - `src/lib`: rules for dates, progress, streaks and fasting days, with tests. `content.ts` holds suggested practices and their sources
-- `src/state`: `useAppState()`, which every screen reads and writes through, plus browser storage and sample data. Supabase replaces the storage behind the same hook
+- `src/state`: `useAppState()`, which every screen reads and writes through. `sync.ts` keeps the account up to date, `rows.ts` translates to the database tables, `storage.ts` is the copy in the browser
+- `src/lib/supabase`, `src/proxy.ts`: the connection and the session
+- `supabase`: the database tables, their privacy rules and tests
 
 ## Rules for this project
 

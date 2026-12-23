@@ -9,6 +9,9 @@ export const dhikrOn = (data: AppData, date: DateKey) => data.dhikr.filter((d) =
 export const habitsOn = (data: AppData, date: DateKey, kind?: Habit["kind"]) =>
   data.habits.filter((h) => applies(h, date) && (!kind || h.kind === kind));
 
+/** Changing the target never rewrites a day that has passed. */
+export const quranTargetOn = (data: AppData, date: DateKey) => data.logs[date]?.quranTarget ?? data.quranTarget;
+
 export type Part = { key: "prayers" | "quran" | "fast" | "dhikr" | "habits" | "goals"; label: string; done: number; total: number };
 
 /** Everything that counts towards one day, by kind. Kinds with nothing in them are left out. */
@@ -21,7 +24,7 @@ export function daySummary(data: AppData, date: DateKey) {
   const all: Part[] = [
     { key: "prayers", label: "Prayers", done: PRAYERS.filter((p) => log.prayers[p]).length, total: log.exempt ? 0 : PRAYERS.length },
     { key: "fast", label: "Fast", done: Number(log.fast === "kept"), total: Number(inRamadan && !log.exempt) },
-    { key: "quran", label: "Quran", done: Number(log.pages >= data.quranTarget), total: 1 },
+    { key: "quran", label: "Quran", done: Number(log.pages >= quranTargetOn(data, date)), total: 1 },
     { key: "dhikr", label: "Dhikr", done: dhikr.filter((d) => (log.dhikr?.[d.id] ?? 0) >= d.target).length, total: dhikr.length },
     { key: "habits", label: "Habits", done: habits.filter((h) => log.habits?.[h.id]).length, total: habits.length },
     { key: "goals", label: "Goals", done: goals.filter((g) => g.done).length, total: goals.length },
@@ -35,7 +38,7 @@ export function daySummary(data: AppData, date: DateKey) {
 /** Worship only: prayers, Quran, the Ramadan fast, dhikr and sunnah habits. */
 export function worshipProgress(data: AppData, date: DateKey) {
   const log = data.logs[date] ?? EMPTY_DAY;
-  const base = dayProgress(log, data.quranTarget, ramadanDay(date, data.ramadan) !== null);
+  const base = dayProgress(log, quranTargetOn(data, date), ramadanDay(date, data.ramadan) !== null);
   const dhikr = dhikrOn(data, date), sunnah = habitsOn(data, date, "sunnah");
   const done = base.done + dhikr.filter((d) => (log.dhikr?.[d.id] ?? 0) >= d.target).length + sunnah.filter((h) => log.habits?.[h.id]).length;
   const total = base.total + dhikr.length + sunnah.length;
@@ -54,7 +57,7 @@ export function tracks(data: AppData): { prayers: Track[]; practices: Track[] } 
     prayers: PRAYERS.map((p) => ({ id: p, label: p, on: (date) => (log(date).exempt ? null : Number(Boolean(log(date).prayers[p]))) })),
     practices: [
       { id: "prayers", label: "Five prayers", on: (date) => (log(date).exempt ? null : PRAYERS.filter((p) => log(date).prayers[p]).length / PRAYERS.length) },
-      { id: "quran", label: "Quran", on: (date) => Number(log(date).pages >= data.quranTarget) },
+      { id: "quran", label: "Quran", on: (date) => Number(log(date).pages >= quranTargetOn(data, date)) },
       ...data.dhikr.filter((d) => !d.until).map((d) => lasting(d, d.label, (date) => (log(date).dhikr?.[d.id] ?? 0) >= d.target)),
       ...data.habits.filter((h) => !h.until).map((h) => lasting(h, h.title, (date) => Boolean(log(date).habits?.[h.id]))),
     ],

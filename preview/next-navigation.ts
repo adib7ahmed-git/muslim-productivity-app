@@ -11,3 +11,5 @@ const subscribe = (cb: () => void) => {
   return () => removeEventListener("hashchange", go);
 };
 export const usePathname = () => useSyncExternalStore(subscribe, () => toPath(location.hash));
+const router = { replace: (path: string) => { location.hash = toHash(path); } };
+export const useRouter = () => router;

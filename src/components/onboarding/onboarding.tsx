@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Mark, ProgressMark, Wordmark } from "@/components/brand/logo";
 import { Button, CheckRow, cx, fieldClass, SourceLink } from "@/components/ui";
 import { DHIKR, INTENTION, SUNNAH } from "@/lib/content";
+import { useAccount } from "@/state/account";
 import { useAppState } from "@/state/app-state";
 
 const STEPS = 4;
@@ -13,6 +15,7 @@ const TARGETS = [1, 2, 4, 10, 20];
 /** First visit: a welcome, then a name, a few practices and a first intention. */
 export function Onboarding() {
   const { today, update, updateLog, setMode } = useAppState();
+  const { client, user } = useAccount();
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
   const [pages, setPages] = useState(2);
@@ -56,6 +59,9 @@ export function Onboarding() {
               <Button tone="panel" onClick={() => next()} className="min-h-13 px-7 text-base">Begin</Button>
               <Button onClick={() => setMode("sample")} className="min-h-13 bg-white/10 px-7 text-base text-on-panel hover:bg-white/15 hover:opacity-100">Look around first</Button>
             </div>
+            {client && !user && (
+              <p className="mt-5 text-panel-muted">Already have an account? <Link href="/sign-in" className="inline-block py-2.5 font-medium text-on-panel underline decoration-panel-line underline-offset-4">Sign in</Link></p>
+            )}
           </div>
           <p className="max-w-[46ch] text-sm leading-relaxed text-panel-muted max-lg:hidden">
             <span lang="ar" dir="rtl" className="mb-1 block w-fit font-arabic text-xl text-on-panel">{INTENTION.arabic}</span>
@@ -116,7 +122,7 @@ export function Onboarding() {
         )}
         <div className="sticky bottom-0 mt-auto bg-canvas pb-2 pt-6">
           <Button type="submit" className="min-h-13 w-full text-base">{step === STEPS - 1 ? "Start my day" : "Continue"}</Button>
-          {step === STEPS - 1 && <p className="mt-3 text-center text-sm text-muted">Everything you record stays in this browser.</p>}
+          {step === STEPS - 1 && <p className="mt-3 text-center text-sm text-muted">{user ? "Everything you record is saved to your account." : "Everything you record stays in this browser."}</p>}
         </div>
       </form>
     </main>

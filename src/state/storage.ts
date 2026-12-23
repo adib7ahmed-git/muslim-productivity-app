@@ -1,7 +1,12 @@
 import { toKey, type DateKey } from "@/lib/dates";
 import type { AppData } from "@/lib/types";
 
-const KEY = "niyyah:v1";
+/** Entries made without an account. Signed-in people have a key of their own. */
+const BROWSER = "niyyah:v1";
+const keyFor = (userId: string | null) => (userId ? `niyyah:account:${userId}` : BROWSER);
+
+/** `synced` is what the account last had, so unsent changes survive a closed page. */
+export type Saved = { data: AppData; synced: AppData | null };
 
 /** A new person's data: nothing recorded, no sample content. */
 export function emptyData(today: DateKey): AppData {
@@ -22,47 +27,51 @@ export function emptyData(today: DateKey): AppData {
   };
 }
 
-function parse(text: string | null): AppData | null {
-  if (!text) return null;
-  const saved = JSON.parse(text) as AppData;
+function check(saved: AppData): AppData {
   if (saved?.version !== 1 || typeof saved.logs !== "object") throw new Error("Unknown format");
   return { ...emptyData(toKey(new Date())), ...saved };
 }
 
-export function load(): AppData | null {
+export function load(userId: string | null): Saved | null {
+  const key = keyFor(userId);
   let text: string | null = null;
   try {
-    text = localStorage.getItem(KEY);
-    return parse(text);
+    text = localStorage.getItem(key);
+    if (!text) return null;
+    if (!userId) return { data: check(JSON.parse(text)), synced: null };
+    const { data, synced } = JSON.parse(text) as { data: AppData; synced: AppData | "same" };
+    const checked = check(data);
+    return { data: checked, synced: synced === "same" ? checked : check(synced) };
   } catch {
     // Keep a copy of anything unreadable, so that saving again never destroys it.
     try {
-      if (text) localStorage.setItem(`${KEY}:unreadable`, text);
+      if (text) localStorage.setItem(`${key}:unreadable`, text);
     } catch {}
     return null;
   }
 }
 
 /** Returns false when the browser refuses to store anything, as in some private windows. */
-export function save(data: AppData): boolean {
+export function save(userId: string | null, data: AppData, synced: AppData | null): boolean {
   try {
-    localStorage.setItem(KEY, JSON.stringify(data));
+    const value = userId ? { data, synced: synced === data ? "same" : synced } : data;
+    localStorage.setItem(keyFor(userId), JSON.stringify(value));
     return true;
   } catch {
     return false;
   }
 }
 
-export function erase() {
+export function erase(userId: string | null) {
   try {
-    localStorage.removeItem(KEY);
+    localStorage.removeItem(keyFor(userId));
   } catch {}
 }
 
 /** Calls back when another tab saves or erases, so two open tabs never disagree. */
-export function onOtherTab(callback: (data: AppData | null) => void) {
+export function onOtherTab(userId: string | null, callback: (saved: Saved | null) => void) {
   const listen = (event: StorageEvent) => {
-    if (event.key === KEY || event.key === null) callback(load());
+    if (event.key === keyFor(userId) || event.key === null) callback(load(userId));
   };
   addEventListener("storage", listen);
   return () => removeEventListener("storage", listen);

@@ -21,6 +21,9 @@ const SETTINGS: Item = { href: "/settings", label: "Settings", icon: Settings };
 /** Five tabs fit a phone. Ramadan opens from the Fasting tab and from Today. */
 const TABS: Item[] = NAV.filter((n) => n.href !== "/ramadan").map((n) => (n.href === "/fasting" ? { ...n, also: "/ramadan" } : n));
 
+/** Screens that stand alone, without navigation or onboarding. */
+const OUTSIDE = ["/sign-in", "/sign-up", "/new-password"];
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <AppStateProvider>
@@ -31,7 +34,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
 function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const { onboarded, mode, saveFailed } = useAppState();
+  const { onboarded, mode, saveFailed, syncStatus, unclaimed, claim } = useAppState();
+  if (OUTSIDE.includes(path)) return children;
   if (!onboarded) return <Onboarding />;
 
   return (
@@ -63,6 +67,21 @@ function Shell({ children }: { children: React.ReactNode }) {
           <p role="alert" className="bg-sunken px-4 py-3 text-sm sm:px-8">
             This browser is not letting NIYYAH save. Your changes will be lost when you close the page.
           </p>
+        )}
+
+        {mode === "own" && syncStatus === "waiting" && (
+          <p role="status" className="bg-sunken px-4 py-3 text-sm sm:px-8">
+            Not connected. Your changes are kept on this device and will be sent to your account when you are back online.
+          </p>
+        )}
+        {mode === "own" && unclaimed && (
+          <div role="status" className="flex flex-wrap items-center justify-between gap-x-5 gap-y-1 bg-sunken px-4 py-2 text-sm sm:px-8">
+            <p>This browser has entries from before you signed in.</p>
+            <div className="flex gap-5 font-medium text-accent">
+              <button type="button" onClick={() => void claim(true)} className="min-h-11 rounded-lg">Add to my account</button>
+              <button type="button" onClick={() => void claim(false)} className="min-h-11 rounded-lg">Not now</button>
+            </div>
+          </div>
         )}
 
         <main id="main" key={path} className="mx-auto w-full max-w-[68rem] animate-enter px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-3 sm:px-8 md:pb-16 md:pt-9">

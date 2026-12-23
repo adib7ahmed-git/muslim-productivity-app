@@ -19,6 +19,8 @@ export type DayLog = {
   fastIntended?: boolean;
   /** Counts by dhikr id. */
   dhikr?: Record<string, number>;
+  /** The Quran target on this day, kept when the target changes later. */
+  quranTarget?: number;
   /** Completed habits by habit id. */
   habits?: Record<string, boolean>;
 };
