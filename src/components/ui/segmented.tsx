@@ -29,7 +29,16 @@ export function Drop({ className }: { className?: string }) {
       drop.style.transform = `translateX(${on.offsetLeft}px)`;
     };
     place();
-    const watch = new ResizeObserver(place);
+    // It slides to another choice, but keeps up at once when the bar itself changes size.
+    let width = bar.offsetWidth;
+    const watch = new ResizeObserver(() => {
+      if (bar.offsetWidth === width) return;
+      width = bar.offsetWidth;
+      drop.style.transition = "none";
+      place();
+      void drop.offsetWidth;
+      drop.style.transition = "";
+    });
     watch.observe(bar);
     return () => watch.disconnect();
   });
