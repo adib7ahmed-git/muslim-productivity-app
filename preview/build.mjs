@@ -19,7 +19,7 @@ const cities = readFileSync("public/data/cities.json", "utf8").replaceAll("<", "
 const script = js.outputFiles[0].text.replaceAll("</script", "<\\/script");
 writeFileSync("preview/dist/index.html", `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>NIYYAH preview</title>
-<meta name="claude:search" content="A working preview of NIYYAH, a prayer, Quran, habit and goal tracking web app. A person sets a daily intention, ticks five prayers, counts dhikr, plans goals, records fasts on a calendar and sees streaks and progress charts. Deep forest green and warm ivory, in light and dark. Also known as a Muslim habit tracker or Ramadan tracker.">
+<meta name="claude:search" content="A working preview of NIYYAH, a prayer, Quran, habit and goal tracking web app. A person sets a daily intention, ticks five prayers, counts dhikr, plans goals, records fasts on a calendar, sees streaks and progress charts, and reads a draft article on hadith at three depths. Deep forest green and warm ivory, in light and dark. Also known as a Muslim habit tracker or Ramadan tracker.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>${face("Instrument", "instrument-sans")}${face("Naskh", "noto-naskh-arabic")}:root{--font-instrument:Instrument;--font-naskh:Naskh}
 ${css}</style>
