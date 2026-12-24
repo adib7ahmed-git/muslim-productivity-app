@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { Button, Field, Input, Notice, textAction } from "@/components/ui";
 import { useAccount } from "@/state/account";
 import { useAppState } from "@/state/app-state";
+import { keptInvitation } from "@/state/circles";
+import { JOIN } from "@/components/shell/nav";
 import { Frame } from "./frame";
 import { explain, MIN_PASSWORD, TOO_LONG, tooLong } from "./messages";
 
@@ -31,7 +33,7 @@ export function SignInScreen({ start = "sign-in" }: { start?: View }) {
   const [sent, setSent] = useState(false);
   const [problem, setProblem] = useState(() => PROBLEMS[new URLSearchParams(location.search).get("problem") ?? ""] ?? "");
 
-  useEffect(() => { if (user) router.replace("/"); }, [user, router]);
+  useEffect(() => { if (user) router.replace(keptInvitation() ? JOIN : "/"); }, [user, router]);
 
   if (!client) return <Frame title="Accounts are not set up" lead="This copy of NIYYAH has no Supabase details yet. See the README for how to add them."><span /></Frame>;
 

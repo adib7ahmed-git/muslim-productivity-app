@@ -107,9 +107,35 @@ Readers can ask Claude about an article that explains. It is given that article 
 
 NIYYAH does not store questions or answers, except in a report that someone chooses to send. Anthropic keeps them for 30 days. Say so in the privacy policy before switching it on.
 
+## The Accountability Circle
+
+Small private groups that keep goals together: shared goals, challenges, check-ins, encouragement and a feed. An account is needed.
+
+**Set it up once:** run `supabase/migrations/20261227000000_circles.sql` in the SQL Editor. Until then the Circles page says that they are not switched on, and nothing else changes. The file only adds tables and functions.
+
+What to know:
+
+- **Nothing is shared by itself.** What someone records in the rest of the app never reaches a Circle. Each check-in is private, "met a goal" without saying which, or shared, and a new member starts with private. A reflection is always private. Only shared check-ins count in a total.
+- **Nobody is ranked.** Members are listed by name, and the app shows no comparison between them.
+- **Access:** no table can be read or written from the app. Everything goes through functions that check who asks and what their role is. A new function has to be listed at the end of the migration, or nobody can call it.
+- **Roles:** the creator does everything, a moderator looks after requests, challenges, reports and members, a member takes part. When the creator leaves, a moderator, or else the longest member, takes over. The last one to leave deletes the Circle.
+- **Leaving**, being removed or deleting the account deletes what that person wrote and recorded there. Words that someone reported stay in the report.
+- **Invitations** are a link or code that expires, or an address. No email is sent: the invitation waits in the app for whoever confirmed that address. It never says if an address has an account.
+- **Notifications** are inside the app only. There is no push and no email.
+- **The feed** is asked for again after each action, on coming back, and every minute. It is not live.
+- **Limits:** 30 members in a Circle, 20 Circles for a person, 20 open challenges in a Circle.
+
+Moderators handle reports in their Circle. Nobody sees a report about themselves. A report about a whole Circle reaches only you, in the SQL Editor, so look there now and then:
+
+```sql
+select * from circle_reports order by created_at desc;
+```
+
+Members now see things about each other, so say so in the privacy policy before inviting people.
+
 ## Tests
 
-`npm test` checks the rules (dates, streaks, Ramadan, joining entries, syncing). `npm run e2e` runs the main journeys and a regression test for each serious defect found so far, in a real browser against a real but local Supabase. It refuses to run against anything else.
+`npm test` checks the rules (dates, streaks, Ramadan, joining entries, syncing, Circles). `npm run e2e` runs the main journeys and a regression test for each serious defect found so far, in a real browser against a real but local Supabase. It refuses to run against anything else.
 
 ```bash
 npx supabase start            # needs Docker; prints the local address and key
@@ -119,7 +145,7 @@ npx playwright install chromium   # and psql, to give test accounts their roles 
 npm run e2e
 ```
 
-GitHub runs all of this for every pull request (`.github/workflows/tests.yml`).
+GitHub runs all of this for every pull request, and the Circles in Safari's engine too (`.github/workflows/tests.yml`).
 
 ## Install it as an app
 
@@ -138,6 +164,7 @@ Without a connection it shows an offline page. The offline page never contains p
 - `src/lib`: rules for dates, progress, streaks and fasting days, with tests. `content.ts` holds suggested practices, daily reflections and their sources. `briefing.ts` writes the briefing and `prayer-times.ts` the prayer times
 - `src/state`: `useAppState()`, which every screen reads and writes through. `sync.ts` keeps the account up to date, `rows.ts` translates to the database tables, `storage.ts` is the copy in the browser
 - `content/learn`, `src/lib/learn`, `src/components/learn`: Deeper Understanding, its content, its checks and its pages
+- `src/lib/circles`, `src/state/circles.ts`, `src/components/circles`: the Circles, their rules, what is loaded and their pages
 - `src/lib/supabase`, `src/proxy.ts`: the connection and the session
 - `supabase`: the database tables, their privacy rules and tests, and the email templates
 - `e2e`: the journeys and regressions that are tested in a browser

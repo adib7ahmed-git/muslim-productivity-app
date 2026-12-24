@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { BriefingSheet } from "@/components/briefing/briefing-sheet";
+import { CircleLine } from "@/components/circles/circle-line";
 import { DailyGoals } from "@/components/goals/daily-goals";
 import { QuranSection } from "@/components/quran/quran-section";
 import { FastControls } from "@/components/ramadan/fast-controls";
@@ -70,9 +71,12 @@ export function TodayScreen() {
           </>
         )}
         {isToday && (
-          <button type="button" aria-haspopup="dialog" onClick={() => setReading(true)} className="-mt-2 flex min-h-13 items-center justify-between gap-4 border-t border-line pt-2 text-left font-medium transition-colors hover:text-accent">
-            Daily briefing <ChevronRight size={18} aria-hidden className="text-muted" />
-          </button>
+          <div className="-mt-2">
+            <CircleLine />
+            <button type="button" aria-haspopup="dialog" onClick={() => setReading(true)} className="flex min-h-13 w-full items-center justify-between gap-4 border-t border-line text-left font-medium transition-colors hover:text-accent">
+              Daily briefing <ChevronRight size={18} aria-hidden className="text-muted" />
+            </button>
+          </div>
         )}
       </div>
       {reading && <BriefingSheet onClose={() => setReading(false)} />}

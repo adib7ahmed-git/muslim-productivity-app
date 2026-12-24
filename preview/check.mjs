@@ -24,6 +24,7 @@ async function run(size, scheme) {
   const go = async (name) => {
     if (size === "phone" && ["Prayer", "Quran", "Dhikr", "Fasting", "Ramadan"].includes(name)) await go("Worship");
     if (size === "phone" && name === "Settings") await go("Today");
+    if (size === "phone" && name === "Progress") await go("Goals");
     await page.getByRole("link", { name, exact: true }).locator("visible=true").first().click();
     await page.waitForTimeout(150);
   };

@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import type { ComponentType } from "react";
+import { CirclesScreen } from "@/components/circles/circles-screen";
 import { DhikrScreen } from "@/components/dhikr/dhikr-screen";
 import { FastingScreen } from "@/components/fasting/fasting-screen";
 import { GoalsScreen } from "@/components/goals/goals-screen";
@@ -18,7 +19,7 @@ import { drafts, library } from "@/lib/learn/drafts";
 import { usePathname } from "./next-navigation";
 
 const SCREENS: Record<string, ComponentType> = {
-  "/": TodayScreen, "/worship": WorshipScreen, "/prayer": PrayerScreen, "/quran": QuranScreen, "/dhikr": DhikrScreen, "/goals": GoalsScreen, "/fasting": FastingScreen,
+  "/": TodayScreen, "/worship": WorshipScreen, "/prayer": PrayerScreen, "/quran": QuranScreen, "/dhikr": DhikrScreen, "/goals": GoalsScreen, "/circles": CirclesScreen, "/fasting": FastingScreen,
   "/ramadan": RamadanScreen, "/progress": ProgressScreen, "/settings": SettingsScreen,
   "/learn": () => <LibraryScreen topics={drafts.map((d) => ({ ...summaryOf(d), draft: true }))} />,
   ...Object.fromEntries(drafts.map((d) => [`/learn/${d.slug}`, () => <ArticleScreen article={assemble(d, library, drafts)} />])),

@@ -20,8 +20,8 @@ begin
 end $$;
 
 select pg_temp.check_that(
-  (select count(*) = 21 and bool_and(relrowsecurity) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'),
-  'all 21 tables have Row Level Security');
+  (select count(*) = 37 and bool_and(relrowsecurity) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'),
+  'all 37 tables have Row Level Security');
 
 insert into auth.users values (:A), (:B);
 select pg_temp.check_that((select count(*) = 2 from public.profiles), 'signing up creates a profile');

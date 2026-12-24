@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { AddHabit } from "@/components/habits/add-habit";
 import { HabitTable } from "@/components/habits/habit-table";
+import { PROGRESS } from "@/components/shell/nav";
 import { Button, CheckRow, EditToggle, Empty, Group, Notice, PageHeader, Row, Section, Segmented, useToast } from "@/components/ui";
 import { addDays } from "@/lib/dates";
 import { habitsOn } from "@/lib/tracking";
@@ -28,7 +30,10 @@ export function GoalsScreen() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="relative mx-auto max-w-2xl">
+      <Link href={PROGRESS.href} aria-label={PROGRESS.label} className="absolute -right-2.5 -top-1 grid size-11 place-items-center rounded-full text-muted transition-colors hover:text-ink md:hidden">
+        <PROGRESS.icon size={22} strokeWidth={1.8} aria-hidden />
+      </Link>
       <PageHeader
         title="Goals"
         aside={<Segmented className="w-full @2xl:w-80" label="Day" value={day} onChange={setDay} options={[{ value: "yesterday", label: "Yesterday" }, { value: "today", label: "Today" }, { value: "tomorrow", label: "Tomorrow" }]} />}
