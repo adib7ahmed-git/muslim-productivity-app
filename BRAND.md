@@ -55,11 +55,22 @@ Two things are set by hand: the person's intention with the day's reflection (22
 - **Three shells.** A floating tab bar on phones, which draws in to its icons while someone reads down, a rail with labels on tablets (768 px), a sidebar in groups on computers (1024 px). On phones, Settings is at the top of Today. Pages use container queries, so a column splits when there is room for it.
 - Design for a phone first. Nothing scrolls sideways at 320 px.
 
+## One job for each screen
+
+People open the app many times a day, for a few seconds. A screen answers one question, and everything else is one press away.
+
+- **Today:** what now? The intention, the next prayer with the five to record, and at most three things that are left, one of each kind first. The full lists open with "Show everything", and the words and insights with "Daily briefing".
+- **Prayer:** the five prayers of one day and the sunnah beside them.
+- **Worship:** on a phone, one list of the five kinds with where each stands, instead of tabs in a page.
+- Choices that are made rarely (the city, an exempt day, another date) sit behind an options button or the date itself.
+- History and totals belong to Progress.
+- Before adding a line to a screen, ask which line it replaces.
+
 ## Glass
 
 The app follows Apple's Liquid Glass, with its main rule: glass is for what floats over the page and moves you around or acts on it. The page itself stays solid.
 
-- **Glass:** the tab bar, the worship bar, the depth bar of an article, the sidebar and menus (`glass`), sheets (`glass-sheet`, more opaque because there is more to read), messages (`glass-panel`, tinted forest).
+- **Glass:** the tab bar, the way back to Worship, the depth bar of an article, the sidebar (`glass`), menus and sheets (`glass-sheet`, more opaque because there is more to read), messages (`glass-panel`, tinted forest).
 - **Not glass:** groups, the forest panel, lists, charts, notices and fields. Never glass inside glass.
 - **`Drop`** marks the chosen part of a bar and slides to the next one.
 - Words on glass are `ink`, not `muted`, because anything can pass below. They keep at least 4.5:1 over the darkest and lightest parts of the app.

@@ -49,8 +49,9 @@ async function run(size, scheme) {
   await page.getByRole("heading", { level: 1, name: /Maryam/ }).waitFor();
 
   // Today: five prayers, 4 pages of Quran, one dhikr and one habit.
-  await see("0 of 8 done");
   await shot("today-new");
+  await page.getByRole("button", { name: /^Show everything/ }).click();
+  await see("0 of 8 done");
   await button("Fajr").click();
   await button("Asr").click();
   await see("2 of 5 prayed");
@@ -68,9 +69,11 @@ async function run(size, scheme) {
   await button("Undo").click();
   await box("Test goal").click();
   await see("4 of 9 done");
-  await page.getByRole("switch", { name: "Exempt day" }).click();
+  await button("Prayer options").click();
+  await page.getByRole("menuitem", { name: "Exempt day" }).click();
   await see("4 of 5 done"); // The prayer already prayed still counts.
-  await page.getByRole("switch", { name: "Exempt day" }).click();
+  await button("Prayer options").click();
+  await page.getByRole("menuitem", { name: "Not an exempt day" }).click();
   await see("4 of 9 done");
 
   // Prayer times, from a city.
@@ -80,10 +83,11 @@ async function run(size, scheme) {
   await page.getByRole("dialog").getByText("Hanafi, later").click();
   await shot("prayer-times");
   await page.keyboard.press("Escape");
-  await page.getByText(/^Toronto, ISNA, North America\. Sunrise/).waitFor();
+  await page.getByRole("heading", { name: / in (\d+ h )?\d+ min$/ }).waitFor();
   await shot("today-times");
 
   // Yesterday can be corrected without touching today.
+  await page.locator("[aria-controls=days]").click();
   await page.getByRole("group", { name: "Choose a day" }).getByRole("button").nth(5).click();
   await see("0 of 5 prayed");
   await button("Isha").click();
@@ -93,10 +97,17 @@ async function run(size, scheme) {
 
   // Everything is still there after a reload.
   await page.reload();
+  await page.getByRole("button", { name: /^Show everything/ }).click();
   await see("4 of 9 done");
+  await button("Daily briefing").click();
+  await page.getByRole("region", { name: "Insights" }).waitFor();
+  await shot("briefing");
+  await button("Close").click();
   assert.equal(await page.getByLabel("My intention").inputValue(), "Be present in every prayer");
 
+  if (size === "phone") { await go("Worship"); await shot("worship"); }
   await go("Prayer");
+  await button("Edit sunnah habits").click();
   await button("Add Duha prayer").click();
   await page.getByRole("checkbox", { name: /^Duha prayer/ }).last().click();
   await shot("prayer");

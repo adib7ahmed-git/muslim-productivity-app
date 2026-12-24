@@ -3,14 +3,15 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { ChevronLeft } from "lucide-react";
 import { Mark, Wordmark } from "@/components/brand/logo";
 import { Onboarding } from "@/components/onboarding/onboarding";
-import { cx, Drop, Notice, segment, textAction, ToastProvider, TooltipLayer } from "@/components/ui";
+import { cx, Drop, Notice, textAction, ToastProvider, TooltipLayer } from "@/components/ui";
 import { followKeyboard } from "@/lib/keyboard";
 import { followScroll } from "@/lib/scroll";
 import { colourBars, followSystem } from "@/lib/theme";
 import { AppStateProvider, useAppState } from "@/state/app-state";
-import { GROUPS, inLearn, inWorship, isAt, SETTINGS, TABS, WORSHIP, type Place } from "./nav";
+import { ALL_WORSHIP, GROUPS, inLearn, inWorship, isAt, SETTINGS, TABS, type Place } from "./nav";
 
 /** Screens that stand alone, without navigation or onboarding. */
 const OUTSIDE = ["/sign-in", "/sign-up", "/new-password"];
@@ -46,19 +47,11 @@ function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <Frame
-      path={path} className={mode === "own" && path !== "/" && !inWorship(path) ? "pt-[max(1.25rem,env(safe-area-inset-top))]" : "pt-4"}
+      path={path} className={mode === "own" && !inWorship(path) ? "pt-[max(1.25rem,env(safe-area-inset-top))]" : "pt-4"}
       top={
         <>
-          {path === "/" && (
-            <div className="flex items-center justify-between px-page pt-[max(0.75rem,env(safe-area-inset-top))] md:hidden">
-              <Wordmark className="h-8 w-21 text-accent" />
-              <Link href={SETTINGS.href} aria-label={SETTINGS.label} className="-mr-2.5 grid size-11 place-items-center rounded-full text-muted transition-colors hover:text-ink">
-                <SETTINGS.icon size={22} strokeWidth={1.8} aria-hidden />
-              </Link>
-            </div>
-          )}
-          {mode !== "own" && <SampleBar first={path !== "/"} />}
-          {inWorship(path) && <WorshipBar path={path} first={mode === "own"} />}
+          {mode !== "own" && <SampleBar />}
+          {inWorship(path) && <BackToWorship first={mode === "own"} />}
         </>
       }
     >
@@ -131,7 +124,7 @@ function TabBar({ path }: { path: string }) {
       <nav aria-label="Main" className="tabs glass pointer-events-auto relative mx-auto grid max-w-md grid-cols-5 rounded-full p-1">
         <Drop className="inset-y-1 bg-glass-thumb" />
         {TABS.map(({ href, label, icon: Icon }) => {
-          const active = label === "Worship" ? inWorship(path) : isAt(path, href);
+          const active = isAt(path, href);
           return (
             <Link
               key={href} href={href} aria-current={active ? "page" : undefined}
@@ -146,16 +139,13 @@ function TabBar({ path }: { path: string }) {
   );
 }
 
-/** The five kinds of worship, on a phone. It stays at the top while the page moves. */
-function WorshipBar({ path, first }: { path: string; first: boolean }) {
+/** The way back to the list, on a phone. It stays at the top while the page moves. */
+function BackToWorship({ first }: { first: boolean }) {
   return (
-    <nav aria-label="Worship" className={cx("edge-top pointer-events-none sticky top-0 z-10 px-page pb-3 md:hidden", first ? "pt-[max(0.75rem,env(safe-area-inset-top))]" : "pt-[max(0.5rem,env(safe-area-inset-top))]")}>
-      <div className="glass pointer-events-auto relative flex rounded-full p-1">
-        <Drop className="inset-y-1 bg-glass-thumb" />
-        {WORSHIP.map(({ href, label }) => (
-          <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className={cx(segment, "grow px-1 tracking-tight", path === href ? "text-accent dark:text-ink" : "text-ink")}>{label}</Link>
-        ))}
-      </div>
+    <nav aria-label="Back" className={cx("edge-top pointer-events-none sticky top-0 z-10 px-page pb-3 md:hidden", first ? "pt-[max(0.75rem,env(safe-area-inset-top))]" : "pt-[max(0.5rem,env(safe-area-inset-top))]")}>
+      <Link href={ALL_WORSHIP.href} aria-label="Back to Worship" className="glass pointer-events-auto -ml-1 inline-flex min-h-11 items-center gap-1 rounded-full pl-2.5 pr-4.5 text-support font-medium text-ink transition-transform active:scale-95">
+        <ChevronLeft size={20} aria-hidden /> Worship
+      </Link>
     </nav>
   );
 }
@@ -184,11 +174,11 @@ function Notices() {
 }
 
 /** Shown while looking around with sample data, with the way back out. */
-function SampleBar({ first }: { first: boolean }) {
+function SampleBar() {
   const { mode, setMode } = useAppState();
   const during = mode === "sample-ramadan";
   return (
-    <aside aria-label="Sample data" className={cx("flex min-h-11 items-center justify-between gap-x-4 px-page text-support text-muted ", first && "max-md:pt-[env(safe-area-inset-top)]")}>
+    <aside aria-label="Sample data" className="flex min-h-11 items-center justify-between gap-x-4 px-page text-support text-muted max-md:pt-[env(safe-area-inset-top)]">
       <p>Sample data<span className="max-sm:sr-only">. Changes here are not saved.</span></p>
       <div className="flex gap-x-5">
         <button type="button" onClick={() => setMode(during ? "sample" : "sample-ramadan")} className={cx(textAction, "my-0")}>{during ? "Ordinary day" : "During Ramadan"}</button>

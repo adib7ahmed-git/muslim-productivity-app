@@ -3,7 +3,8 @@ import { sampleData } from "@/state/sample-data";
 import { emptyData } from "@/state/storage";
 import { addDays, daysUpTo } from "./dates";
 import { fastKind, fastTotals, nextSuggested } from "./fasting";
-import { consistency, daySummary, insights, startPractice, streak, trackedFrom, tracks, worshipProgress, type Track } from "./tracking";
+import { consistency, daySummary, insights, leftToday, startPractice, streak, trackedFrom, tracks, worshipProgress, type Track } from "./tracking";
+import { EMPTY_DAY } from "./progress";
 import type { AppData } from "./types";
 
 const today = "2026-12-23"; // A Wednesday.
@@ -116,5 +117,20 @@ describe("fasting days", () => {
     const kept = { prayers: {}, pages: 0, fast: "kept" } as const;
     const logs = { "2027-01-04": kept, "2027-01-20": kept, "2027-02-08": kept };
     expect(fastTotals(data({ logs }), "2027-02-10")).toMatchObject({ year: 2, month: 0, ramadan: 1, monThu: 1 });
+  });
+});
+
+describe("what is left today", () => {
+  const goal = (id: string, priority: "high" | "low", change = {}) => ({ id, title: id, date: today, priority, done: false, ...change });
+
+  it("takes the first of each kind before the second of any", () => {
+    const d = data({ goals: [goal("small", "low"), goal("big", "high")] });
+    expect(leftToday(d, today).slice(0, 3).map((x) => x.id)).toEqual(["big", "quran", "small"]);
+  });
+
+  it("leaves out what is done, and says how far the rest has come", () => {
+    const d = data({ goals: [goal("done", "high", { done: true })], logs: { [today]: { ...EMPTY_DAY, pages: 1 } } });
+    expect(leftToday(d, today)).toEqual([{ kind: "quran", id: "quran", label: "Quran", count: { done: 1, target: 2 } }]);
+    expect(leftToday(data({ logs: { [today]: { ...EMPTY_DAY, pages: 2 } } }), today)).toEqual([]);
   });
 });

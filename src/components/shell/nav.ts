@@ -23,11 +23,14 @@ export const GROUPS: { label?: string; places: Place[] }[] = [
   { label: "Growth", places: [GOALS, PROGRESS] },
 ];
 
-/** Five tabs on a phone. Worship opens on prayer, with its other pages in a bar at the top. Settings is at the top of Today. */
-export const TABS: Place[] = [TODAY, { ...WORSHIP[0], label: "Worship" }, LEARN, GOALS, PROGRESS];
+/** The list of all worship, which a wider screen shows beside the page instead. */
+export const ALL_WORSHIP: Place = { href: "/worship", label: "Worship", icon: Diamond };
+
+/** Five tabs on a phone. Settings is at the top of Today. */
+export const TABS: Place[] = [TODAY, ALL_WORSHIP, LEARN, GOALS, PROGRESS];
 
 export const inWorship = (path: string) => WORSHIP.some((p) => p.href === path);
 /** Learn is open to everyone, without setting up the app first. */
 export const inLearn = (path: string) => path === LEARN.href || path.startsWith(`${LEARN.href}/`);
-/** An article belongs to Learn. Every other place is one page. */
-export const isAt = (path: string, href: string) => (href === LEARN.href ? inLearn(path) : path === href);
+/** An article belongs to Learn, and each kind of worship to Worship. Every other place is one page. */
+export const isAt = (path: string, href: string) => path === href || (href === LEARN.href && inLearn(path)) || (href === ALL_WORSHIP.href && inWorship(path));

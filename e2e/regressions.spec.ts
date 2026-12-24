@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { add, expect, go, newAccount, onboard, otherDevice, prayer, rows, signedIn, signIn, test } from "./helpers";
+import { add, everything, expect, go, newAccount, onboard, otherDevice, prayer, rows, signedIn, signIn, test } from "./helpers";
 
 /** Each of these failed before the release audit of December 2026. */
 
@@ -28,6 +28,7 @@ test("adding a browser's earlier entries to an account loses nothing from either
 test("two devices can each change something about the same day", async ({ page, browser }) => {
   const { email, db } = await signedIn(page);
   const other = await otherDevice(browser, email);
+  await everything(page);
   await page.getByLabel("Pages read", { exact: true }).fill("7");
   await page.waitForTimeout(1500);
   await other.getByLabel("My intention").fill("Second device");
@@ -55,12 +56,14 @@ test("goals keep their order on another device", async ({ page, browser }) => {
   const list = ["one", "two", "three", "four", "five"];
   await page.goto("/");
   await onboard(page);
+  await everything(page);
   for (const title of list) await add(page, "Add a goal", title);
   // Signing in for the first time moves them all to the account in one go.
   const { email, db } = await newAccount();
   await signIn(page, email);
   await expect.poll(async () => (await rows(db, "goals")).length).toBe(5);
   const other = await otherDevice(browser, email);
+  await everything(other);
   await expect.poll(() => other.getByLabel("Goal title").evaluateAll((all) => all.map((x) => (x as HTMLTextAreaElement).value))).toEqual(list);
 });
 
@@ -127,7 +130,9 @@ test("coming back to the tab does not fetch the whole account every time", async
 test("a person exempt from fasting can still record prayers @phone", async ({ page }) => {
   await page.goto("/");
   await onboard(page);
-  await page.getByRole("switch", { name: "Exempt day" }).click();
+  await everything(page);
+  await page.getByRole("button", { name: "Prayer options" }).click();
+  await page.getByRole("menuitem", { name: "Exempt day" }).click();
   await expect(page.getByText("0 of 1 done")).toBeVisible();
   await prayer(page, "Fajr").click();
   await expect(page.getByText("1 of 2 done")).toBeVisible();
@@ -163,9 +168,11 @@ test("nothing is wider than the screen, from small phones to desktops", async ({
   await page.goto("/");
   await page.getByRole("button", { name: "Look around first" }).click();
   await page.getByRole("button", { name: "During Ramadan" }).click();
-  for (const name of ["Today", "Prayer", "Quran", "Dhikr", "Goals", "Fasting", "Ramadan", "Learn", "Progress", "Settings"]) {
-    await page.setViewportSize({ width: 1440, height: 900 });
+  for (const name of ["Today", "Worship", "Prayer", "Quran", "Dhikr", "Goals", "Fasting", "Ramadan", "Learn", "Progress", "Settings"]) {
+    // The list of worship is only linked on a phone.
+    await page.setViewportSize(name === "Worship" ? { width: 390, height: 800 } : { width: 1440, height: 900 });
     await go(page, name);
+    if (name === "Today") await everything(page);
     for (const width of [1440, 1280, 1024, 768, 430, 390, 375, 320]) {
       await page.setViewportSize({ width, height: 800 });
       const wide = await page.evaluate(() => [...document.querySelectorAll("main *")].filter((e) => !e.closest(".sr-only") && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.className));
@@ -178,6 +185,7 @@ test("nothing is wider than the screen, from small phones to desktops", async ({
 test("a menu stays open when the page was still scrolling as it was pressed", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Look around first" }).click();
+  await everything(page);
   const more = page.getByRole("button", { name: /^More for/ }).first(), menu = page.locator("[role=menu]:popover-open");
   await more.evaluate((button: HTMLElement) => { scrollBy(0, 200); button.click(); });
   await page.waitForTimeout(200);
@@ -276,4 +284,17 @@ test("the welcome stays inside a phone's screen, and is forest up to its edges",
   await begin.click();
   await expect.poll(bars).toBe("#131714");
   expect(await colour("body")).toBe("rgb(19, 23, 20)");
+});
+
+test("Today asks for a few things at a time, and what is ticked can be taken back @phone", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Look around first" }).click();
+  const left = page.getByRole("region", { name: "Still to do" });
+  const goal = left.getByRole("checkbox", { name: "Finish the project proposal" });
+  expect(await left.getByRole("checkbox").count() + await left.getByRole("link", { name: / of / }).count()).toBe(3);
+  await goal.click();
+  await expect(goal).toHaveCount(0);
+  await expect(left.getByRole("checkbox", { name: "Reply to the scholarship email" })).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(goal).toBeVisible();
 });
