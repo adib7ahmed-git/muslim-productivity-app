@@ -2,25 +2,27 @@
 
 import { useState } from "react";
 import { Minus, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
-import { WeekStrip } from "@/components/today/week-strip";
-import { AddRow, Button, Check, Columns, cx, Dot, Empty, Field, Group, Input, Menu, PageHeader, Panel, Ring, Row, Section, Sheet, SheetActions, SourceLink, useToast } from "@/components/ui";
+import { DayHeader } from "@/components/today/day-header";
+import { AddRow, Button, Check, cx, Dot, EditToggle, Empty, Field, Group, Input, Menu, Panel, Ring, Row, Section, Sheet, SheetActions, SourceLink, useToast } from "@/components/ui";
 import { DHIKR, sourceOf } from "@/lib/content";
-import { longDate } from "@/lib/dates";
 import { dhikrOn } from "@/lib/tracking";
 import type { Dhikr } from "@/lib/types";
 import { useAppState } from "@/state/app-state";
 
 const MOST = 1_000_000;
 
-/** One dhikr at a time, large enough to count without looking, with the day's others beside it. */
+/** One dhikr at a time, large enough to count without looking, with the day's others below it. */
 export function DhikrScreen() {
   const { data, today, selected, logFor, updateLog, addDhikr, updateDhikr } = useAppState();
   const toast = useToast();
   const [picked, setPicked] = useState<string | null>(null);
-  const [editing, setEditing] = useState<Dhikr | null>(null);
+  const [target, setTarget] = useState<Dhikr | null>(null);
+  const [changing, setChanging] = useState(false);
   const counts = logFor(selected).dhikr ?? {};
   const list = dhikrOn(data, selected);
   const n = (d: Dhikr) => counts[d.id] ?? 0;
+  // With nothing to count yet, choosing comes first.
+  const editing = changing || list.length === 0;
   const current = list.find((d) => d.id === picked) ?? list.find((d) => n(d) < d.target) ?? list[0];
   const unused = DHIKR.filter((p) => !data.dhikr.some((d) => d.id === p.id && !d.until));
 
@@ -37,14 +39,10 @@ export function DhikrScreen() {
   }
 
   return (
-    <>
-      <PageHeader title="Dhikr" aside={<WeekStrip className="w-full @3xl:w-auto" />}>
-        <p>{selected === today ? "Today" : longDate(selected)}: {list.filter((d) => n(d) >= d.target).length} of {list.length} complete</p>
-      </PageHeader>
-
-      <Columns
-        className="mt-6"
-        main={current ? <Counter key={current.id} dhikr={current} n={n(current)} count={() => count(current)} back={() => { setPicked(current.id); set(current.id, (x) => x - 1); }} reset={() => {
+    <div className="mx-auto max-w-2xl">
+      <DayHeader title="Dhikr" />
+      <div className="mt-6">
+        {current ? <Counter key={current.id} dhikr={current} n={n(current)} count={() => count(current)} back={() => { setPicked(current.id); set(current.id, (x) => x - 1); }} reset={() => {
           const was = n(current);
           setPicked(current.id);
           set(current.id, () => 0);
@@ -52,40 +50,38 @@ export function DhikrScreen() {
         }} /> : (
           <Group><Empty>{unused.length > 0 ? "Choose a dhikr from the list and count it here, one tap at a time." : "No dhikr was being kept on this day. You can add one from the list."}</Empty></Group>
         )}
-        side={
-          <Section id="dhikr" title={selected === today ? "Kept today" : "Kept that day"}>
-            <Group className="divide-y divide-line">
-              {list.map((d) => (
-                <div key={d.id} className={cx("flex items-center pr-1.5 first:rounded-t-group", d === current && "bg-accent-soft")}>
-                  <button
-                    type="button" aria-pressed={d === current} onClick={() => setPicked(d.id)}
-                    className="group flex min-h-row min-w-0 flex-1 items-center gap-3 rounded-control py-2 pl-4 text-left focus-visible:-outline-offset-2 sm:pl-5"
-                  >
-                    <Check on={n(d) >= d.target} />
-                    <span className="min-w-0 flex-1 break-words">{d.label}</span>
-                    <span className="shrink-0 text-support tabular-nums text-muted">{n(d)} of {d.target}</span>
-                  </button>
-                  {/* One that has ended stays on the days it was kept, where there is nothing left to change. */}
-                  {!d.until && (
-                    <Menu
-                      label={`More for ${d.label}`}
-                      items={[{ label: "Change target", icon: Pencil, onSelect: () => setEditing(d) }, { label: "Remove", icon: Trash2, danger: true, onSelect: () => remove(d) }]}
-                    />
-                  )}
-                </div>
-              ))}
-              {unused.map(({ id, label, arabic, target, note, source }) => (
-                <Row key={id} label={label} hint={`${note}, ${target} times · ${source.label}`} tight>
-                  <Button tone="quiet" aria-label={`Add ${label}`} onClick={() => { addDhikr({ id, label, arabic, target }); setPicked(id); }}><Plus size={15} aria-hidden /> Add</Button>
-                </Row>
-              ))}
-              <AddOwn />
-            </Group>
-          </Section>
-        }
-      />
-      {editing && <EditTarget dhikr={editing} close={() => setEditing(null)} />}
-    </>
+      </div>
+      <Section id="dhikr" title={selected === today ? "Kept today" : "Kept that day"} className="mt-section" aside={list.length > 0 && <EditToggle on={changing} onChange={setChanging} what="dhikr" />}>
+        <Group className="divide-y divide-line">
+          {list.map((d) => (
+            <div key={d.id} className={cx("flex items-center", editing ? "pr-1.5" : "pr-4 sm:pr-5", "first:rounded-t-group last:rounded-b-group", d === current && "bg-accent-soft")}>
+              <button
+                type="button" aria-pressed={d === current} onClick={() => setPicked(d.id)}
+                className="group flex min-h-row min-w-0 flex-1 items-center gap-3 rounded-control py-2 pl-4 text-left focus-visible:-outline-offset-2 sm:pl-5"
+              >
+                <Check on={n(d) >= d.target} />
+                <span className="min-w-0 flex-1 break-words">{d.label}</span>
+                <span className="shrink-0 text-support tabular-nums text-muted">{n(d)} of {d.target}</span>
+              </button>
+              {/* One that has ended stays on the days it was kept, where there is nothing left to change. */}
+              {editing && !d.until && (
+                <Menu
+                  label={`More for ${d.label}`}
+                  items={[{ label: "Change target", icon: Pencil, onSelect: () => setTarget(d) }, { label: "Remove", icon: Trash2, danger: true, onSelect: () => remove(d) }]}
+                />
+              )}
+            </div>
+          ))}
+          {editing && unused.map(({ id, label, arabic, target, note, source }) => (
+            <Row key={id} label={label} hint={`${note}, ${target} times · ${source.label}`} tight>
+              <Button tone="quiet" aria-label={`Add ${label}`} onClick={() => { addDhikr({ id, label, arabic, target }); setPicked(id); }}><Plus size={15} aria-hidden /> Add</Button>
+            </Row>
+          ))}
+          {editing && <AddOwn />}
+        </Group>
+      </Section>
+      {target && <EditTarget dhikr={target} close={() => setTarget(null)} />}
+    </div>
   );
 }
 
@@ -108,7 +104,7 @@ function Counter({ dhikr: d, n, count, back, reset }: { dhikr: Dhikr; n: number;
             <span className="mt-2 flex items-center gap-2 text-support text-panel-muted">{done ? <><Dot /> Complete</> : `of ${d.target}`}</span>
           </span>
         </Ring>
-        <span className="text-support text-panel-muted">Tap anywhere here to count</span>
+        <span className={cx("text-support text-panel-muted", n > 0 && "invisible")}>Tap anywhere here to count</span>
       </button>
       <div className="flex items-center justify-between gap-2 border-t border-panel-line px-2 py-1 sm:px-4">
         <button type="button" className={side} disabled={n === 0} onClick={back} aria-label={`One fewer ${d.label}`}><Minus size={16} aria-hidden /> One fewer</button>

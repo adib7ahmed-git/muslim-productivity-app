@@ -20,6 +20,7 @@ async function run(size, scheme) {
   const button = (name, exact = true) => page.getByRole("button", { name, exact });
   const box = (name) => page.getByRole("checkbox", { name, exact: true });
   const see = (text) => page.getByText(text, { exact: true }).first().waitFor({ timeout: 5000 });
+  const unfold = (name) => page.getByRole("button", { name, exact: true, expanded: false }).click();
   const go = async (name) => {
     if (size === "phone" && ["Prayer", "Quran", "Dhikr", "Fasting", "Ramadan"].includes(name)) await go("Worship");
     if (size === "phone" && name === "Settings") await go("Today");
@@ -49,8 +50,9 @@ async function run(size, scheme) {
   await page.getByRole("heading", { level: 1, name: /Maryam/ }).waitFor();
 
   // Today: five prayers, 4 pages of Quran, one dhikr and one habit.
-  await see("0 of 8 done");
   await shot("today-new");
+  await page.getByRole("button", { name: /^Show everything/ }).click();
+  await see("0 of 8 done");
   await button("Fajr").click();
   await button("Asr").click();
   await see("2 of 5 prayed");
@@ -68,9 +70,11 @@ async function run(size, scheme) {
   await button("Undo").click();
   await box("Test goal").click();
   await see("4 of 9 done");
-  await page.getByRole("switch", { name: "Exempt day" }).click();
+  await button("Prayer options").click();
+  await page.getByRole("menuitem", { name: "Exempt day" }).click();
   await see("4 of 5 done"); // The prayer already prayed still counts.
-  await page.getByRole("switch", { name: "Exempt day" }).click();
+  await button("Prayer options").click();
+  await page.getByRole("menuitem", { name: "Not an exempt day" }).click();
   await see("4 of 9 done");
 
   // Prayer times, from a city.
@@ -80,10 +84,11 @@ async function run(size, scheme) {
   await page.getByRole("dialog").getByText("Hanafi, later").click();
   await shot("prayer-times");
   await page.keyboard.press("Escape");
-  await page.getByText(/^Toronto, ISNA, North America\. Sunrise/).waitFor();
+  await page.getByRole("heading", { name: / in (\d+ h )?\d+ min$/ }).waitFor();
   await shot("today-times");
 
   // Yesterday can be corrected without touching today.
+  await page.locator("[aria-controls=days]").click();
   await page.getByRole("group", { name: "Choose a day" }).getByRole("button").nth(5).click();
   await see("0 of 5 prayed");
   await button("Isha").click();
@@ -93,22 +98,31 @@ async function run(size, scheme) {
 
   // Everything is still there after a reload.
   await page.reload();
+  await page.getByRole("button", { name: /^Show everything/ }).click();
   await see("4 of 9 done");
+  await button("Daily briefing").click();
+  await page.getByRole("region", { name: "Insights" }).waitFor();
+  await shot("briefing");
+  await button("Close").click();
   assert.equal(await page.getByLabel("My intention").inputValue(), "Be present in every prayer");
 
+  if (size === "phone") { await go("Worship"); await shot("worship"); }
   await go("Prayer");
+  await button("Edit sunnah habits").click();
   await button("Add Duha prayer").click();
   await page.getByRole("checkbox", { name: /^Duha prayer/ }).last().click();
   await shot("prayer");
 
   await go("Quran");
-  await see("of 604 pages");
+  await button("One page more").click();
+  await page.getByText(/ of 604 pages$/).waitFor();
   await shot("quran");
 
   await go("Dhikr");
   const count = page.getByRole("button", { name: /^Count SubhanAllah/ });
   for (let i = 0; i < 33; i++) await count.click();
   await see("Complete");
+  await unfold("Edit dhikr");
   await button("Add Astaghfirullah").click();
   await button("More for Astaghfirullah").click();
   await page.getByRole("menuitem", { name: "Remove" }).click();
@@ -120,6 +134,7 @@ async function run(size, scheme) {
   await page.getByPlaceholder("Add a habit").fill("Read before bed");
   await button("Mon").click();
   await page.getByPlaceholder("Add a habit").press("Enter");
+  await unfold("Edit habits");
   await button("More for Read before bed").waitFor();
   await page.getByPlaceholder("Add a long-term goal").fill("Read 3 books");
   await page.getByLabel("Number of steps").fill("3");
@@ -135,7 +150,8 @@ async function run(size, scheme) {
   await go("Fasting");
   await button("I fasted today").click();
   await button("Undo this fast").waitFor();
-  await page.getByRole("region", { name: "Coming up" }).getByRole("button").first().click();
+  await unfold("Coming up");
+  await page.getByRole("region", { name: "Coming up" }).getByRole("button").nth(1).click();
   await button("I intend to fast").click();
   await button("Remove intention").waitFor();
   await see("Intended");
@@ -144,10 +160,12 @@ async function run(size, scheme) {
   await shot("fasting");
 
   await go("Ramadan");
+  await unfold("Ramadan dates");
   await page.getByLabel("First day of fasting").fill("2027-02-09");
   await see("Expected to begin Tuesday 9 February, subject to moon sighting");
   await button("29 days").click();
-  assert.equal(await page.getByRole("button", { name: /^Day \d+,/ }).count(), 29);
+  await unfold("Quran completion");
+  await page.getByText(/finishes it by day 29\.$/).waitFor();
 
   await go("Learn");
   await shot("learn");
@@ -163,9 +181,12 @@ async function run(size, scheme) {
 
   await go("Progress");
   await button("30 days").click();
+  await unfold("Day by day");
+  await unfold("Consistency and streaks");
   await shot("progress-new");
 
   await go("Settings");
+  await unfold("Appearance");
   await button("Dark").click();
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "dark");
   await button("System").click();
@@ -173,6 +194,7 @@ async function run(size, scheme) {
   await shot("settings");
 
   // Sample data never replaces the person's own.
+  await unfold("Your data");
   await button("Look at sample data").click();
   await go("Today");
   await page.getByRole("heading", { level: 1, name: /Yusuf/ }).waitFor();
@@ -191,6 +213,7 @@ async function run(size, scheme) {
   await page.getByRole("heading", { level: 1, name: /Maryam/ }).waitFor();
 
   await go("Settings");
+  await unfold("Your data");
   await button("Erase my data").click();
   await button("Erase everything").click();
   await button("Begin").waitFor();

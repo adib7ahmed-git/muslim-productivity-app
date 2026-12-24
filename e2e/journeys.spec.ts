@@ -1,4 +1,4 @@
-import { add, choose, emailLink, expect, go, newAccount, newEmail, onboard, otherDevice, PASSWORD, prayer, rows, signedIn, signIn, test } from "./helpers";
+import { add, choose, emailLink, everything, expect, go, newAccount, newEmail, onboard, otherDevice, PASSWORD, prayer, rows, signedIn, signIn, test, unfold } from "./helpers";
 
 test("a new user registers, confirms by email and completes onboarding @phone", async ({ page }) => {
   const email = newEmail();
@@ -14,6 +14,7 @@ test("a new user registers, confirms by email and completes onboarding @phone", 
   await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
   await page.goto(await emailLink(email, "email"));
   await onboard(page, "Amina");
+  await everything(page);
   await expect(page.getByText("0 of 6 done")).toBeVisible();
 });
 
@@ -37,6 +38,8 @@ test("a user creates, completes, edits and removes habits @phone", async ({ page
   const { db } = await signedIn(page);
   await go(page, "Goals");
   await add(page, "Add a habit", "Walk");
+  await expect(page.getByRole("checkbox", { name: "Walk", exact: true })).toBeVisible();
+  await unfold(page, "Edit habits");
   const boxes = page.getByRole("checkbox", { name: /^Walk,/ });
   await boxes.last().click();
   await expect(page.getByText("1 in a row, best 1")).toBeVisible();
@@ -45,7 +48,8 @@ test("a user creates, completes, edits and removes habits @phone", async ({ page
   await page.getByRole("button", { name: "Save" }).click();
   await expect.poll(async () => (await rows(db, "habits")).map((r) => r.name)).toEqual(["Evening walk"]);
   await page.reload();
-  await expect(page.getByRole("checkbox", { name: /^Evening walk,/ }).last()).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Evening walk", exact: true })).toBeChecked();
+  await unfold(page, "Edit habits");
   await choose(page, "Evening walk", "Remove");
   await page.getByRole("button", { name: "Undo" }).click();
   await choose(page, "Evening walk", "Remove");
@@ -57,6 +61,7 @@ test("a user creates, completes, edits and removes habits @phone", async ({ page
 test("a user records, corrects and resets Quran reading @phone", async ({ page }) => {
   const { db } = await signedIn(page);
   const pages = page.getByLabel("Pages read", { exact: true });
+  await everything(page);
   await page.getByRole("button", { name: "One page more" }).click();
   await expect(pages).toHaveValue("1");
   await pages.fill("20");
@@ -71,12 +76,14 @@ test("a user records, corrects and resets Quran reading @phone", async ({ page }
   await expect(page.getByText("0 of 6 done")).toBeVisible();
   await page.waitForTimeout(1200);
   await page.reload();
+  await everything(page);
   await expect(pages).toHaveValue("0");
 });
 
 test("a user creates, edits, completes, deletes and restores tasks @phone", async ({ page }) => {
   const { db } = await signedIn(page);
-  await expect(page.getByRole("button", { name: "Add" }).first()).toBeDisabled();
+  await everything(page);
+  await expect(page.getByRole("button", { name: "Add", exact: true }).first()).toBeDisabled();
   await add(page, "Add a goal", "   ");
   for (const title of ["one", "two", "three"]) await add(page, "Add a goal", title);
   const titles = page.getByLabel("Goal title");
@@ -103,7 +110,8 @@ test("a user records fasts, and only days that have come @phone", async ({ page 
   await go(page, "Fasting");
   await page.getByRole("button", { name: "I fasted today" }).click();
   await expect(page.getByRole("button", { name: "Undo this fast" })).toBeVisible();
-  await page.getByRole("region", { name: "Coming up" }).getByRole("button").first().click();
+  await unfold(page, "Coming up");
+  await page.getByRole("region", { name: "Coming up" }).getByRole("button").nth(1).click();
   await page.getByRole("button", { name: "I intend to fast" }).click();
   await expect.poll(async () => (await rows(db, "fasts")).map((r) => r.status).sort()).toEqual(["intended", "kept"]);
   await page.reload();
@@ -114,12 +122,13 @@ test("a user records fasts, and only days that have come @phone", async ({ page 
 test("entries made on a phone show on a computer", async ({ page, browser }) => {
   const { email } = await signedIn(page);
   await prayer(page, "Fajr").click();
+  await everything(page);
   await add(page, "Add a goal", "Call home");
   await page.waitForTimeout(1500);
   const phone = await otherDevice(browser, email);
   await phone.setViewportSize({ width: 390, height: 844 });
   await expect(phone.getByText("1 of 5 prayed")).toBeVisible();
-  await expect(phone.getByLabel("Goal title")).toHaveValue("Call home");
+  await expect(phone.getByRole("checkbox", { name: "Call home" })).toBeVisible();
   expect(await phone.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 

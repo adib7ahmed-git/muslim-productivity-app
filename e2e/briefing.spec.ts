@@ -1,4 +1,4 @@
-import { add, expect, go, newAccount, onboard, prayer, rows, signedIn, signIn, test } from "./helpers";
+import { add, everything, expect, go, newAccount, onboard, prayer, rows, signedIn, signIn, test } from "./helpers";
 import type { Page } from "@playwright/test";
 
 const chooseCity = async (page: Page, search: string, name: RegExp) => {
@@ -6,6 +6,7 @@ const chooseCity = async (page: Page, search: string, name: RegExp) => {
   await page.getByLabel("City").fill(search);
   await page.getByRole("dialog").getByRole("button", { name }).first().click();
 };
+const read = (page: Page) => page.getByRole("button", { name: "Daily briefing" }).click();
 const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("niyyah:prayer-times") ?? "null"));
 
 test.describe("in Toronto", () => {
@@ -26,7 +27,8 @@ test.describe("in Toronto", () => {
     await expect(prayer(page, "Dhuhr")).toHaveAccessibleDescription("Next, 1:26 pm");
     await expect(page.getByRole("heading", { name: /^Dhuhr in / })).toBeVisible();
 
-    await page.getByRole("button", { name: "Adjust prayer times" }).click();
+    await page.getByRole("button", { name: "Prayer options" }).click();
+    await page.getByRole("menuitem", { name: "Adjust prayer times" }).click();
     const asr = await prayer(page, "Asr").locator("[id^=time]").textContent();
     await page.getByRole("dialog").getByText("Hanafi, later").click();
     await expect(prayer(page, "Asr").locator("[id^=time]")).not.toHaveText(asr!);
@@ -63,6 +65,7 @@ test.describe("in Toronto", () => {
     await page.getByRole("button", { name: "Record Isha" }).click();
     await expect(page.getByRole("button", { name: "Record Isha" })).toHaveCount(0);
     await expect(page.getByText("0 of 5 prayed")).toBeVisible();
+    await page.getByRole("button", { name: /^Sunday 21 March/ }).click();
     await page.getByRole("group", { name: "Choose a day" }).getByRole("button").nth(5).click();
     await expect(page.getByText("2 of 5 prayed")).toBeVisible();
     await expect(prayer(page, "Isha")).toHaveAttribute("aria-pressed", "true");
@@ -114,6 +117,7 @@ test("insights wait for real days, then rest on them, and a step becomes a goal 
   const back = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   await signIn(page, email);
   await onboard(page);
+  await read(page);
   await expect(page.getByText(/begin after three full days\. 3 more days to go/)).toBeVisible();
   await expect.poll(async () => (await rows(db, "profiles"))[0]?.started_on).toBeTruthy();
   // Four earlier days: every prayer but Fajr.
@@ -121,6 +125,7 @@ test("insights wait for real days, then rest on them, and a step becomes a goal 
   expect((await db.from("prayer_logs").insert([1, 2, 3, 4].flatMap((n) => ["dhuhr", "asr", "maghrib", "isha"].map((p) => ({ date: back(n), prayer: p }))))).error).toBeNull();
   await page.evaluate(() => localStorage.clear());
   await page.reload();
+  await read(page);
   const insights = page.getByRole("region", { name: "Insights" });
   await expect(insights.getByText("Fajr: recorded on 0 of 4 days").first()).toBeVisible();
   await insights.getByRole("button", { name: /^Add “/ }).click();
@@ -130,12 +135,13 @@ test("insights wait for real days, then rest on them, and a step becomes a goal 
 
 test("the briefing reads the account once, and moving between pages reads nothing more", async ({ page }) => {
   await signedIn(page);
+  await everything(page);
   await add(page, "Add a goal", "Call home");
   await page.waitForTimeout(1500);
   const reads: string[] = [];
   page.on("request", (r) => { if (r.method() === "GET" && r.url().includes("/rest/v1/")) reads.push(new URL(r.url()).pathname); });
   await page.reload();
-  await expect(page.getByLabel("Goal title")).toHaveValue("Call home");
+  await expect(page.getByRole("checkbox", { name: "Call home" })).toBeVisible();
   await page.waitForTimeout(1000);
   expect(reads.length).toBeGreaterThan(0);
   expect(new Set(reads).size, reads.join()).toBe(reads.length);
@@ -149,6 +155,7 @@ test("notes by Claude stay closed without a key", async ({ page, request }) => {
   expect((await request.post("/api/note", { data: { facts: [] }, headers: { origin: "http://localhost:3000" } })).status()).toBe(503);
   await page.goto("/");
   await page.getByRole("button", { name: "Look around first" }).click();
+  await read(page);
   await expect(page.getByRole("region", { name: "Insights" })).toBeVisible();
   await expect(page.getByText("Have Claude write this")).toHaveCount(0);
 });

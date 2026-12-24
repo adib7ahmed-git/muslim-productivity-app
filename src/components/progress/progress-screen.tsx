@@ -2,13 +2,17 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { cx, Empty, Group, inset, PageHeader, Panel, ProgressBar, Ring, Section, Segmented, textAction } from "@/components/ui";
-import { daysBetween, daysUpTo } from "@/lib/dates";
-import { average, averageBefore, consistency, daySummary, insights, streak, trackedFrom, tracks } from "@/lib/tracking";
+import { pageWord } from "@/components/quran/quran-section";
+import { cx, Empty, Figures, Fold, Group, inset, PageHeader, Panel, ProgressBar, Ring, Segmented, textAction } from "@/components/ui";
+import { daysBetween, daysUpTo, formatDate, type DateKey } from "@/lib/dates";
+import { fastTotals } from "@/lib/fasting";
+import { MUSHAF_PAGES, throughMushaf } from "@/lib/progress";
+import { average, averageBefore, consistency, daySummary, insights, quranTargetOn, streak, trackedFrom, tracks, type Track } from "@/lib/tracking";
 import { useAppState } from "@/state/app-state";
 import { DayBars } from "./day-bars";
 import { Matrix } from "./matrix";
 
+/** One number, and everything behind it a press away. */
 export function ProgressScreen() {
   const { data, today } = useAppState();
   const [period, setPeriod] = useState<"7" | "30">("7");
@@ -17,83 +21,99 @@ export function ProgressScreen() {
   const from = trackedFrom(data, today);
   const { prayers, practices } = tracks(data);
   const found = insights(data, today, length);
-  const { percent, days: settled } = average(data, days, today), mean = percent ?? 0;
-  const prayerDays = settled.reduce((n, d) => n + prayers.filter((p) => p.on(d) === 1).length, 0);
+  const { percent } = average(data, days, today), mean = percent ?? 0;
+  const prayerDays = days.filter((d) => d >= from).reduce((n, d) => n + prayers.filter((p) => p.on(d) === 1).length, 0);
   const past = averageBefore(data, today, length);
 
+  const run = (track: Track) => {
+    const { current, best } = streak(track, today, from);
+    return best === 0 ? "Ready to begin" : `${current > 0 ? `${current} in a row` : "Ready to begin again"}, best ${best}`;
+  };
+  const read = throughMushaf(data.logs), pages = (d: DateKey) => data.logs[d]?.pages ?? 0;
+  const top = Math.max(...days.map(pages), quranTargetOn(data, today), 1);
+  const fasts = fastTotals(data, today);
+
   return (
-    <>
+    <div className="mx-auto max-w-2xl">
       <PageHeader
         title="Progress"
         aside={<Segmented className="w-full @2xl:w-56" label="Period" value={period} onChange={setPeriod} options={[{ value: "7", label: "7 days" }, { value: "30", label: "30 days" }]} />}
-      >
-        <p>What you return to matters more than what you miss.</p>
-      </PageHeader>
+      />
 
-      <Panel aria-label="Summary" className="mt-6 grid grid-cols-1 gap-x-10 gap-y-6 p-5 sm:p-7 @3xl:grid-cols-[auto_minmax(0,1fr)]">
-        <div className="flex items-center gap-5">
-          <Ring percent={mean} onPanel className="size-24 sm:size-28"><span className="text-title">{mean}%</span></Ring>
-          <p className="max-w-[18ch]">
-            <span className="block text-heading">Average day</span>
-            <span className="mt-1 block text-support text-panel-muted">{past !== null && past !== mean && `${past < mean ? "Up" : "Down"} from ${past}%. `}{prayerDays} {prayerDays === 1 ? "prayer" : "prayers"} recorded.</span>
-          </p>
-        </div>
-        {found.length > 0 ? (
-          <ul className="grid grid-cols-1 content-center gap-x-8 gap-y-4 border-panel-line max-@3xl:border-t max-@3xl:pt-5 @2xl:grid-cols-2 @3xl:border-l @3xl:pl-10">
-            {found.map((i) => (
-              <li key={i.title}>
-                <p className="font-medium leading-snug">{i.title}</p>
-                <p className="mt-0.5 text-support text-panel-muted">{i.body}</p>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="self-center text-panel-muted">Insights appear after three days of records. {daysBetween(from, today) === 0 ? "This is your first day." : ""}</p>
-        )}
+      <Panel aria-label="Summary" className="mt-6 grid justify-items-center gap-5 px-5 py-8 text-center sm:py-10">
+        <Ring percent={mean} onPanel stroke={2.5} className="size-44 sm:size-52"><span className="text-[3rem] font-semibold leading-none tracking-[-0.04em] tabular-nums">{mean}%</span></Ring>
+        <p>
+          <span className="block text-heading">Average day</span>
+          <span className="mt-1 block text-support text-panel-muted">{past !== null && past !== mean ? `${past < mean ? "Up" : "Down"} from ${past}% the ${length} days before` : `Over the past ${length} days`}</span>
+        </p>
       </Panel>
 
-      <Section id="days" title="Day by day" className="mt-section">
-        <Group className={cx(inset, "py-5")}>
-          <DayBars
-            label="Completion by day" days={days} from={from} today={today} top={100} ticks={[100, 50, 0]} unit="%" value={(d) => daySummary(data, d).percent}
-            say={(d) => { const { done, total, percent } = daySummary(data, d); return `${done} of ${total} done, ${percent}%`; }}
-          />
-        </Group>
-      </Section>
-
-      <Section id="practices" title="Consistency and streaks" className="mt-section">
-        <Group className="overflow-hidden">
-          {practices.length === 2 && <div className="border-b border-line"><Empty action={<div className="flex gap-6"><Link href="/dhikr" className={textAction}>Add dhikr</Link><Link href="/goals" className={textAction}>Add a habit</Link></div>}>Add dhikr or habits to see them here beside your prayers and Quran.</Empty></div>}
-          {/* Lines on every edge, of which the outer ones fall outside the group. */}
-          <ul className="-mb-px -mr-px grid grid-cols-1 @3xl:grid-cols-2">
+      <Group className="mt-6 divide-y divide-line overflow-hidden">
+        <Fold id="insights" title="What stands out">
+          {found.length > 0 ? (
+            <ul className={cx(inset, "grid gap-4")}>
+              {found.map((i) => (
+                <li key={i.title}>
+                  <p className="font-medium leading-snug">{i.title}</p>
+                  <p className="mt-0.5 text-support text-muted">{i.body}</p>
+                </li>
+              ))}
+            </ul>
+          ) : <p className={cx(inset, "text-muted")}>Insights appear after three days of records.{daysBetween(from, today) === 0 && " This is your first day."}</p>}
+        </Fold>
+        <Fold id="days" title="Day by day">
+          <div className={cx(inset, "pt-1")}>
+            <DayBars
+              label="Completion by day" days={days} from={from} today={today} top={100} ticks={[100, 50, 0]} unit="%" value={(d) => daySummary(data, d).percent}
+              say={(d) => { const { done, total, percent } = daySummary(data, d); return `${done} of ${total} done, ${percent}%`; }}
+            />
+          </div>
+        </Fold>
+        <Fold id="prayer" title="Prayer by prayer" note={`${prayerDays} prayed`}>
+          <div className={inset}><Matrix tracks={prayers} days={days} today={today} from={from} caption={`Each prayer over the past ${length} days`} /></div>
+        </Fold>
+        <Fold id="practices" title="Consistency and streaks">
+          {practices.length === 2 && <Empty action={<div className="flex gap-6"><Link href="/dhikr" className={textAction}>Add dhikr</Link><Link href="/goals" className={textAction}>Add a habit</Link></div>}>Add dhikr or habits to see them here beside your prayers and Quran.</Empty>}
+          <ul className="grid gap-5">
             {practices.map((track) => {
-              const c = consistency(track, days, today, from), run = streak(track, today, from);
-              const percent = Math.round((c.rate ?? 0) * 100);
+              const { rate } = consistency(track, days, today, from), percent = Math.round((rate ?? 0) * 100);
               return (
-                <li key={track.id} className={cx("border-b border-r border-line py-3.5", inset)}>
+                <li key={track.id} className={inset}>
                   <p className="flex items-baseline justify-between gap-4">
                     <span className="min-w-0 break-words">{track.label}</span>
-                    <span className="shrink-0 font-medium">{c.rate === null ? <span className="font-normal text-muted">Not yet</span> : `${percent}%`}</span>
+                    <span className="shrink-0 font-medium">{rate === null ? <span className="font-normal text-muted">Not yet</span> : `${percent}%`}</span>
                   </p>
                   <ProgressBar value={percent} max={100} label={`${track.label} consistency`} className="mt-2" />
-                  <p className="mt-2 text-support text-muted">
-                    {run.best === 0 ? "Ready to begin" : `${run.current > 0 ? `${run.current} in a row` : "Ready to begin again"}, best ${run.best}`}
-                  </p>
+                  <p className="mt-2 text-support text-muted">{run(track)}</p>
                 </li>
               );
             })}
           </ul>
-        </Group>
-      </Section>
-
-      <div className={cx("mt-section grid grid-cols-1 items-start gap-section", length === 7 && "@3xl:grid-cols-2")}>
-        <Section id="prayer-map" title="Prayer by prayer">
-          <Group className={cx(inset, "py-4")}><Matrix tracks={prayers} days={days} today={today} from={from} caption={`Each prayer over the past ${length} days`} /></Group>
-        </Section>
-        <Section id="practice-map" title="Practice by practice">
-          <Group className={cx(inset, "py-4")}><Matrix tracks={practices} days={days} today={today} from={from} caption={`Each practice over the past ${length} days`} /></Group>
-        </Section>
-      </div>
-    </>
+        </Fold>
+        <Fold id="practice-map" title="Practice by practice">
+          <div className={inset}><Matrix tracks={practices} days={days} today={today} from={from} caption={`Each practice over the past ${length} days`} /></div>
+        </Fold>
+        <Fold id="quran" title="Quran" note={`${read.pages} of ${MUSHAF_PAGES} pages`}>
+          <div className={inset}>
+            <ProgressBar value={read.pages} max={MUSHAF_PAGES} label="Pages through the mushaf" />
+            <p className="mb-6 mt-3 text-support text-muted">
+              {read.times > 0 && `${read.times} complete, and on the way through again. `}Counted from every page recorded since {formatDate(from, { day: "numeric", month: "long", year: "numeric" })}. Daily target: {run(practices.find((p) => p.id === "quran")!).toLowerCase()}.
+            </p>
+            <DayBars label="Pages by day" days={days} from={from} today={today} top={top} ticks={[top, 0]} value={pages} say={(d) => `${pages(d)} ${pageWord(pages(d))}`} />
+          </div>
+        </Fold>
+        <Fold id="fasting" title="Fasting" note={`${fasts.year + fasts.ramadan} this year`}>
+          <div className={cx(inset, "pt-1")}>
+            <Figures className="@2xl:grid-flow-row @2xl:grid-cols-3" items={[
+              { label: "Voluntary this month", value: fasts.month },
+              { label: "Voluntary this year", value: fasts.year },
+              { label: "Mondays and Thursdays", value: fasts.monThu },
+              { label: "Ayyam al-Beed", value: fasts.white },
+              { label: "Ramadan this year", value: fasts.ramadan },
+            ]} />
+          </div>
+        </Fold>
+      </Group>
+    </div>
   );
 }

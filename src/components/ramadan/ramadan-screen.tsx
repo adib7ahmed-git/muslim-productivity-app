@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { QuranTarget } from "@/components/quran/quran-section";
-import { Columns, cx, Dot, Group, Input, inset, PageHeader, Panel, ProgressBar, Row, Section, Segmented } from "@/components/ui";
+import { cx, Dot, Fold, Group, Input, inset, PageHeader, Panel, ProgressBar, Row, Section, Segmented } from "@/components/ui";
 import { addDays, daysBetween, daysUpTo, formatDate, longDate } from "@/lib/dates";
 import { MUSHAF_PAGES, ramadanTotals } from "@/lib/progress";
 import { streak, trackedFrom, tracks, worshipProgress, type Track } from "@/lib/tracking";
@@ -18,10 +18,9 @@ export function RamadanScreen() {
   const totals = ramadanTotals(logs, ramadan, today);
   const until = daysBetween(today, ramadan.start);
   const over = until < 0 && !currentDay;
-  const readPercent = Math.round((totals.pages / MUSHAF_PAGES) * 100);
 
   return (
-    <>
+    <div className="mx-auto max-w-2xl">
       <PageHeader title={currentDay ? `Day ${currentDay} of Ramadan` : until > 0 ? `Ramadan in ${until} ${until === 1 ? "day" : "days"}` : "Ramadan is complete"}>
         <p>
           {currentDay
@@ -30,69 +29,59 @@ export function RamadanScreen() {
         </p>
       </PageHeader>
 
-      <Columns
-        className="mt-6"
-        main={<>
-          <Panel aria-labelledby="fasts-title" className="px-4 pb-5 pt-5 sm:px-7 sm:pt-6">
-            <h2 id="fasts-title" className="text-lead">{until > 0 ? "The month ahead" : `${totals.kept} ${totals.kept === 1 ? "fast" : "fasts"} kept`}</h2>
-            <p className="text-support text-panel-muted">{until > 0 ? "Each day fills in as you record it." : [totals.missed > 0 && `${totals.missed} missed`, totals.exempt > 0 && `${totals.exempt} exempt`, `${totals.taraweeh} ${totals.taraweeh === 1 ? "night" : "nights"} of Taraweeh`].filter(Boolean).join(", ")}</p>
-            <div className="mt-5 grid grid-cols-6 justify-items-center gap-y-1.5 sm:grid-cols-10">
-              {Array.from({ length: ramadan.length }, (_, i) => i + 1).map((n) => {
-                const date = addDays(ramadan.start, n - 1);
-                const log = logFor(date);
-                const status = log.exempt ? "exempt" : log.fast === "kept" ? "fasted" : log.fast === "missed" ? "missed" : "not recorded";
-                return (
-                  <button
-                    key={n} type="button" aria-pressed={n === day} onClick={() => setPicked(n)}
-                    aria-label={`Day ${n}, ${formatDate(date, { day: "numeric", month: "long" })}, ${status}${log.taraweeh ? ", Taraweeh prayed" : ""}`}
-                    className="group grid w-12 justify-items-center gap-1 rounded-control pb-1.5 pt-1"
-                  >
-                    <span className={cx(
-                      "grid size-9 place-items-center rounded-full text-support tabular-nums outline-offset-2 transition-colors group-aria-pressed:outline-2 group-aria-pressed:outline-panel-muted",
-                      status === "fasted" ? "bg-on-panel font-semibold text-panel" : status === "not recorded" ? "border border-panel-line text-panel-muted group-hover:border-panel-muted" : "bg-panel-fill text-panel-muted",
-                      n === currentDay && status !== "fasted" && "border-2 border-on-panel font-semibold text-on-panel",
-                    )}>{n}</span>
-                    <Dot className={cx(!log.taraweeh && "opacity-0")} />
-                  </button>
-                );
-              })}
-            </div>
-            <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-meta text-panel-muted">
-              <li className="flex items-center gap-2"><span aria-hidden className="size-3.5 rounded-full bg-on-panel" />Fast kept</li>
-              <li className="flex items-center gap-2"><Dot />Taraweeh prayed</li>
-              <li className="flex items-center gap-2"><span aria-hidden className="size-3.5 rounded-full bg-panel-fill ring-1 ring-inset ring-panel-line" />Missed or exempt</li>
-            </ul>
-          </Panel>
-
-          <Challenges pages={totals.pages} taraweeh={totals.taraweeh} />
-        </>}
-        side={<>
-          <Section id="day" title={longDate(pickedDate)} aside={`Day ${day}`}>
+      {/* Before the month there is nothing to record. */}
+      {until <= 0 && (
+        <>
+          <Section id="day" title={pickedDate === today ? "Today" : longDate(pickedDate)} aside={`Day ${day}`} className="mt-6">
             <Group className={cx(inset, "py-4")}><FastControls date={pickedDate} /></Group>
           </Section>
+        <Panel aria-labelledby="fasts-title" className="mt-6 px-4 pb-5 pt-5 sm:px-7 sm:pt-6">
+          <h2 id="fasts-title" className="text-lead">{totals.kept} {totals.kept === 1 ? "fast" : "fasts"} kept</h2>
+          <p className="text-support text-panel-muted">{[totals.missed > 0 && `${totals.missed} missed`, totals.exempt > 0 && `${totals.exempt} exempt`, `${totals.taraweeh} ${totals.taraweeh === 1 ? "night" : "nights"} of Taraweeh`].filter(Boolean).join(", ")}</p>
+          <div className="mt-5 grid grid-cols-6 justify-items-center gap-y-1.5 sm:grid-cols-10">
+            {Array.from({ length: ramadan.length }, (_, i) => i + 1).map((n) => {
+              const date = addDays(ramadan.start, n - 1);
+              const log = logFor(date);
+              const status = log.exempt ? "exempt" : log.fast === "kept" ? "fasted" : log.fast === "missed" ? "missed" : "not recorded";
+              return (
+                <button
+                  key={n} type="button" aria-pressed={n === day} onClick={() => setPicked(n)}
+                  aria-label={`Day ${n}, ${formatDate(date, { day: "numeric", month: "long" })}, ${status}${log.taraweeh ? ", Taraweeh prayed" : ""}`}
+                  className="group grid w-12 justify-items-center gap-1 rounded-control pb-1.5 pt-1"
+                >
+                  <span className={cx(
+                    "grid size-9 place-items-center rounded-full text-support tabular-nums outline-offset-2 transition-colors group-aria-pressed:outline-2 group-aria-pressed:outline-panel-muted",
+                    status === "fasted" ? "bg-on-panel font-semibold text-panel" : status === "not recorded" ? "border border-panel-line text-panel-muted group-hover:border-panel-muted" : "bg-panel-fill text-panel-muted",
+                    n === currentDay && status !== "fasted" && "border-2 border-on-panel font-semibold text-on-panel",
+                  )}>{n}</span>
+                  <Dot className={cx(!log.taraweeh && "opacity-0")} />
+                </button>
+              );
+            })}
+          </div>
+          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-meta text-panel-muted">
+            <li className="flex items-center gap-2"><span aria-hidden className="size-3.5 rounded-full bg-on-panel" />Fast kept</li>
+            <li className="flex items-center gap-2"><Dot />Taraweeh prayed</li>
+            <li className="flex items-center gap-2"><span aria-hidden className="size-3.5 rounded-full bg-panel-fill ring-1 ring-inset ring-panel-line" />Missed or exempt</li>
+          </ul>
+        </Panel>
+        </>
+      )}
 
-          <Section id="khatm" title="Quran completion">
-            <Group className="divide-y divide-line">
-              <div className={cx(inset, "py-4")}>
-                <p><span className="text-title">{totals.pages}</span> <span className="ml-1 text-muted">of {MUSHAF_PAGES} pages, {readPercent}%</span></p>
-                <ProgressBar value={totals.pages} max={MUSHAF_PAGES} label="Quran pages read this Ramadan" className="mt-3" />
-                <p className="mt-3 text-support text-muted">
-                  {totals.pages >= MUSHAF_PAGES ? "Completed this Ramadan." : over ? "Every page you read still counts." : `${totals.pagesPerDay} pages a day finishes it by day ${ramadan.length}.`}
-                </p>
-              </div>
-              <Row label="Daily target" tight><QuranTarget bare /></Row>
-            </Group>
-          </Section>
-
-          <Section id="worship-days" title="Daily worship" aside="Last seven days">
-            <Group className={cx(inset, "py-4")}><WorshipBars /></Group>
-          </Section>
-        </>}
-      />
-
-      <Section id="dates" title="Ramadan dates" className="mt-section">
-        <Group className="divide-y divide-line">
-          <p className={cx(inset, "py-4 text-support text-muted")}>These dates are calculated. Change them once the moon is sighted where you are.</p>
+      <Group className="mt-6 divide-y divide-line overflow-hidden">
+        <Fold id="khatm" title="Quran completion" note={`${totals.pages} of ${MUSHAF_PAGES} pages`}>
+          <div className={inset}>
+            <ProgressBar value={totals.pages} max={MUSHAF_PAGES} label="Quran pages read this Ramadan" />
+            <p className="mt-3 text-support text-muted">
+              {totals.pages >= MUSHAF_PAGES ? "Completed this Ramadan." : over ? "Every page you read still counts." : `${totals.pagesPerDay} pages a day finishes it by day ${ramadan.length}.`}
+            </p>
+          </div>
+          <Row label="Daily target" tight><QuranTarget bare /></Row>
+        </Fold>
+        <Fold id="challenges" title="Challenges"><Challenges pages={totals.pages} taraweeh={totals.taraweeh} /></Fold>
+        <Fold id="worship-days" title="Daily worship" note="Last seven days"><div className={inset}><WorshipBars /></div></Fold>
+        <Fold id="dates" title="Ramadan dates" note={`From ${formatDate(ramadan.start, { day: "numeric", month: "long" })}`}>
+          <p className={cx(inset, "pb-1 text-support text-muted")}>These dates are calculated. Change them once the moon is sighted where you are.</p>
           <StartDate />
           <Row label="Length of the month">
             <Segmented
@@ -101,9 +90,9 @@ export function RamadanScreen() {
               onChange={(v) => setRamadan({ ...ramadan, length: v === "29" ? 29 : 30 })}
             />
           </Row>
-        </Group>
-      </Section>
-    </>
+        </Fold>
+      </Group>
+    </div>
   );
 }
 
@@ -144,8 +133,7 @@ function Challenges({ pages, taraweeh }: { pages: number; taraweeh: number }) {
     { label: "Complete the Quran", value: pages, max: MUSHAF_PAGES },
   ];
   return (
-    <Section id="challenges" title="Challenges">
-      <Group className="divide-y divide-line">
+    <div>
         {items.map(({ label, value, max, now }) => (
           <div key={label} className={cx(inset, "py-3.5")}>
             <p className="mb-2 flex justify-between gap-4">
@@ -156,8 +144,7 @@ function Challenges({ pages, taraweeh }: { pages: number; taraweeh: number }) {
             {now !== undefined && now > 0 && <p className="mt-1.5 text-support text-muted">Current streak: {now} {now === 1 ? "day" : "days"}</p>}
           </div>
         ))}
-      </Group>
-    </Section>
+    </div>
   );
 }
 

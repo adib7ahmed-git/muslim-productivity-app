@@ -25,13 +25,13 @@ export function Button({ tone, large, className, ...props }: ComponentProps<"but
 }
 
 /** A button that is only an icon. Its label also shows as a tooltip. */
-export function IconButton({ tone, className, "aria-label": label, ...props }: ComponentProps<"button"> & { "aria-label": string; tone?: "solid" | "quiet" }) {
+export function IconButton({ tone, className, "aria-label": label, ...props }: ComponentProps<"button"> & { "aria-label": string; tone?: "solid" | "quiet" | "panel" | "panel-solid" }) {
   return (
     <button
       type="button" aria-label={label} data-tip={label}
       className={cx(
         "grid size-control shrink-0 place-items-center rounded-full transition-[background-color,color,transform] duration-200 ease-settle active:scale-90 disabled:pointer-events-none disabled:opacity-35",
-        tone === "solid" ? "bg-accent text-on-accent shadow-gleam hover:bg-accent-hover" : tone === "quiet" ? "bg-fill text-ink shadow-gleam-quiet hover:bg-fill-strong" : "text-muted hover:bg-fill hover:text-ink",
+        tone === "solid" ? "bg-accent text-on-accent shadow-gleam hover:bg-accent-hover" : tone === "quiet" ? "bg-fill text-ink shadow-gleam-quiet hover:bg-fill-strong" : tone === "panel-solid" ? "bg-on-panel text-panel shadow-gleam hover:opacity-90" : tone === "panel" ? "text-panel-muted hover:bg-panel-fill hover:text-on-panel" : "text-muted hover:bg-fill hover:text-ink",
         className,
       )}
       {...props}

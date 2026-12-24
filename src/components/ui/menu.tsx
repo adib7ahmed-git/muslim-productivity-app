@@ -11,7 +11,7 @@ export type MenuItem = { label: string; icon: LucideIcon; onSelect: () => void; 
  * What else can be done with a line in a list. A native popover, so a press outside, Escape
  * and Android's back gesture all close it, and nothing around it can cut it off.
  */
-export function Menu({ label, items, className }: { label: string; items: MenuItem[]; className?: string }) {
+export function Menu({ label, items, className, onPanel }: { label: string; items: MenuItem[]; className?: string; onPanel?: boolean }) {
   const id = useId();
   const button = useRef<HTMLButtonElement>(null), list = useRef<HTMLDivElement>(null);
 
@@ -53,13 +53,13 @@ export function Menu({ label, items, className }: { label: string; items: MenuIt
   return (
     <>
       <IconButton
-        ref={button} aria-label={label} aria-haspopup="menu" aria-expanded={false} aria-controls={id} popoverTarget={id} className={className}
+        ref={button} tone={onPanel ? "panel" : undefined} aria-label={label} aria-haspopup="menu" aria-expanded={false} aria-controls={id} popoverTarget={id} className={className}
         // The browser's own toggle would open it before it has a place.
         onClick={(e) => { e.preventDefault(); if (list.current!.matches(":popover-open")) list.current!.hidePopover(); else open(); }}
       >
         <Ellipsis size={18} aria-hidden />
       </IconButton>
-      <div ref={list} id={id} popover="auto" role="menu" aria-label={label} onKeyDown={move} className="fixed inset-auto m-0 min-w-48 max-w-[calc(100vw-1rem)] glass rounded-group p-1.5 text-ink open:animate-bloom">
+      <div ref={list} id={id} popover="auto" role="menu" aria-label={label} onKeyDown={move} className="fixed inset-auto m-0 min-w-48 max-w-[calc(100vw-1rem)] glass-sheet rounded-group p-1.5 text-ink open:animate-bloom">
         {items.map(({ label, icon: Icon, onSelect, danger }) => (
           <button
             key={label} type="button" role="menuitem" tabIndex={-1} onClick={() => { list.current!.hidePopover(); button.current?.focus({ preventScroll: true }); onSelect(); }}

@@ -45,7 +45,7 @@ Supabase's built-in email only reaches members of your Supabase team, a few time
 
 ## The Daily Briefing
 
-The Today page opens with a briefing: the day in a few sentences, prayer times, the week, and one realistic step. It is written from entries that are already loaded, so it asks the database for nothing more.
+Today opens a daily briefing when it is asked for: the day in a few sentences, what the week says, and one realistic step. It is written from entries that are already loaded, so it asks the database for nothing more.
 
 - **Prayer times** are calculated on the device with [adhan](https://github.com/batoulapps/adhan-js), from a city, a method, an Asr setting and a few minutes of adjustment per prayer. These settings stay on the device and never reach the account. Between midnight and Fajr, Isha can still be recorded for the evening before.
 - **Insights** (`src/lib/briefing.ts`) come from counted facts, and each line shows the facts it rests on. They begin after three full days. Exempt days never count against anyone.
@@ -57,7 +57,7 @@ Claude can write the insights instead. To switch this on:
 1. Run `supabase/migrations/20261224000000_note_claims.sql` in the SQL Editor. It limits each account to three notes a day.
 2. Set `ANTHROPIC_API_KEY` where the app is built and hosted, and deploy again. Notes are billed to that key. The model, Claude Opus 5.6, needs an Anthropic organization with 30-day data retention.
 
-Each person then chooses for themselves on the Today page. Only the names of their practices and the week's totals are sent. A note that uses a number not found in the facts it cites is refused, and the app's own insights stay in place. Mention this in the privacy policy before switching it on.
+Each person then chooses for themselves in the daily briefing. Only the names of their practices and the week's totals are sent. A note that uses a number not found in the facts it cites is refused, and the app's own insights stay in place. Mention this in the privacy policy before switching it on.
 
 ## Deeper Understanding
 

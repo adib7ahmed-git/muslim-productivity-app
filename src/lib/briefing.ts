@@ -2,7 +2,7 @@ import { DHIKR, SUNNAH } from "./content";
 import { addDays, daysUpTo, formatDate, type DateKey } from "./dates";
 import type { Fact, Note, Step } from "./note";
 import { EMPTY_DAY, PRAYERS, type Prayer } from "./progress";
-import { average, averageBefore, daySummary, quranTargetOn, ranked, streak, trackedFrom, tracks, type Track } from "./tracking";
+import { average, averageBefore, daySummary, openGoals, quranTargetOn, ranked, streak, trackedFrom, tracks, type Track } from "./tracking";
 import type { AppData, Goal } from "./types";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -14,13 +14,8 @@ const b = (text: string): Words => ({ text, strong: true });
 const t = (text: string): Words => ({ text });
 const spread = (items: Words[][]): Words[] => items.flatMap((x, i) => [...(i === 0 ? [] : [t(i === items.length - 1 ? " and " : ", ")]), ...x]);
 
-const ORDER = { high: 0, medium: 1, low: 2 };
-/** The open goal to begin with: what is due first, then what matters most. */
-export function firstGoal(goals: Goal[], date: DateKey): Goal | undefined {
-  const due = (g: Goal) => (g.deadline && g.deadline <= addDays(date, 1) ? g.deadline : "9");
-  return goals.filter((g) => g.date === date && !g.done)
-    .sort((x, y) => due(x).localeCompare(due(y)) || ORDER[x.priority] - ORDER[y.priority])[0];
-}
+/** The open goal to begin with. */
+export const firstGoal = (goals: Goal[], date: DateKey): Goal | undefined => openGoals(goals, date)[0];
 
 /** The day in a sentence or two. The next prayer is said beside the prayers themselves. */
 export function opening(data: AppData, today: DateKey): Words[][] {

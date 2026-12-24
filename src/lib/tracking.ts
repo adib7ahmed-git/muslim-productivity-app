@@ -1,7 +1,7 @@
 import { SUNNAH } from "./content";
 import { addDays, daysUpTo, weekday, type DateKey } from "./dates";
 import { dayProgress, EMPTY_DAY, PRAYERS, ramadanDay } from "./progress";
-import type { AppData, Dhikr, Habit } from "./types";
+import type { AppData, Dhikr, Habit, Goal } from "./types";
 
 const applies = (item: Dhikr | Habit, date: DateKey) =>
   date >= item.since && (!item.until || date < item.until) && (!("days" in item) || !item.days || item.days.includes(weekday(date)));
@@ -44,6 +44,27 @@ export function daySummary(data: AppData, date: DateKey) {
   const sum = (field: "done" | "total") => parts.reduce((n, p) => n + p[field], 0);
   const done = sum("done"), total = sum("total");
   return { parts, done, total, percent: Math.round((done / total) * 100) };
+}
+
+const ORDER = { high: 0, medium: 1, low: 2 };
+/** The open goals of a day: what is due first, then what matters most. */
+export function openGoals(goals: Goal[], date: DateKey) {
+  const due = (g: Goal) => (g.deadline && g.deadline <= addDays(date, 1) ? g.deadline : "9");
+  return goals.filter((g) => g.date === date && !g.done).sort((x, y) => due(x).localeCompare(due(y)) || ORDER[x.priority] - ORDER[y.priority]);
+}
+
+/** `count` is for what is reached in steps, on its own page. The others are ticked. */
+export type Left = { kind: "goal" | "quran" | "dhikr" | "habit"; id: string; label: string; count?: { done: number; target: number } };
+/** What is left of a day apart from the prayers and the fast: the first of each kind, then the second of each, and so on. */
+export function leftToday(data: AppData, date: DateKey): Left[] {
+  const log = data.logs[date] ?? EMPTY_DAY, target = quranTargetOn(data, date);
+  const kinds: Left[][] = [
+    openGoals(data.goals, date).map((g) => ({ kind: "goal", id: g.id, label: g.title })),
+    log.pages < target ? [{ kind: "quran", id: "quran", label: "Quran", count: { done: log.pages, target } }] : [],
+    dhikrOn(data, date).filter((d) => (log.dhikr?.[d.id] ?? 0) < d.target).map((d) => ({ kind: "dhikr", id: d.id, label: d.label, count: { done: log.dhikr?.[d.id] ?? 0, target: d.target } })),
+    habitsOn(data, date).filter((h) => !log.habits?.[h.id]).map((h) => ({ kind: "habit", id: h.id, label: h.title })),
+  ];
+  return kinds.flatMap((items, k) => items.map((item, i) => ({ item, at: i * kinds.length + k }))).sort((x, y) => x.at - y.at).map((x) => x.item);
 }
 
 /** Worship only: prayers, Quran, the Ramadan fast, dhikr and sunnah habits. */

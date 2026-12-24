@@ -1,88 +1,82 @@
 "use client";
 
 import Link from "next/link";
-import { Insights } from "@/components/briefing/insights";
-import { DailyReflection } from "@/components/briefing/reflection";
+import { useState } from "react";
+import { ChevronRight } from "lucide-react";
+import { BriefingSheet } from "@/components/briefing/briefing-sheet";
 import { DailyGoals } from "@/components/goals/daily-goals";
 import { QuranSection } from "@/components/quran/quran-section";
 import { FastControls } from "@/components/ramadan/fast-controls";
-import { Button, Columns, cx, Group, inset, Notice, PageHeader, Section, textAction } from "@/components/ui";
-import { opening } from "@/lib/briefing";
-import { addDays, daysBetween, formatDate, hijriDate, longDate } from "@/lib/dates";
-import { trackedFrom } from "@/lib/tracking";
+import { SETTINGS } from "@/components/shell/nav";
+import { Button, cx, Group, inset, Notice, Section, textAction } from "@/components/ui";
+import { addDays, formatDate, hijriDate } from "@/lib/dates";
+import { daySummary, trackedFrom } from "@/lib/tracking";
 import { useAppState } from "@/state/app-state";
 import { usePrayerTimes } from "@/state/use-prayer-times";
+import { DayHeader } from "./day-header";
 import { PracticeList } from "./practice-list";
-import { TodayPanel } from "./today-panel";
-import { WeekStrip } from "./week-strip";
+import { StillToDo } from "./still-to-do";
+import { Intention, TodayPanel } from "./today-panel";
 
 function greeting(now: Date) {
   const hour = now.getHours();
   return hour < 4 ? "Good night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 }
 
-/** The day: its intention and prayers first, then what is planned, then what the week says. */
+/** One screen for now: the intention, the next prayer, and a few things that are left. Everything else is one press away. */
 export function TodayScreen() {
-  const { name, today, selected, select, ramadan, ramadanDayOf, hijriOffset } = useAppState();
+  const { name, today, selected, data, ramadanDayOf, hijriOffset } = useAppState();
+  const [whole, setWhole] = useState(false);
+  const [reading, setReading] = useState(false);
   const prayerTimes = usePrayerTimes();
   const { now, times, live } = prayerTimes;
   const isToday = selected === today;
   const ramadanDay = ramadanDayOf(selected);
-  const untilRamadan = daysBetween(today, ramadan.start);
   // The Hijri day begins at Maghrib.
   const evening = live && times && now >= times.Maghrib;
   const hijri = `${hijriDate(evening ? addDays(selected, 1) : selected, hijriOffset)}${evening ? ", since Maghrib" : ""}`;
+  const { done, total } = daySummary(data, selected);
 
   return (
-    <>
-      <PageHeader
-        title={isToday ? (name.trim() ? `${greeting(now)}, ${name.trim()}` : greeting(now)) : longDate(selected)}
-        aside={<WeekStrip className="w-full @3xl:w-auto" />}
-      >
-        <p>{isToday && `${longDate(selected)}, `}{hijri}</p>
-      </PageHeader>
-
+    <div className="mx-auto max-w-2xl">
+      <DayHeader
+        title={!isToday ? formatDate(selected, { weekday: "long" }) : name.trim() ? `${greeting(now)}, ${name.trim()}` : greeting(now)} also={hijri}
+        aside={
+          <Link href={SETTINGS.href} aria-label={SETTINGS.label} className="-mr-2.5 -mt-1 grid size-11 shrink-0 place-items-center rounded-full text-muted transition-colors hover:text-ink md:hidden">
+            <SETTINGS.icon size={22} strokeWidth={1.8} aria-hidden />
+          </Link>
+        }
+      />
+      <Intention key={`intention-${selected}`} />
       <LastNight {...prayerTimes} />
       <TodayPanel key={selected} {...prayerTimes} />
 
-      <Columns
-        className="mt-6 md:mt-8"
-        main={<>
-          {isToday && <Briefing />}
-          <DailyGoals key={selected} date={selected} title={isToday ? "Goals for today" : "Goals"} />
-          <PracticeList />
-        </>}
-        side={<>
-          {ramadanDay && (
-            <Section id="fast" title="Fast and Taraweeh" aside={<Link href="/ramadan" className={textAction}>Day {ramadanDay} of Ramadan</Link>}>
-              <Group className={cx(inset, "py-4")}><FastControls date={selected} /></Group>
-            </Section>
-          )}
-          <QuranSection key={`quran-${selected}`} />
-          {isToday && <Insights />}
-        </>}
-      />
-
-      {isToday && <DailyReflection date={today} />}
-
-      <p className="mt-8 text-support">
-        {!isToday
-          ? <button type="button" onClick={() => select(today)} className={textAction}>Back to today</button>
-          : untilRamadan > 0 && <Link href="/ramadan" className={textAction}>Ramadan is expected in {untilRamadan} {untilRamadan === 1 ? "day" : "days"}</Link>}
-      </p>
-    </>
-  );
-}
-
-/** The day in a sentence or two, written from what is recorded. */
-function Briefing() {
-  const { data, today } = useAppState();
-  return (
-    <p id="briefing" className="max-w-[56ch] text-pretty text-lead font-normal text-muted">
-      {opening(data, today).map((sentence, i) => (
-        <span key={i}>{i > 0 && " "}{sentence.map((w, j) => (w.strong ? <strong key={j} className="break-words font-medium text-ink">{w.text}</strong> : w.text))}</span>
-      ))}
-    </p>
+      <div className="mt-section grid grid-cols-1 gap-section">
+        {ramadanDay && (
+          <Section id="fast" title="Fast and Taraweeh" aside={<Link href="/ramadan" className={textAction}>Day {ramadanDay} of Ramadan</Link>}>
+            <Group className={cx(inset, "py-4")}><FastControls date={selected} /></Group>
+          </Section>
+        )}
+        {/* A day that has passed is opened to correct it, so all of it is there. */}
+        {isToday && !whole ? <StillToDo showAll={() => setWhole(true)} /> : (
+          <>
+            <DailyGoals key={selected} date={selected} title={isToday ? "Goals for today" : "Goals"} />
+            <QuranSection key={`quran-${selected}`} />
+            <PracticeList />
+            <p className="flex items-center justify-between gap-6 text-support text-muted">
+              <span>{done} of {total} done</span>
+              {isToday && <button type="button" aria-expanded onClick={() => setWhole(false)} className={textAction}>Show less</button>}
+            </p>
+          </>
+        )}
+        {isToday && (
+          <button type="button" aria-haspopup="dialog" onClick={() => setReading(true)} className="-mt-2 flex min-h-13 items-center justify-between gap-4 border-t border-line pt-2 text-left font-medium transition-colors hover:text-accent">
+            Daily briefing <ChevronRight size={18} aria-hidden className="text-muted" />
+          </button>
+        )}
+      </div>
+      {reading && <BriefingSheet onClose={() => setReading(false)} />}
+    </div>
   );
 }
 
