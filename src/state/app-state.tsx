@@ -263,20 +263,24 @@ const Context = createContext<ReturnType<typeof useAppStateValue> | null>(null);
 
 const noSubscription = () => () => {};
 
-/** Waits for the browser, because "today" depends on the user's time zone. */
-export function AppStateProvider({ children }: { children: React.ReactNode }) {
+/**
+ * Waits for the browser, because "today" depends on the user's time zone. `quiet` waits without
+ * showing it, for pages that need no entries.
+ */
+export function AppStateProvider({ quiet = false, children }: { quiet?: boolean; children: React.ReactNode }) {
   const inBrowser = useSyncExternalStore(noSubscription, () => true, () => false);
-  return inBrowser ? <AccountProvider><ForPerson>{children}</ForPerson></AccountProvider> : <Splash />;
+  return inBrowser ? <AccountProvider quiet={quiet}><ForPerson quiet={quiet}>{children}</ForPerson></AccountProvider> : quiet ? null : <Splash />;
 }
 
 /** Starts afresh for each person, so nobody ever sees the previous one's data. */
-function ForPerson({ children }: { children: React.ReactNode }) {
+function ForPerson({ quiet, children }: { quiet: boolean; children: React.ReactNode }) {
   const { user } = useAccount();
-  return <Provider key={user?.id ?? "browser"}>{children}</Provider>;
+  return <Provider key={user?.id ?? "browser"} quiet={quiet}>{children}</Provider>;
 }
 
-function Provider({ children }: { children: React.ReactNode }) {
+function Provider({ quiet, children }: { quiet: boolean; children: React.ReactNode }) {
   const value = useAppStateValue();
+  if (!value.ready && quiet) return null;
   if (!value.ready) return value.syncStatus === "waiting" ? <Unreachable retry={value.retry} /> : <ShellSkeleton />;
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

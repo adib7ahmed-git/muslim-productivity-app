@@ -1,0 +1,272 @@
+{
+  "slug": "judging-hadith",
+  "title": "How scholars judge a hadith",
+  "question": "How do scholars decide whether a hadith is authentic?",
+  "summary": "The five conditions of a sound hadith, where they come from, and where scholars differ in using them.",
+  "category": "hadith",
+  "answer": {
+    "standing": "agreed",
+    "text": "A hadith is sound when its chain is connected, every narrator in it is upright, every narrator is precise, and the report is free of irregularity and of hidden defects. Ibn al-Salah reports that the people of hadith agree on this. They still differ over whether a particular hadith meets it. [[ibn-al-salah-definition]] [[ibn-al-salah-agreement]] [[ibn-al-salah-differing]]"
+  },
+  "sections": [
+    {
+      "kind": "why",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Much of what Muslims know about how the Prophet, peace be upon him, prayed, spoke and lived reached us through people who passed it on. So the question of whom to trust is part of the religion itself, and not only a matter for historians."
+        },
+        {
+          "type": "text",
+          "text": "Ibn al-Mubarak, one of the early scholars, gave the reason in one sentence. Without a chain of named people, he said, “whoever wished could say what he wanted”. [[ibn-al-mubarak-chains]]",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "quran",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The Quran tells believers to look into news before they act on it, and to look at who brought it."
+        },
+        {
+          "type": "quote",
+          "passage": "quran-49-6"
+        },
+        {
+          "type": "text",
+          "text": "It also warns against following what one does not know.",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        },
+        {
+          "type": "quote",
+          "passage": "quran-17-36",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "hadith",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The Prophet, peace be upon him, asked people to pass on what he taught, and in the same words warned against lying about him. Both halves explain the care that followed."
+        },
+        {
+          "type": "quote",
+          "passage": "bukhari-3461"
+        }
+      ]
+    },
+    {
+      "kind": "context",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Every hadith has two parts: the chain (isnad), which names the people who passed it on, and the text (matn), which is what they reported."
+        },
+        {
+          "type": "text",
+          "text": "Muhammad ibn Sirin, who lived in the generation after the Companions, remembered how asking for the chain began."
+        },
+        {
+          "type": "quote",
+          "passage": "ibn-sirin-chains"
+        },
+        {
+          "type": "text",
+          "text": "The word fitnah here means the civil strife among the early Muslims. Which events he meant is itself discussed by historians, and this article does not settle it.",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "The word sahih means sound or healthy. As a term it describes the standard that a report has met. It is not another word for certain. [[ibn-al-salah-certainty]]",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "scholars",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Scholars ask five things about a report. Is the chain connected, with no one missing? Is every person in it upright? Did each of them remember or record precisely? Is the report free of irregularity? Is it free of hidden defects? [[ibn-al-salah-definition]]",
+          "levels": [
+            "simple"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "In the thirteenth century Ibn al-Salah put the standard into one sentence. It has five conditions: a connected chain, upright narrators, precise narrators, no irregularity (shudhudh) and no hidden defect (illa).",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        },
+        {
+          "type": "quote",
+          "passage": "ibn-al-salah-definition",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "More than four centuries earlier, al-Shafi'i had already written down what makes one person's report a proof. His list is about the narrator's honesty and also about skill: understanding the words, and knowing which changes of wording alter the meaning.",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        },
+        {
+          "type": "quote",
+          "passage": "shafii-narrator",
+          "levels": [
+            "classical"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "differences",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Scholars agree on the standard more than on how to apply it. A well-known difference is about a report with a gap at its top, where someone who never met the Prophet, peace be upon him, quotes him without naming who told them. It is called mursal. Some scholars used such reports as proof, some only with other support, and some not at all. [[abu-dawud-mursal]] [[shafii-support]] [[sarakhsi-mursal]]",
+          "levels": [
+            "simple"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Mursal reports. A Successor, meaning someone who met the Companions but not the Prophet, peace be upon him, quotes him without naming who told them. Can that be a proof?",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        },
+        {
+          "type": "positions",
+          "levels": [
+            "detailed",
+            "classical"
+          ],
+          "items": [
+            {
+              "scholar": null,
+              "holder": "Earlier scholars, among them Sufyan al-Thawri, Malik and al-Awza'i",
+              "school": null,
+              "standing": "disputed",
+              "text": "They used mursal reports as proof, according to Abu Dawud, who says that this changed when al-Shafi'i spoke about them. [[abu-dawud-mursal]]"
+            },
+            {
+              "scholar": "shafii",
+              "holder": "al-Shafi'i",
+              "school": "shafii",
+              "standing": "disputed",
+              "text": "A mursal report from a senior Successor can be accepted when other evidence supports it, though it is not as strong as a connected one. [[shafii-early-successors]] [[shafii-support]] [[shafii-weaker]] He did not accept them from those who came later. [[shafii-later-successors]]"
+            },
+            {
+              "scholar": "muslim",
+              "holder": "Muslim ibn al-Hajjaj",
+              "school": null,
+              "standing": "disputed",
+              "text": "His Introduction contains the statement that mursal reports are not a proof. It stands in the argument of the person he is answering, and he goes on to dispute other parts of that argument. [[muslim-mursal]]"
+            },
+            {
+              "scholar": "sarakhsi",
+              "holder": "al-Sarakhsi",
+              "school": "hanafi",
+              "standing": "disputed",
+              "text": "He criticises al-Shafi'i for not allowing people to act on mursal reports, and says that he left many sunnahs aside because of it. [[sarakhsi-mursal]]"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Did the narrators meet? Many chains only say that one person related from another. Is it enough that the two could have met? [[muslim-contemporaries]]",
+          "levels": [
+            "classical"
+          ]
+        },
+        {
+          "type": "positions",
+          "levels": [
+            "classical"
+          ],
+          "items": [
+            {
+              "scholar": "muslim",
+              "holder": "Muslim ibn al-Hajjaj",
+              "school": null,
+              "standing": "disputed",
+              "text": "If both narrators are trustworthy and could have met and heard from each other, the report stands. He argues for this at length. [[muslim-contemporaries]]"
+            },
+            {
+              "scholar": null,
+              "holder": "The scholar Muslim answers, whom he does not name",
+              "school": null,
+              "standing": "disputed",
+              "text": "It has to be known that the two met at least once before such a report is a proof. We know this view here only as Muslim describes it. [[muslim-opponent]]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "objections",
+      "blocks": [
+        {
+          "type": "objection",
+          "objection": "The collections were written long after the Prophet, peace be upon him. How can they be trusted?",
+          "response": "The large collections are later, but the demand for names is not. Ibn Sirin describes people asking for their sources already in the time of the early strife. [[ibn-sirin-chains]] That does not make every report true. It shows why each one was examined person by person."
+        },
+        {
+          "type": "objection",
+          "objection": "If scholars disagree about a hadith, is the method arbitrary?",
+          "response": "Ibn al-Salah explains where the disagreement comes from: scholars share the conditions, and differ over whether a certain report meets them, as with judging how precise a narrator was. [[ibn-al-salah-differing]]"
+        },
+        {
+          "type": "objection",
+          "objection": "Does sound mean certain, and does not sound mean false?",
+          "response": "Neither. Ibn al-Salah says that a sound hadith need not be certain in itself, and that calling one not sound does not declare it a lie. It means that its chain did not meet the conditions. [[ibn-al-salah-certainty]] [[ibn-al-salah-not-sound]]",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "conclusion",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The conditions of a sound hadith are widely shared, and they ask about people and about the report itself. [[ibn-al-salah-agreement]] What remains open is how to weigh certain kinds of chains, and there scholars of the Sunni schools reached different, reasoned answers."
+        },
+        {
+          "type": "text",
+          "text": "Judging a single hadith takes training in narrators, chains and wordings. This article explains how the judgement is made. It does not equip a reader to make it alone."
+        }
+      ]
+    }
+  ],
+  "related": []
+}

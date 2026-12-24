@@ -21,6 +21,7 @@ Then open http://localhost:3000. On Windows, double-clicking `start-app.cmd` sta
 | `npm test` | Tests dates, progress, streaks, insights and fasting days |
 | `npm run lint` | Checks code quality |
 | `npm run typecheck` | Checks the types |
+| `npm run learn:sql` | Checks the articles in `content/learn` and writes the SQL that loads them (see Deeper Understanding) |
 | `npm run e2e` | Uses the whole app with real accounts, on a local Supabase (see Tests) |
 | `npm run build` | Builds for production |
 | `node scripts/make-cities.mjs` | Rebuilds the list of cities in `public/data` (see the top of the file) |
@@ -58,6 +59,23 @@ Claude can write the insights instead. To switch this on:
 
 Each person then chooses for themselves on the Today page. Only the names of their practices and the week's totals are sent. A note that uses a number not found in the facts it cites is refused, and the app's own insights stay in place. Mention this in the privacy policy before switching it on.
 
+## Deeper Understanding
+
+The Learn pages explain important and difficult questions from named sources, at three depths. They open without an account. Only articles that a qualified person has approved are public.
+
+- **Content** is in `content/learn`: `scholars.json`, `works.json`, `passages.json` and one file per article in `topics`, which is also listed in `src/lib/learn/drafts.ts`. The shape is in `src/lib/learn/types.ts`.
+- **References** are written as `[[passage-id]]`. Exact words are only ever shown from a stored passage that names its work, place, copy and translator.
+- **Checks** (`src/lib/learn/check.ts`) run with `npm test`. A quotation with a changed word, a view without a citation, a hadith without a grading and a work that may not be copied are all refused. They cannot tell if a passage was copied correctly from its book, or if our own words are fair. A person does that.
+- **Drafts** show in `npm run dev`, in Vercel previews, and where `LEARN_DRAFTS=on` is set. Never set it for the live site.
+
+To publish an article:
+
+1. Once, run `supabase/migrations/20261225000000_learn.sql` in the SQL Editor.
+2. Compare each passage with its source, and fill in `checked` in `passages.json`: `{ "by": "Name", "on": "2027-01-31", "against": "Edition and page" }`.
+3. Run `npm run learn:sql`, and paste `content/learn/dist/load.sql` into the SQL Editor. Running it again is safe, and a changed article becomes a new version.
+4. Record the review: `insert into learn_reviews (topic, number, reviewer, credentials, decision) values ('judging-hadith', 1, 'Name', 'Qualification', 'approve');`
+5. Publish: `select publish_article('judging-hadith', 1::smallint);` The database refuses without an approval of that version, or with a passage that nobody checked. `select withdraw_article('judging-hadith');` takes it down. The site follows within about an hour.
+
 ## Tests
 
 `npm test` checks the rules (dates, streaks, Ramadan, joining entries, syncing). `npm run e2e` runs the main journeys and a regression test for each serious defect found so far, in a real browser against a real but local Supabase. It refuses to run against anything else.
@@ -88,6 +106,7 @@ Without a connection it shows an offline page. The offline page never contains p
 - `src/components`: one folder per feature, with the logo in `brand`, the navigation in `shell/nav.ts` and the component library in `ui`
 - `src/lib`: rules for dates, progress, streaks and fasting days, with tests. `content.ts` holds suggested practices, daily reflections and their sources. `briefing.ts` writes the briefing and `prayer-times.ts` the prayer times
 - `src/state`: `useAppState()`, which every screen reads and writes through. `sync.ts` keeps the account up to date, `rows.ts` translates to the database tables, `storage.ts` is the copy in the browser
+- `content/learn`, `src/lib/learn`, `src/components/learn`: Deeper Understanding, its content, its checks and its pages
 - `src/lib/supabase`, `src/proxy.ts`: the connection and the session
 - `supabase`: the database tables, their privacy rules and tests, and the email templates
 - `e2e`: the journeys and regressions that are tested in a browser

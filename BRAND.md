@@ -39,6 +39,7 @@ Instrument Sans for everything, Noto Naskh Arabic for Arabic, both open source (
 | `text-lead` | 20 px | A sentence that matters, titles of sheets and panels |
 | `text-heading` | 17 px | The name of a section |
 | `text-body` | 16 px, 15 px with a mouse | Everything else |
+| `text-reading` | 18 px, line height 1.65 | Long text in articles, at most 68 characters wide |
 | `text-support` | 14 px | What explains the line above it, controls |
 | `text-meta` | 13 px | Labels, counts, days. Nothing is smaller |
 | `text-arabic`, `text-arabic-large` | 22 px, 32 to 44 px | Arabic, always with `lang="ar" dir="rtl"` |
@@ -51,14 +52,14 @@ Two things are set by hand: the person's intention with the day's reflection (22
 - **Corners:** `cell` 8 px inside `control` 14 px inside `group` 24 px, and `sheet` 34 px. Buttons, bars and choices are capsules.
 - **One container.** Lines that belong together sit in a `Group` with its name above it. Never a group inside a group. A shadow means that something floats: a menu, a sheet, a message.
 - **One forest panel** on a screen at most, for what matters most there.
-- **Three shells.** A floating tab bar on phones, which draws in to its icons while someone reads down, a rail with labels on tablets (768 px), a sidebar in groups on computers (1024 px). Pages use container queries, so a column splits when there is room for it.
+- **Three shells.** A floating tab bar on phones, which draws in to its icons while someone reads down, a rail with labels on tablets (768 px), a sidebar in groups on computers (1024 px). On phones, Settings is at the top of Today. Pages use container queries, so a column splits when there is room for it.
 - Design for a phone first. Nothing scrolls sideways at 320 px.
 
 ## Glass
 
 The app follows Apple's Liquid Glass, with its main rule: glass is for what floats over the page and moves you around or acts on it. The page itself stays solid.
 
-- **Glass:** the tab bar, the worship bar, the sidebar and menus (`glass`), sheets (`glass-sheet`, more opaque because there is more to read), messages (`glass-panel`, tinted forest).
+- **Glass:** the tab bar, the worship bar, the depth bar of an article, the sidebar and menus (`glass`), sheets (`glass-sheet`, more opaque because there is more to read), messages (`glass-panel`, tinted forest).
 - **Not glass:** groups, the forest panel, lists, charts, notices and fields. Never glass inside glass.
 - **`Drop`** marks the chosen part of a bar and slides to the next one.
 - Words on glass are `ink`, not `muted`, because anything can pass below. They keep at least 4.5:1 over the darkest and lightest parts of the app.

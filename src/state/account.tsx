@@ -38,7 +38,7 @@ const waitingToRenew = (): User | null => {
 const PATIENCE = 3000;
 
 /** Knows who is signed in. The database, not this, decides who may read what. */
-export function AccountProvider({ children }: { children: React.ReactNode }) {
+export function AccountProvider({ quiet = false, children }: { quiet?: boolean; children: React.ReactNode }) {
   const [client] = useState(createClient);
   const router = useRouter();
   // Undefined until the saved session has been read.
@@ -62,5 +62,6 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
   }, [client, router]);
 
   const value = useMemo(() => ({ client, user: user ?? null }), [client, user]);
-  return user === undefined ? <Splash /> : <Context.Provider value={value}>{children}</Context.Provider>;
+  if (user === undefined) return quiet ? null : <Splash />;
+  return <Context.Provider value={value}>{children}</Context.Provider>;
 }

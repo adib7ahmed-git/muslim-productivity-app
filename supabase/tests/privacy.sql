@@ -20,8 +20,8 @@ begin
 end $$;
 
 select pg_temp.check_that(
-  (select count(*) = 10 and bool_and(relrowsecurity) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'),
-  'all 10 tables have Row Level Security');
+  (select count(*) = 17 and bool_and(relrowsecurity) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'),
+  'all 17 tables have Row Level Security');
 
 insert into auth.users values (:A), (:B);
 select pg_temp.check_that((select count(*) = 2 from public.profiles), 'signing up creates a profile');
@@ -75,3 +75,46 @@ select pg_temp.check_that(
   (select count(*) = 0 from (select user_id from public.profiles where user_id = :A union all select user_id from public.goals
     union all select user_id from public.habit_logs union all select user_id from public.days) x),
   'and everything it stored');
+
+-- Deeper Understanding: a wrong quotation is refused, and nothing is public before its review.
+insert into public.learn_scholars values ('one', 'One', 'واحد', 100, 718, null);
+insert into public.learn_works values ('book', 'A book', 'كتاب', 'classical', 'one', 'First', 'https://example.org', 'Public', 'quote'), ('linked', 'Another', 'آخر', 'classical', 'one', 'First', 'https://example.org', 'Not known', 'unknown');
+insert into public.learn_passages (id, work, ref, label, url, arabic, translation, translator) values
+  ('p-one', 'book', 'Page 1', 'One, 1', 'https://example.org/1', 'العلم نور', 'Knowledge is light.', 'Test'), ('p-two', 'linked', 'Page 2', 'One, 2', 'https://example.org/2', 'نور', null, null);
+insert into public.learn_topics (slug) values ('light'), ('dark');
+create function pg_temp.body(arabic text, extra text) returns jsonb language sql as $$
+  select jsonb_build_object('slug', 'light', 'title', 'Light', 'question', '?', 'summary', '.', 'category', 'creed', 'related', '[]'::jsonb, 'answer', jsonb_build_object('text', 'x ' || extra),
+    'sections', jsonb_build_array(jsonb_build_object('blocks', jsonb_build_array(jsonb_build_object('type', 'quote', 'passage', 'p-one', 'excerpt', jsonb_build_object('arabic', arabic, 'translation', 'Knowledge'))))))
+$$;
+select pg_temp.refused($$insert into public.learn_versions values ('light', 1, pg_temp.body('العلم نار', ''))$$, 'a quotation with a changed word is refused');
+select pg_temp.refused($$insert into public.learn_versions values ('light', 1, pg_temp.body('العلم', '[[p-none]]'))$$, 'a reference to nothing is refused');
+select pg_temp.refused($$insert into public.learn_versions values ('dark', 1, pg_temp.body('العلم', ''))$$, 'an article is stored under its own name');
+insert into public.learn_versions values ('light', 1, pg_temp.body('العلم', '[[p-one]]')), ('light', 2, pg_temp.body('العلم', '[[p-two]]'));
+select pg_temp.check_that((select count(*) = 3 from public.learn_citations), 'what an article cites is recorded');
+select pg_temp.refused($$select public.publish_article('light', 1::smallint)$$, 'an article without a review cannot be published');
+insert into public.learn_reviews (topic, number, reviewer, credentials, decision) values ('light', 1, 'R', 'Teacher', 'approve'), ('light', 2, 'R', 'Teacher', 'approve');
+select pg_temp.refused($$select public.publish_article('light', 1::smallint)$$, 'nor with a passage that nobody has checked');
+select pg_temp.refused($$update public.learn_passages set arabic = 'x' where id = 'p-one'$$, 'a passage that was reviewed cannot change');
+select pg_temp.refused($$update public.learn_versions set body = '{}'$$, 'an article that was stored cannot change');
+select pg_temp.refused($$update public.learn_reviews set decision = 'return'$$, 'a review cannot change');
+update public.learn_passages set checked = '{"by": "R", "on": "2027-01-01", "against": "First"}';
+select pg_temp.refused($$select public.publish_article('light', 2::smallint)$$, 'nor with words that may not be shown');
+
+set role anon;
+select pg_temp.check_that(public.published_topics() = '[]' and public.published_article('light') is null, 'a draft is not visible');
+select pg_temp.refused('select * from public.' || t, 'visitors cannot read ' || t)
+from unnest(array['learn_scholars', 'learn_works', 'learn_passages', 'learn_topics', 'learn_versions', 'learn_citations', 'learn_reviews']) t;
+select pg_temp.refused($$select public.publish_article('light', 1::smallint)$$, 'visitors cannot publish');
+set role authenticated;
+select pg_temp.refused($$select public.publish_article('light', 1::smallint)$$, 'people with an account cannot publish');
+select pg_temp.refused($$insert into public.learn_reviews (topic, number, reviewer, credentials, decision) values ('light', 1, 'x', 'x', 'approve')$$, 'or write a review');
+reset role;
+
+select public.publish_article('light', 1::smallint);
+set role anon;
+select pg_temp.check_that(public.published_topics() #>> '{0,slug}' = 'light', 'a published article is listed');
+select pg_temp.check_that(a #>> '{passages,p-one,arabic}' = 'العلم نور' and not a -> 'passages' ? 'p-two' and a #>> '{works,book,title}' = 'A book' and a #>> '{scholars,one,name}' = 'One' and a #>> '{review,reviewer}' = 'R',
+  'with its own sources and reviewer') from public.published_article('light') a;
+reset role;
+select public.withdraw_article('light');
+select pg_temp.check_that(public.published_topics() = '[]', 'and can be withdrawn');
