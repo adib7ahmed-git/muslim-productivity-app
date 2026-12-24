@@ -6,7 +6,7 @@
   "category": "hadith",
   "answer": {
     "standing": "agreed",
-    "text": "A hadith is sound when its chain is connected, every narrator in it is upright, every narrator is precise, and the report is free of irregularity and of hidden defects. Ibn al-Salah reports that the people of hadith agree on this. They still differ over whether a particular hadith meets it. [[ibn-al-salah-definition]] [[ibn-al-salah-agreement]] [[ibn-al-salah-differing]]"
+    "text": "A hadith is sound when its chain is connected, every narrator in it is upright, every narrator is precise, and the report is free of irregularity and of hidden defects. Ibn al-Salah reports that the people of hadith accept such a report without disagreement. They can still differ over whether a particular hadith meets these conditions, and over whether every condition is needed. [[ibn-al-salah-definition]] [[ibn-al-salah-agreement]] [[ibn-al-salah-differing]]"
   },
   "sections": [
     {
@@ -149,7 +149,7 @@
       "blocks": [
         {
           "type": "text",
-          "text": "Scholars agree on the standard more than on how to apply it. A well-known difference is about a report with a gap at its top, where someone who never met the Prophet, peace be upon him, quotes him without naming who told them. It is called mursal. Some scholars used such reports as proof, some only with other support, and some not at all. [[abu-dawud-mursal]] [[shafii-support]] [[sarakhsi-mursal]]",
+          "text": "Scholars accept a report that meets all five conditions. They differ over some reports that miss one. A well-known case is a report with a gap at its top, where someone who never met the Prophet, peace be upon him, quotes him without naming who told them. It is called mursal. Some scholars used such reports as proof, some only with other support, and some not at all. [[abu-dawud-mursal]] [[shafii-support]] [[sarakhsi-mursal]]",
           "levels": [
             "simple"
           ]
@@ -174,7 +174,7 @@
               "holder": "Earlier scholars, among them Sufyan al-Thawri, Malik and al-Awza'i",
               "school": null,
               "standing": "disputed",
-              "text": "They used mursal reports as proof, according to Abu Dawud, who says that this changed when al-Shafi'i spoke about them. [[abu-dawud-mursal]]"
+              "text": "They used mursal reports as proof, according to Abu Dawud, who says that this changed when al-Shafi'i spoke about them, and that Ahmad ibn Hanbal and others followed him. [[abu-dawud-mursal]]"
             },
             {
               "scholar": "shafii",
@@ -236,12 +236,12 @@
         {
           "type": "objection",
           "objection": "The collections were written long after the Prophet, peace be upon him. How can they be trusted?",
-          "response": "The large collections are later, but the demand for names is not. Ibn Sirin describes people asking for their sources already in the time of the early strife. [[ibn-sirin-chains]] That does not make every report true. It shows why each one was examined person by person."
+          "response": "The large collections are later, but the demand for names is not. Ibn Sirin describes people asking for names already in the time of the early strife, and taking or leaving a report because of who it came from. [[ibn-sirin-chains]] That does not make every report true. It shows why each one was examined person by person."
         },
         {
           "type": "objection",
           "objection": "If scholars disagree about a hadith, is the method arbitrary?",
-          "response": "Ibn al-Salah explains where the disagreement comes from: scholars share the conditions, and differ over whether a certain report meets them, as with judging how precise a narrator was. [[ibn-al-salah-differing]]"
+          "response": "Ibn al-Salah names two reasons for it. Scholars may differ over whether a report meets the conditions, or over whether one of the conditions is needed, as with mursal reports, where the chain has a gap. Both are differences with stated reasons, which others can follow and weigh. [[ibn-al-salah-differing]]"
         },
         {
           "type": "objection",
@@ -259,7 +259,7 @@
       "blocks": [
         {
           "type": "text",
-          "text": "The conditions of a sound hadith are widely shared, and they ask about people and about the report itself. [[ibn-al-salah-agreement]] What remains open is how to weigh certain kinds of chains, and there scholars of the Sunni schools reached different, reasoned answers."
+          "text": "A report that meets all five conditions is accepted as sound without disagreement, by Ibn al-Salah's account. [[ibn-al-salah-agreement]] What remains open is whether a certain report meets them, and what to do with one that does not. There, scholars of the Sunni schools reached different, reasoned answers. [[ibn-al-salah-differing]]"
         },
         {
           "type": "text",

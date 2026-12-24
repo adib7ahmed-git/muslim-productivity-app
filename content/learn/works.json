@@ -16,7 +16,7 @@
     "arabic": "صحيح البخاري",
     "kind": "hadith",
     "author": "bukhari",
-    "edition": "Text and English as shown on Sunnah.com",
+    "edition": "Text and English as shown on Sunnah.com, compared on 24 December 2026",
     "url": "https://sunnah.com/bukhari",
     "licence": "Sunnah.com allows selected hadith to be quoted for teaching. The collection may not be copied.",
     "rights": "quote"
@@ -27,7 +27,7 @@
     "arabic": "مقدمة صحيح مسلم",
     "kind": "classical",
     "author": "muslim",
-    "edition": "Text as shown on Sunnah.com and Arabic Wikisource",
+    "edition": "Text as shown on Sunnah.com and Arabic Wikisource, compared on 24 December 2026",
     "url": "https://sunnah.com/muslim/introduction",
     "licence": "Classical text, no longer in copyright. Short passages are quoted from Arabic Wikisource, whose pages are shared under CC BY-SA 4.0. The English of the first two is from Sunnah.com, which allows selected quotations for teaching.",
     "rights": "quote"
@@ -38,7 +38,7 @@
     "arabic": "الرسالة",
     "kind": "classical",
     "author": "shafii",
-    "edition": "Text as shown on Arabic Wikisource",
+    "edition": "Text as shown on Arabic Wikisource, compared on 24 December 2026",
     "url": "https://ar.wikisource.org/wiki/كتاب_الرسالة",
     "licence": "Classical text, no longer in copyright. Short passages are quoted from Arabic Wikisource, whose pages are shared under CC BY-SA 4.0.",
     "rights": "quote"
@@ -49,7 +49,7 @@
     "arabic": "مقدمة ابن الصلاح",
     "kind": "classical",
     "author": "ibn-al-salah",
-    "edition": "Text as shown on Arabic Wikisource",
+    "edition": "Text as shown on Arabic Wikisource, compared on 24 December 2026",
     "url": "https://ar.wikisource.org/wiki/مقدمة_ابن_الصلاح",
     "licence": "Classical text, no longer in copyright. Short passages are quoted from Arabic Wikisource, whose pages are shared under CC BY-SA 4.0.",
     "rights": "quote"
@@ -62,7 +62,7 @@
     "author": "abu-dawud",
     "edition": "Edited by Muhammad al-Sabbagh, Dar al-Arabiyya, Beirut, as shown on Shamela",
     "url": "https://shamela.ws/book/6013",
-    "licence": "Classical text, no longer in copyright. One clause is quoted from a modern edition.",
+    "licence": "Classical text, no longer in copyright. One sentence is quoted from a modern edition.",
     "rights": "quote"
   },
   {

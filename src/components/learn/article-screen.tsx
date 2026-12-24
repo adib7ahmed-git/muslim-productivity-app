@@ -59,7 +59,7 @@ export function ArticleScreen({ article }: { article: Article }) {
         <p className="mt-3 text-support text-muted">
           {minutes(topic, level, passages)} min read{review && <> · Reviewed by {review.reviewer}, {review.credentials}, on {day(review.on)}</>}
         </p>
-        {!review && <Notice className="mt-4">This is a draft and is not public. No scholar has reviewed it, and its quotations and draft translations still have to be compared with their sources.</Notice>}
+        {!review && <Notice className="mt-4">This is a draft and is not public. No scholar has reviewed the article, its quotations or its draft translations yet.</Notice>}
       </header>
 
       <div className="pointer-events-none sticky top-0 z-10 mt-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
