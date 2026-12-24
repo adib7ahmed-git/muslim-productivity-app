@@ -5,9 +5,9 @@ import { AccountSection } from "@/components/account/account-section";
 import { Wordmark } from "@/components/brand/logo";
 import { PrayerTimesForm } from "@/components/prayer-times/prayer-times-form";
 import { QuranTarget } from "@/components/quran/quran-section";
-import { Button, Confirm, cx, Group, Input, inset, PageHeader, Row, Section, Segmented, Select } from "@/components/ui";
+import { Button, Confirm, cx, Group, Input, inset, PageHeader, Row, Section, Segmented, Select, Switch } from "@/components/ui";
 import { formatDate, hijriDate } from "@/lib/dates";
-import { savedTheme, setTheme, type Theme } from "@/lib/theme";
+import { isSolid, savedTheme, setSolid, setTheme, type Theme } from "@/lib/theme";
 import { useAccount } from "@/state/account";
 import { useAppState } from "@/state/app-state";
 
@@ -16,6 +16,7 @@ const SHIFTS = [-2, -1, 0, 1, 2];
 export function SettingsScreen() {
   const { name, today, startedOn, hijriOffset, mode, update, setMode, eraseAll } = useAppState();
   const [theme, choose] = useState<Theme>(savedTheme);
+  const [solid, solidify] = useState(isSolid);
   const { user } = useAccount();
   const [erasing, setErasing] = useState(false);
   const shown = name.trim();
@@ -43,9 +44,12 @@ export function SettingsScreen() {
         <AccountSection />
 
         <Section id="look" title="Appearance">
-          <Group>
+          <Group className="divide-y divide-line">
             <Row label="Theme">
               <Segmented className="w-full sm:w-72" label="Appearance" value={theme} options={[{ value: "system", label: "System" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }]} onChange={(t) => { choose(t); setTheme(t); }} />
+            </Row>
+            <Row label="Reduce transparency" hint="Solid bars, menus and sheets instead of glass" tight>
+              <Switch on={solid} onChange={(on) => { solidify(on); setSolid(on); }}><span className="sr-only">Reduce transparency</span></Switch>
             </Row>
           </Group>
         </Section>

@@ -26,8 +26,8 @@ export const viewport: Viewport = {
   ],
 };
 
-// Runs before the first paint so the saved theme never flashes.
-const themeScript = `try{var t=localStorage.getItem("theme");}catch(e){}
+// Runs before the first paint so the saved appearance never flashes.
+const themeScript = `try{var t=localStorage.getItem("theme");if(localStorage.getItem("glass")==="solid")document.documentElement.dataset.glass="solid";}catch(e){}
 document.documentElement.dataset.theme=t==="light"||t==="dark"?t:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

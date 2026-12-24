@@ -223,3 +223,14 @@ test("one very long word stays inside a small phone's screen", async ({ page }) 
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), name).toBeLessThanOrEqual(0);
   }
 });
+
+test("glass turns solid when it is asked to, and stays that way", async ({ page }) => {
+  const blur = () => page.getByRole("complementary").first().evaluate((e) => getComputedStyle(e).backdropFilter);
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Look around first" }).click();
+  expect(await blur()).toContain("blur");
+  await page.getByRole("switch", { name: "Reduce transparency" }).click();
+  expect(await blur()).toBe("none");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-glass", "solid");
+});

@@ -36,6 +36,7 @@ export function Menu({ label, items, className }: { label: string; items: MenuIt
     const { offsetHeight: height, offsetWidth: width } = menu;
     const below = at.bottom + 4 + height < innerHeight - 72;
     menu.style.top = `${below ? at.bottom + 4 : Math.max(8, at.top - 4 - height)}px`;
+    menu.style.transformOrigin = below ? "top right" : "bottom right";
     menu.style.left = `${Math.max(8, Math.min(at.right - width, document.documentElement.clientWidth - width - 8))}px`;
   }
 
@@ -55,11 +56,11 @@ export function Menu({ label, items, className }: { label: string; items: MenuIt
       >
         <Ellipsis size={18} aria-hidden />
       </IconButton>
-      <div ref={list} id={id} popover="auto" role="menu" aria-label={label} onKeyDown={move} className="fixed inset-auto m-0 min-w-48 max-w-[calc(100vw-1rem)] rounded-control bg-raised p-1 text-ink shadow-float open:animate-pop">
+      <div ref={list} id={id} popover="auto" role="menu" aria-label={label} onKeyDown={move} className="fixed inset-auto m-0 min-w-48 max-w-[calc(100vw-1rem)] glass rounded-group p-1.5 text-ink open:animate-bloom">
         {items.map(({ label, icon: Icon, onSelect, danger }) => (
           <button
             key={label} type="button" role="menuitem" tabIndex={-1} onClick={() => { list.current!.hidePopover(); button.current?.focus({ preventScroll: true }); onSelect(); }}
-            className={cx("flex min-h-control w-full items-center gap-3 rounded-cell px-3 text-left text-support transition-colors hover:bg-fill focus-visible:bg-fill focus-visible:-outline-offset-2", danger && "text-danger")}
+            className={cx("flex min-h-control w-full items-center gap-3 rounded-[1.125rem] px-3.5 text-left text-support transition-colors hover:bg-glass-thumb focus-visible:bg-glass-thumb focus-visible:-outline-offset-2", danger && "text-danger")}
           >
             <Icon size={16} aria-hidden /> {label}
           </button>

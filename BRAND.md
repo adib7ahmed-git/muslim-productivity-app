@@ -48,21 +48,33 @@ Two things are set by hand: the person's intention with the day's reflection (22
 ## Layout
 
 - **Measures** are tokens too: `page` (side margins), `section` (between sections), `control` (the height of every button, field and tab) and `row` (a line in a list). Controls are 44 px under a thumb and 36 px with a mouse.
-- **Corners:** `cell` 6 px inside `control` 10 px inside `group` 16 px. There are no others, apart from circles.
+- **Corners:** `cell` 8 px inside `control` 14 px inside `group` 24 px, and `sheet` 34 px. Buttons, bars and choices are capsules.
 - **One container.** Lines that belong together sit in a `Group` with its name above it. Never a group inside a group. A shadow means that something floats: a menu, a sheet, a message.
 - **One forest panel** on a screen at most, for what matters most there.
-- **Three shells.** A tab bar on phones, a rail with labels on tablets (768 px), a sidebar in groups on computers (1024 px). Pages use container queries, so a column splits when there is room for it.
+- **Three shells.** A floating tab bar on phones, which draws in to its icons while someone reads down, a rail with labels on tablets (768 px), a sidebar in groups on computers (1024 px). Pages use container queries, so a column splits when there is room for it.
 - Design for a phone first. Nothing scrolls sideways at 320 px.
+
+## Glass
+
+The app follows Apple's Liquid Glass, with its main rule: glass is for what floats over the page and moves you around or acts on it. The page itself stays solid.
+
+- **Glass:** the tab bar, the worship bar, the sidebar and menus (`glass`), sheets (`glass-sheet`, more opaque because there is more to read), messages (`glass-panel`, tinted forest).
+- **Not glass:** groups, the forest panel, lists, charts, notices and fields. Never glass inside glass.
+- **`Drop`** marks the chosen part of a bar and slides to the next one.
+- Words on glass are `ink`, not `muted`, because anything can pass below. They keep at least 4.5:1 over the darkest and lightest parts of the app.
+- A very quiet sage light behind the page gives the glass something to pick up.
+- Browsers cannot bend what is behind the glass the way iOS does, so the edge is drawn with light and shade.
+- Everything turns solid with Reduce transparency in Settings, or when the device asks for less transparency or more contrast and the browser passes that on. Safari on the iPhone does not pass on the first, so the switch matters there.
 
 ## Components
 
 All in `src/components/ui`, and screens are built from nothing else.
 
 - **To do:** `Button` (solid, quiet, plain, danger), `IconButton`, `Menu` for what else can be done with a line. One solid button in a group at most.
-- **To enter:** `Input`, `Select`, `Field`, `AddRow` (the last line of a list), `Segmented`, `Switch`.
+- **To enter:** `Input`, `Select`, `Field`, `AddRow` (the last line of a list), `Segmented`, `Drop`, `Switch`.
 - **To show:** `PageHeader`, `Section`, `Group`, `Row`, `Panel`, `Columns`, `Figures`, `Check`, `CheckRow`, `Nuqta`, `Dot`, `Ring`, `ProgressBar`.
 - **To answer:** `useToast` (with Undo, so that small things need no question), `Notice`, `Empty`, `Skeleton`, `Message`, and any element with `data-tip` for a tooltip.
-- **To interrupt:** `Sheet` rises from the bottom on a phone and opens in the middle elsewhere. `Confirm` is only for what cannot be undone.
+- **To interrupt:** `Sheet` floats up from the bottom on a phone and opens in the middle elsewhere. `Confirm` is only for what cannot be undone.
 
 Motion is short and says what changed. It switches off when the person prefers reduced motion.
 

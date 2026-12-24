@@ -32,7 +32,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toast && (
           <div
             key={toast.id} onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}
-            className="on-panel pointer-events-auto flex min-h-12 max-w-md animate-enter items-center gap-4 rounded-control bg-panel py-1 pl-4 pr-1 text-support text-on-panel shadow-float"
+            className="on-panel pointer-events-auto flex min-h-12 max-w-md glass-panel animate-enter items-center gap-4 rounded-full py-1 pl-5 pr-1 text-support text-on-panel"
           >
             <span className="min-w-0 truncate py-2 pr-3">{toast.text}</span>
             {toast.undo && <Button tone="panel-quiet" className="min-h-10 shrink-0" onClick={() => { toast.undo!(); setToast(null); }}>Undo</Button>}

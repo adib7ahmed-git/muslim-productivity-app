@@ -30,6 +30,20 @@ export function setTheme(theme: Theme) {
   }
 }
 
+/** Bars, menus and sheets without the glass. app/layout.tsx applies it before the first paint too. */
+export function setSolid(solid: boolean) {
+  if (solid) document.documentElement.dataset.glass = "solid";
+  else delete document.documentElement.dataset.glass;
+  try {
+    if (solid) localStorage.setItem("glass", "solid");
+    else localStorage.removeItem("glass");
+  } catch {
+    // As above.
+  }
+}
+
+export const isSolid = () => typeof document !== "undefined" && document.documentElement.dataset.glass === "solid";
+
 export function savedTheme(): Theme {
   try {
     const saved = localStorage.getItem("theme");
