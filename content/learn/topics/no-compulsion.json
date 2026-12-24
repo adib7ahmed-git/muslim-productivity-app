@@ -1,0 +1,302 @@
+{
+  "slug": "no-compulsion",
+  "title": "No compulsion in religion",
+  "question": "Can someone be forced to become a Muslim?",
+  "summary": "What the verse says, why it was revealed, how scholars squared it with the verses on fighting, and where they set limits.",
+  "category": "religions",
+  "terms": [
+    "forced conversion",
+    "force",
+    "freedom of religion",
+    "jihad",
+    "jizya",
+    "2:256",
+    "ikrah",
+    "إكراه"
+  ],
+  "answer": {
+    "standing": "disputed",
+    "text": "The Quran says that there is no compulsion in accepting the religion. [[quran-2-256]] Ibn Qudama reports that scholars agree that a non-Muslim living under a treaty, or visiting with a promise of safety, may not be forced. [[ibn-qudama-agreement]] Classical scholars differed over how far the verse reaches, and many of them did not apply it to everyone. [[tabari-preferred]] [[ibn-al-arabi-three]]"
+  },
+  "sections": [
+    {
+      "kind": "why",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Some people say that Islam was spread by forcing others to convert. Others answer with one verse and leave it there. The classical scholars discussed the verse at length, and what they wrote is more careful than either."
+        },
+        {
+          "type": "text",
+          "text": "This article is about entering Islam. What scholars said about someone who leaves it is a separate and serious question, and it is mentioned here only where these sources mention it."
+        }
+      ]
+    },
+    {
+      "kind": "quran",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The best known verse is short, and gives its own reason."
+        },
+        {
+          "type": "quote",
+          "passage": "quran-2-256",
+          "excerpt": {
+            "arabic": "لَآ إِكۡرَاهَ فِي ٱلدِّينِۖ قَد تَّبَيَّنَ ٱلرُّشۡدُ مِنَ ٱلۡغَيِّۚ",
+            "translation": "There shall be no compulsion in [acceptance of] the religion. The right course has become distinct from the wrong."
+          },
+          "levels": [
+            "simple"
+          ]
+        },
+        {
+          "type": "quote",
+          "passage": "quran-2-256",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Another verse puts it to the Prophet, peace be upon him, as a question.",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        },
+        {
+          "type": "quote",
+          "passage": "quran-10-99",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "There are also verses on fighting, and the scholars read them together with these. Some speak of those who fight the Muslims, and some are wider. [[quran-2-190]] [[quran-9-5]] [[quran-9-29]]",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "hadith",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Ibn Abbas explained why the verse was revealed. Some families in Madinah had children who had been raised as Jews."
+        },
+        {
+          "type": "quote",
+          "passage": "abu-dawud-2682"
+        },
+        {
+          "type": "text",
+          "text": "The Prophet, peace be upon him, invited people to Islam. In this report he asks a sick boy who used to serve him, and the boy looks to his father before he answers.",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        },
+        {
+          "type": "quote",
+          "passage": "bukhari-1356",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "context",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Three terms help with the older texts. A dhimmi was a non-Muslim who lived permanently under Muslim rule by a treaty. A musta'min was given safe passage for a time. The jizya was a tax paid under such a treaty.",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "These writers lived in a world of rival empires, where religion and political loyalty were hard to separate. That is part of how they read the verses on fighting. It does not by itself settle which of them read the verses best.",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "scholars",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Ibn Qudama, a Hanbali, asks what happens if someone who may not be forced is forced anyway. His answer is that it does not count: the person is not treated as a Muslim until they show that they accepted Islam willingly. He says that Abu Hanifa and al-Shafi'i held that such a person may go back. [[ibn-qudama-forced]] [[ibn-qudama-return]]",
+          "levels": [
+            "simple"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Ibn Qudama, a Hanbali, treats it as a legal question. If a protected non-Muslim or a visitor under safe passage is forced to accept Islam, it has no effect.",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        },
+        {
+          "type": "quote",
+          "passage": "ibn-qudama-forced",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "If that person then goes back to their religion, they may not be harmed or forced again. He says that Abu Hanifa and al-Shafi'i held the same. [[ibn-qudama-return]] Muhammad ibn al-Hasan, a student of Abu Hanifa, differed and said that the person becomes a Muslim outwardly. [[ibn-qudama-shaybani]]",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Ibn al-Qayyim, also a Hanbali, writes about the life of the Prophet, peace be upon him. He says that people entered Islam by choice, and that the Prophet fought only those who fought him.",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        },
+        {
+          "type": "quote",
+          "passage": "ibn-al-qayyim-never",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        },
+        {
+          "type": "quote",
+          "passage": "ibn-al-qayyim-willing",
+          "levels": [
+            "classical"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "differences",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Scholars gave three main accounts of the verse. Some said that it came before fighting was commanded and no longer applies. Some said that it is about people who may keep their own religion under a treaty, such as Jews and Christians. Some said that it was revealed about those families in Madinah. [[tabari-abrogated]] [[tabari-preferred]] [[ibn-al-arabi-three]]",
+          "levels": [
+            "simple"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Whom does the verse protect?",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        },
+        {
+          "type": "positions",
+          "levels": [
+            "detailed",
+            "classical"
+          ],
+          "items": [
+            {
+              "scholar": null,
+              "holder": "Some early scholars, whom al-Tabari and Ibn al-Arabi report",
+              "school": null,
+              "standing": "disputed",
+              "text": "The verse came before fighting was commanded, and was replaced by the verses on fighting. Ibn al-Arabi names Ibn Zayd. [[tabari-abrogated]] [[ibn-al-arabi-three]]"
+            },
+            {
+              "scholar": "tabari",
+              "holder": "al-Tabari",
+              "school": null,
+              "standing": "disputed",
+              "text": "The verse was not replaced. It is about Jews, Christians, Magians and anyone who may be left in their religion under a treaty. [[tabari-preferred]] It was first about the families in Madinah, but its ruling covers everyone in the same position. [[tabari-general]] He does not extend it to the idol worshippers of Arabia, or to someone who left Islam. [[tabari-exceptions]]"
+            },
+            {
+              "scholar": "ibn-al-arabi",
+              "holder": "Abu Bakr ibn al-Arabi",
+              "school": "maliki",
+              "standing": "disputed",
+              "text": "The verse denies forcing people to what is false. Compulsion to what is true, in his view, is part of the religion. [[ibn-al-arabi-just]]"
+            },
+            {
+              "scholar": "ibn-qudama",
+              "holder": "Ibn Qudama",
+              "school": "hanbali",
+              "standing": "disputed",
+              "text": "The verse is the proof that forcing a protected non-Muslim or a visitor is forbidden. He says that the case of an enemy at war and of someone who left Islam is different. [[ibn-qudama-agreement]] [[ibn-qudama-exceptions]]"
+            },
+            {
+              "scholar": "ibn-al-qayyim",
+              "holder": "Ibn al-Qayyim",
+              "school": "hanbali",
+              "standing": "disputed",
+              "text": "The Prophet, peace be upon him, never forced anyone into his religion. [[ibn-al-qayyim-never]] This is wider than al-Tabari's account, which says that some people were compelled. [[tabari-exceptions]]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "objections",
+      "blocks": [
+        {
+          "type": "objection",
+          "objection": "Does the hadith about fighting people until they testify not mean conversion by force?",
+          "response": "The hadith is sound, and it was used as an argument in this very discussion. [[bukhari-25]] Scholars did not read it as a command to force every non-Muslim. Ibn Qudama quotes agreement that people under a treaty or a promise of safety may not be compelled. [[ibn-qudama-agreement]] Al-Tabari says the same of all from whom the jizya is accepted. [[tabari-preferred]] They still held that it applied to some people, as the section on differences shows."
+        },
+        {
+          "type": "objection",
+          "objection": "Was the verse not cancelled by the verses on fighting?",
+          "response": "Some early scholars said so. [[tabari-abrogated]] Al-Tabari reports their view and prefers another, that none of the verse is abrogated and that it applies to those who may keep their religion. [[tabari-preferred]]"
+        },
+        {
+          "type": "objection",
+          "objection": "Is this article leaving out the harder opinions?",
+          "response": "It tries not to. Al-Tabari, Ibn al-Arabi and Ibn Qudama each allowed compulsion in some cases, and their words are here. [[tabari-exceptions]] [[ibn-al-arabi-just]] [[ibn-qudama-exceptions]] How those opinions relate to life today is a question for qualified scholars, and this article does not answer it.",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "conclusion",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The Quran rules out compulsion in accepting the religion, and links this to guidance being clear. [[quran-2-256]] By Ibn Qudama's account, scholars agreed that people living under a treaty or a promise of safety could not be forced, and he held that a forced conversion had no effect. [[ibn-qudama-agreement]] [[ibn-qudama-forced]] They did not agree on how far the verse extends beyond them."
+        },
+        {
+          "type": "text",
+          "text": "The Quran also speaks of kindness and justice towards those who do not fight Muslims over religion. [[quran-60-8]]"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "judging-hadith",
+    "why-schools-differ"
+  ]
+}

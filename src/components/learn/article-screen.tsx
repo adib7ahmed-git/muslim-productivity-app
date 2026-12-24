@@ -1,34 +1,66 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
-import { ChevronDown, ChevronRight, List } from "lucide-react";
-import { cx, Drop, Group, inset, Notice, Panel, Row, Section, segment, Sheet, SourceLink } from "@/components/ui";
-import { minutes, pieces, sectionsAt } from "@/lib/learn/article";
-import { CATEGORIES, SECTIONS, type Article, type Block, type Level, type Position, type School, type SectionKind, type Standing } from "@/lib/learn/types";
+import { Bookmark, ChevronDown, ChevronRight, List, MessageCircleQuestion } from "lucide-react";
+import { Button, cx, Drop, Group, inset, Notice, Panel, Row, Section, segment, Sheet, SourceLink, textAction, useToast } from "@/components/ui";
+import { minutes, sectionsAt } from "@/lib/learn/article";
+import { CATEGORIES, SECTIONS, type Article, type Block, type Level, type Position, type SectionKind } from "@/lib/learn/types";
+import { mark, useReading } from "@/state/reading";
+import { AskSheet } from "./ask-sheet";
+import { LEVEL_NAMES, SCHOOLS, STANDINGS } from "./names";
 import { PassageSheet } from "./passage-sheet";
 import { Arabic } from "./quote";
+import { ReportSheet } from "./report-sheet";
+import { useAssistant } from "./use-assistant";
 import { useLevel } from "./use-level";
+import { Reference, Words, type Refers } from "./words";
 
-const LEVEL_NAMES: Record<Level, string> = { simple: "Simple", detailed: "Detailed", classical: "Classical" };
-const STANDINGS: Record<Standing, string> = { agreed: "Agreed", majority: "View of the majority", disputed: "Scholars differ" };
-const SCHOOLS: Record<School, string> = { hanafi: "Hanafi", maliki: "Maliki", shafii: "Shafi'i", hanbali: "Hanbali" };
-const reading = "max-w-[68ch] text-pretty text-reading";
+const prose = "max-w-[68ch] text-pretty text-reading";
 
 const day = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
-export function ArticleScreen({ article }: { article: Article }) {
+/** `reviewing` shows the same article without what is only for readers. */
+export function ArticleScreen({ article, reviewing = false }: { article: Article; reviewing?: boolean }) {
   const { topic, passages, works, scholars, related, review } = article;
   const [level, setLevel] = useLevel();
   const [open, setOpen] = useState<string>();
   const [contents, setContents] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [reporting, setReporting] = useState(false);
+  const sourcesOnly = topic.format === "sources";
+  const assistant = useAssistant() && !reviewing && !sourcesOnly;
+  const saved = useReading()[topic.slug]?.saved ?? false;
+  const toast = useToast();
   const sections = sectionsAt(topic, level);
   const names: [string, string][] = [...sections.map((s): [string, string] => [s.kind, SECTIONS[s.kind]]), ["sources", "Sources"]];
 
+  // Remembers the part that is being read. The sources are the end of the article.
+  useEffect(() => {
+    if (reviewing) return;
+    let frame = 0, last = "top";
+    const look = () => {
+      frame = 0;
+      const part = partInView()?.dataset.part;
+      if (!part || part === last) return;
+      last = part;
+      if (part === "sources") mark(topic.slug, { finished: true });
+      else if (part !== "top" && part !== "related") mark(topic.slug, { part, level });
+    };
+    const scrolled = () => { frame ||= requestAnimationFrame(look); };
+    addEventListener("scroll", scrolled, { passive: true });
+    return () => { removeEventListener("scroll", scrolled); cancelAnimationFrame(frame); };
+  }, [topic.slug, level, reviewing]);
+
+  function save() {
+    mark(topic.slug, { saved: !saved });
+    toast(saved ? "Removed from saved" : "Saved", () => mark(topic.slug, { saved }));
+  }
+
   /** Changes the depth and stays at the section that is being read. */
   function change(next: Level) {
-    const here = [...document.querySelectorAll<HTMLElement>("[data-part]")].find((e) => e.getBoundingClientRect().bottom > 96);
+    const here = partInView();
     const before = here?.getBoundingClientRect().top ?? 0, id = here?.dataset.part;
     flushSync(() => setLevel(next));
     const after = id && document.querySelector(`[data-part="${id}"]`)?.getBoundingClientRect().top;
@@ -56,13 +88,22 @@ export function ArticleScreen({ article }: { article: Article }) {
         <p className="text-support text-muted"><Link href="/learn" className="underline decoration-field/60 underline-offset-4 hover:decoration-current">Learn</Link> · {CATEGORIES[topic.category]}</p>
         <h1 className="mt-2 text-title">{topic.title}</h1>
         <p className="mt-2 text-pretty text-lead text-muted">{topic.question}</p>
-        <p className="mt-3 text-support text-muted">
-          {minutes(topic, level, passages)} min read{review && <> · Reviewed by {review.reviewer}, {review.credentials}, on {day(review.on)}</>}
-        </p>
-        {!review && <Notice className="mt-4">This is a draft and is not public. No scholar has reviewed the article, its quotations or its draft translations yet.</Notice>}
+        <div className="mt-2 flex items-center justify-between gap-4">
+          <p className="text-support text-muted">
+            {minutes(topic, level, passages)} min read{review && <> · Reviewed by {review.reviewer}, {review.credentials}, on {day(review.on)}</>}
+          </p>
+          {!reviewing && <Button tone="plain" aria-pressed={saved} onClick={save} className="-mr-4 shrink-0"><Bookmark size={17} aria-hidden className={cx(saved && "fill-current")} /> {saved ? "Saved" : "Save"}</Button>}
+        </div>
+        {sourcesOnly && (
+          <Notice className="mt-4">
+            No scholar has reviewed this page. It shows verses and hadith in their own words, without explaining them, and there is more on the subject than is here. {article.draft && "It is a draft and is not public yet."}
+          </Notice>
+        )}
+        {!review && !sourcesOnly && <Notice className="mt-4">This is a draft and is not public. No scholar has reviewed the article, its quotations or its draft translations yet.</Notice>}
       </header>
 
-      <div className="pointer-events-none sticky top-0 z-10 mt-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+      {/* Every depth of a page of sources would be the same. */}
+      {!sourcesOnly && <div className="pointer-events-none sticky top-0 z-10 mt-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="glass pointer-events-auto relative flex max-w-[30rem] rounded-full p-1">
           <Drop className="inset-y-1 bg-glass-thumb" />
           <div role="group" aria-label="Depth" className="contents">
@@ -70,19 +111,20 @@ export function ArticleScreen({ article }: { article: Article }) {
               <button key={l} type="button" aria-pressed={l === level} onClick={() => change(l)} className={cx(segment, "px-1 sm:px-3", l === level ? "text-accent dark:text-ink" : "text-ink")}>{LEVEL_NAMES[l]}</button>
             ))}
           </div>
+          {assistant && <button type="button" aria-label="Ask about this article" data-tip="Ask" onClick={() => setAsking(true)} className="grid min-h-[calc(var(--control)-0.25rem)] w-11 shrink-0 place-items-center rounded-full text-ink"><MessageCircleQuestion size={18} aria-hidden /></button>}
           <button type="button" aria-label="Contents" data-tip="Contents" onClick={() => setContents(true)} className="grid min-h-[calc(var(--control)-0.25rem)] w-11 shrink-0 place-items-center rounded-full text-ink @4xl:hidden"><List size={18} aria-hidden /></button>
         </div>
-      </div>
+      </div>}
 
-      <div className="mt-3 grid grid-cols-1 items-start gap-x-14 @4xl:grid-cols-[minmax(0,1fr)_13rem]">
+      <div className={cx("grid grid-cols-1 items-start gap-x-14 @4xl:grid-cols-[minmax(0,1fr)_13rem]", sourcesOnly ? "mt-8" : "mt-3")}>
         <div className="grid min-w-0 max-w-[68ch] grid-cols-1 gap-10">
-          <Panel className="px-5 py-6 sm:px-7" aria-labelledby="answer-title">
+          {topic.answer && <Panel className="px-5 py-6 sm:px-7" aria-labelledby="answer-title">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <h2 id="answer-title" className="text-heading">The short answer</h2>
               <span className="text-support text-panel-muted">{STANDINGS[topic.answer.standing]}</span>
             </div>
             <p className="mt-3 text-pretty text-reading"><Words text={topic.answer.text} article={article} onRefer={setOpen} /></p>
-          </Panel>
+          </Panel>}
 
           {sections.map(({ kind, blocks }) => (
             <div key={kind} data-part={kind}>
@@ -110,7 +152,10 @@ export function ArticleScreen({ article }: { article: Article }) {
               </Group>
             </Section>
           )}
-          <p className="text-pretty text-support text-muted">This article explains and does not give rulings. For a decision about your own life, ask a scholar you trust.</p>
+          <div className="text-support text-muted">
+            <p className="text-pretty">{sourcesOnly ? "This page does not give rulings." : "This article explains and does not give rulings."} For a decision about your own life, ask a scholar you trust.</p>
+            {!reviewing && <button type="button" onClick={() => setReporting(true)} className={cx(textAction, "mt-0")}>Report a mistake</button>}
+          </div>
         </div>
 
         <nav aria-label="Contents" className="sticky top-24 hidden @4xl:block">
@@ -120,10 +165,15 @@ export function ArticleScreen({ article }: { article: Article }) {
       </div>
 
       {contents && <Sheet title="Contents" onClose={() => setContents(false)}>{list("text-body", () => setContents(false))}</Sheet>}
+      {asking && <AskSheet article={article} onClose={() => setAsking(false)} />}
+      {reporting && <ReportSheet slug={topic.slug} onClose={() => setReporting(false)} />}
       {open && passages[open] && <PassageSheet passage={passages[open]} article={article} onClose={() => setOpen(undefined)} />}
     </article>
   );
 }
+
+/** The part under the bar at the top, which is the one being read. */
+const partInView = () => [...document.querySelectorAll<HTMLElement>("[data-part]")].find((e) => e.getBoundingClientRect().bottom > 96);
 
 /** A part of an article. Its name leaves room for the bar above when it is jumped to. */
 function Part({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
@@ -135,30 +185,12 @@ function Part({ id, title, children }: { id: string; title: string; children: Re
   );
 }
 
-type Refers = { article: Article; onRefer: (passage: string) => void };
-
-/** Our own words, with each reference in its place. */
-function Words({ text, article, onRefer }: Refers & { text: string }) {
-  return pieces(text).map((p, i) => p.passage
-    ? <Reference key={i} id={p.passage} article={article} onRefer={onRefer} />
-    : <span key={i}>{p.words}</span>);
-}
-
-function Reference({ id, article, onRefer }: Refers & { id: string }) {
-  const passage = article.passages[id];
-  return (
-    <button type="button" aria-haspopup="dialog" onClick={() => onRefer(id)} className="relative mx-0.5 inline-block max-w-full rounded-cell bg-ink/7 px-1.5 text-left align-baseline text-support leading-6 transition-colors after:absolute after:-inset-x-0.5 after:-inset-y-2 hover:bg-ink/12 in-[.on-panel]:bg-panel-fill in-[.on-panel]:hover:bg-panel-line">
-      {passage?.label ?? id}
-    </button>
-  );
-}
-
 function Blocks({ blocks, kind, article, onRefer }: Refers & { blocks: Block[]; kind: SectionKind }) {
   const objections = blocks.filter((b) => b.type === "objection");
   return (
     <div className="grid grid-cols-1 gap-4">
       {blocks.map((b, i) => {
-        if (b.type === "text") return <p key={i} className={reading}><Words text={b.text} article={article} onRefer={onRefer} /></p>;
+        if (b.type === "text") return <p key={i} className={prose}><Words text={b.text} article={article} onRefer={onRefer} /></p>;
         if (b.type === "quote") return <Quote key={i} block={b} article={article} onRefer={onRefer} />;
         if (b.type === "positions") return <Positions key={i} items={b.items} article={article} onRefer={onRefer} />;
         return null;

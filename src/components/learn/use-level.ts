@@ -27,4 +27,7 @@ function choose(level: Level) {
   listeners.forEach((tell) => tell());
 }
 
+/** The depth of the next article that opens, as when going on with one. */
+export const prefer = (level: Level) => { chosen = level; };
+
 export const useLevel = () => [useSyncExternalStore(subscribe, current, () => "simple" as Level), choose] as const;

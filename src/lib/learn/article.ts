@@ -15,7 +15,7 @@ export const citedIn = (text: string) => [...text.matchAll(TOKEN)].map((m) => m[
 /** The passages a topic rests on, in the order they first appear. */
 export function citations(topic: Topic): string[] {
   const blocks = topic.sections.flatMap((s) => s.blocks);
-  return [...new Set([topic.answer.text, ...blocks].flatMap((b) => typeof b === "string" ? citedIn(b) : b.type === "quote" ? [b.passage] : textsOf(b).flatMap(citedIn)))];
+  return [...new Set([topic.answer?.text ?? "", ...blocks].flatMap((b) => typeof b === "string" ? citedIn(b) : b.type === "quote" ? [b.passage] : textsOf(b).flatMap(citedIn)))];
 }
 
 /** Text cut into words and references, in order. */
@@ -23,7 +23,7 @@ export function pieces(text: string): { words?: string; passage?: string }[] {
   return text.split(TOKEN).map((part, i) => (i % 2 ? { passage: part } : { words: part })).filter((p) => p.words !== "");
 }
 
-export const summaryOf = ({ slug, title, question, summary, category }: Topic): TopicSummary => ({ slug, title, question, summary, category });
+export const summaryOf = ({ slug, title, question, summary, category, terms, format }: Topic): TopicSummary => ({ slug, title, question, summary, category, terms, format });
 
 export const inLevel = (block: Block, level: Level) => !block.levels || block.levels.includes(level);
 
@@ -33,7 +33,7 @@ export const sectionsAt = (topic: Topic, level: Level) =>
 
 /** Minutes to read a level, at 200 words a minute. */
 export function minutes(topic: Topic, level: Level, passages: Article["passages"]) {
-  const words = sectionsAt(topic, level).flatMap((s) => s.blocks).flatMap((b) => b.type === "quote" ? [passages[b.passage]?.translation ?? ""] : textsOf(b)).concat(topic.answer.text);
+  const words = sectionsAt(topic, level).flatMap((s) => s.blocks).flatMap((b) => b.type === "quote" ? [passages[b.passage]?.translation ?? ""] : textsOf(b)).concat(topic.answer?.text ?? "");
   return Math.max(1, Math.round(words.join(" ").replace(TOKEN, "").split(/\s+/).length / 200));
 }
 
@@ -49,5 +49,6 @@ export function assemble(topic: Topic, { scholars, works, passages }: Library, o
     scholars: byId(scholars.filter((s) => holders.includes(s.id) || from.some((w) => w.author === s.id))),
     related: others.filter((t) => topic.related.includes(t.slug)).map(summaryOf),
     review: null,
+    draft: true,
   };
 }

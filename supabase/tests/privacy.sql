@@ -20,8 +20,8 @@ begin
 end $$;
 
 select pg_temp.check_that(
-  (select count(*) = 17 and bool_and(relrowsecurity) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'),
-  'all 17 tables have Row Level Security');
+  (select count(*) = 21 and bool_and(relrowsecurity) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'),
+  'all 21 tables have Row Level Security');
 
 insert into auth.users values (:A), (:B);
 select pg_temp.check_that((select count(*) = 2 from public.profiles), 'signing up creates a profile');
@@ -118,3 +118,83 @@ select pg_temp.check_that(a #>> '{passages,p-one,arabic}' = 'العلم نور' 
 reset role;
 select public.withdraw_article('light');
 select pg_temp.check_that(public.published_topics() = '[]', 'and can be withdrawn');
+
+-- The people of Deeper Understanding. An account of its own for each role, and one without any.
+insert into auth.users values ('00000000-0000-0000-0000-0000000000e1'), ('00000000-0000-0000-0000-0000000000e2'), ('00000000-0000-0000-0000-0000000000e3');
+insert into public.learn_members values ('00000000-0000-0000-0000-0000000000e1', 'Editor', '', '{editor}'), ('00000000-0000-0000-0000-0000000000e2', 'Reviewer', 'Teacher of fiqh', '{reviewer}');
+select pg_temp.refused($$insert into public.learn_members values ('00000000-0000-0000-0000-0000000000e3', 'X', '', '{reviewer}')$$, 'a reviewer needs qualifications');
+create function pg_temp.bundle(word text) returns jsonb language sql as $$
+  select jsonb_build_object('scholars', '[]'::jsonb, 'works', '[]'::jsonb,
+    'passages', jsonb_build_array(jsonb_build_object('id', 'p-new', 'work', 'book', 'ref', 'Page 3', 'label', 'One, 3', 'url', 'https://example.org/3', 'arabic', 'العلم', 'translation', word, 'translator', 'Test', 'gradings', '[]'::jsonb, 'checked', '{"by": "x", "on": "x", "against": "x"}'::jsonb)),
+    'topics', jsonb_build_array(jsonb_build_object('slug', 'new', 'title', 'New', 'question', '?', 'summary', word, 'category', 'creed', 'related', '[]'::jsonb, 'answer', jsonb_build_object('text', '[[p-new]]'), 'sections', '[]'::jsonb)))
+$$;
+
+set role authenticated;
+select set_config('request.jwt.claim.sub', :B, false);
+select pg_temp.check_that(public.my_learn_roles() = '{}', 'an account has no role of its own');
+select pg_temp.refused('select ' || f, 'without a role, refused: ' || f) from unnest(array['public.review_list()', 'public.review_article(''light'', 1::smallint)', 'public.mark_checked(''p-one'', ''x'', ''العلم نور'', ''Knowledge is light.'')',
+  'public.review_version(''light'', 2::smallint, ''approve'', '''')', 'public.release_article(''light'', 1::smallint)', 'public.take_down_article(''light'')', 'public.load_articles(''{}'')', 'public.learn_put(''{}'')', 'public.learn_article(''light'', 1::smallint)', 'public.open_reports()', 'public.close_report(1)']) f;
+select pg_temp.refused('select * from public.' || t, 'nobody can read ' || t) from unnest(array['learn_members', 'learn_questions', 'learn_reports']) t;
+select pg_temp.refused($$insert into public.learn_members values ('00000000-0000-0000-0000-00000000000b', 'B', 'B', '{editor,reviewer}')$$, 'nobody can give themselves a role');
+insert into public.learn_reading (topic, saved) values ('light', true);
+select pg_temp.check_that((select array_agg(public.claim_question()) = '{t,t,t,t,t,t,t,t,t,t,f,f}' from generate_series(1, 12)), 'an account can ask ten questions a day');
+select pg_temp.check_that((select array_agg(public.report_learn('light', 'A mistake')) = '{t,t,t,t,t,t,t,t,t,t,f}' from generate_series(1, 11)), 'and send ten reports');
+
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000e1', false);
+select pg_temp.check_that((select count(*) = 0 from public.learn_reading), 'nobody sees what someone else reads');
+select pg_temp.refused($$insert into public.learn_reading (user_id, topic) values ('00000000-0000-0000-0000-00000000000b', 'dark')$$, 'or writes it for them');
+select pg_temp.check_that(public.load_articles(pg_temp.bundle('One')) = 1, 'an editor loads an article');
+select pg_temp.check_that(public.load_articles(pg_temp.bundle('One')) = 0, 'and loading it again changes nothing');
+select pg_temp.check_that((select x ->> 'checked' = '0' from jsonb_array_elements(public.review_list()) x where x ->> 'slug' = 'new'), 'an editor cannot say that a passage was checked');
+select pg_temp.refused($$select public.review_version('new', 1::smallint, 'approve', '')$$, 'or approve an article');
+select pg_temp.refused($$select public.release_article('new', 1::smallint)$$, 'or publish it before a reviewer has approved it');
+select pg_temp.check_that(jsonb_array_length(public.open_reports()) = 10 and not public.open_reports()::text like '%user%', 'reports are read without who sent them');
+
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000e2', false);
+select pg_temp.refused($$select public.review_version('new', 1::smallint, 'approve', '')$$, 'a reviewer compares the passages first');
+select pg_temp.refused($$select public.mark_checked('p-new', 'Copy', 'العلم', 'Other')$$, 'and only the words that are stored');
+select public.mark_checked('p-new', 'Copy', 'العلم', 'One');
+select pg_temp.refused($$select public.review_version('new', 1::smallint, 'return', ' ')$$, 'returning an article needs a reason');
+select public.review_version('new', 1::smallint, 'approve', '');
+select pg_temp.refused($$select public.release_article('new', 1::smallint)$$, 'a reviewer does not publish');
+
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000e1', false);
+select public.release_article('new', 1::smallint);
+select pg_temp.check_that(a #>> '{review,credentials}' = 'Teacher of fiqh' and a #>> '{passages,p-new,checked,by}' = 'Reviewer', 'an article goes live with the reviewer the owner named') from public.published_article('new') a;
+select pg_temp.refused($$select public.load_articles(pg_temp.bundle('Two'))$$, 'words that were approved cannot be replaced by loading files');
+
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000e2', false);
+select pg_temp.refused($$select public.mark_checked('p-new', '', 'العلم', 'One')$$, 'a passage on the site keeps its check');
+select public.review_version('new', 1::smallint, 'return', 'Unclear');
+select pg_temp.check_that(public.published_article('new') is null, 'an article that is returned leaves the site');
+
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+select pg_temp.refused('select ' || f, 'signed out, refused: ' || f) from unnest(array['public.my_learn_roles()', 'public.review_list()', 'public.claim_question()', 'public.report_learn(''light'', ''x'')', 'public.load_articles(''{}'')']) f;
+select pg_temp.refused('select * from public.learn_reading', 'visitors cannot read what others read');
+reset role;
+update public.learn_questions set asked = 200, day = (now() at time zone 'utc')::date;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000e1', false);
+select pg_temp.check_that(not public.claim_question(), 'all accounts together have a limit too');
+reset role;
+
+-- A page of sources is the only thing that can be published without a review.
+insert into public.learn_works values ('verses', 'Verses', 'آيات', 'quran', null, 'First', 'https://example.org', 'Public', 'quote');
+insert into public.learn_passages (id, work, ref, label, url, arabic, translation, translator) values
+  ('v-one', 'verses', '1:1', '1:1', 'https://example.org/v', 'نور', 'Light', 'Published'), ('v-ours', 'verses', '1:2', '1:2', 'https://example.org/v', 'نور', 'Light', 'NIYYAH draft translation');
+create function pg_temp.page(slug text, passage text, change jsonb default '{}') returns void language sql as $$
+  insert into public.learn_topics (slug) values (slug);
+  insert into public.learn_versions values (slug, 1, jsonb_build_object('slug', slug, 'format', 'sources', 'title', 'T', 'question', '?', 'summary', '.', 'category', 'character', 'related', '[]'::jsonb, 'answer', null,
+    'sections', jsonb_build_array(jsonb_build_object('kind', 'quran', 'blocks', jsonb_build_array(jsonb_build_object('type', 'quote', 'passage', passage))))) || change);
+$$;
+select pg_temp.page('plain', 'v-one'), pg_temp.page('creed', 'v-one', '{"category": "creed"}'), pg_temp.page('explains', 'v-one', '{"answer": {"standing": "agreed", "text": "x"}}'),
+  pg_temp.page('comment', 'v-one', '{"sections": [{"kind": "quran", "blocks": [{"type": "quote", "passage": "v-one"}, {"type": "text", "text": "x"}]}]}'),
+  pg_temp.page('part', 'v-one', '{"sections": [{"kind": "quran", "blocks": [{"type": "quote", "passage": "v-one", "excerpt": {"arabic": "نور", "translation": "Light"}}]}]}'),
+  pg_temp.page('ours', 'v-ours'), pg_temp.page('book', 'p-one'), pg_temp.page('unmarked', 'v-one', '{"format": null}'), pg_temp.page('refused', 'v-one');
+select pg_temp.refused(format('select public.publish_article(%L, 1::smallint)', t), 'without a review, refused: ' || t) from unnest(array['creed', 'explains', 'comment', 'part', 'ours', 'book', 'unmarked', 'none']) t;
+insert into public.learn_reviews (topic, number, reviewer, credentials, decision) values ('refused', 1, 'R', 'Teacher', 'return');
+select pg_temp.refused($$select public.publish_article('refused', 1::smallint)$$, 'a page of sources that a reviewer returned stays off the site');
+select public.publish_article('plain', 1::smallint);
+select pg_temp.check_that(a -> 'review' = 'null' and a #>> '{topic,format}' = 'sources', 'a page of sources goes live, and says that nobody reviewed it') from public.published_article('plain') a;
+select pg_temp.refused($$update public.learn_passages set translation = 'x' where id = 'v-one'$$, 'its words cannot change while it is on the site');

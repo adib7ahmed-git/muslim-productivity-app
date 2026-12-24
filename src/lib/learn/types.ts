@@ -72,13 +72,23 @@ export const CATEGORIES = {
   history: "Islamic history",
   religions: "Islam and other religions",
   objections: "Common objections and difficult questions",
+  character: "Good character",
 } as const;
 export type Category = keyof typeof CATEGORIES;
 
-export type TopicSummary = { slug: string; title: string; question: string; summary: string; category: Category };
+export type TopicSummary = {
+  slug: string; title: string; question: string; summary: string; category: Category;
+  /** Other words that people search for. */
+  terms?: string[];
+  /**
+   * `sources` is a page of verses and hadith in their own words, with nothing explained. It is the
+   * only kind that can be published without a scholar's review, and says so. See check.ts.
+   */
+  format?: "sources";
+};
 export type Topic = TopicSummary & {
-  /** The short answer, shown before everything else. */
-  answer: { standing: Standing; text: string };
+  /** The short answer, shown before everything else. Null on a page of sources. */
+  answer: { standing: Standing; text: string } | null;
   sections: TopicSection[];
   related: string[];
 };
@@ -93,6 +103,19 @@ export type Article = {
   works: Record<string, Work>;
   scholars: Record<string, Scholar>;
   related: TopicSummary[];
-  /** Null means that this is a draft. */
+  /** Null on a draft, and on a page of sources. */
   review: Review | null;
+  /** Only for the person who writes it. Never on the live site. */
+  draft?: boolean;
 };
+
+/** What the page for reviewers lists: the newest version of an article, and how far it has come. */
+export type Pending = {
+  slug: string; title: string; number: number; format: "sources" | null;
+  /** The version on the site, if there is one. */
+  published: number | null;
+  decision: "approve" | "return" | null; note: string | null; reviewer: string | null;
+  cited: number; checked: number;
+};
+export type Report = { id: number; topic: string; note: string; question: string | null; answer: string | null; on: string };
+export type LearnRole = "editor" | "reviewer" | "tester";

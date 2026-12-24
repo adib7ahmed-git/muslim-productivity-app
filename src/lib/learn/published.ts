@@ -1,8 +1,11 @@
 import "server-only";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { assemble, summaryOf } from "./article";
 import type { Article, TopicSummary } from "./types";
+
+/** What is thrown away when a review or an editor changes what is on the site. */
+export const LEARN = "learn";
 
 /** Drafts are for the person who writes and reviews them. They are never shown on the live site. */
 const showDrafts = () => process.env.NODE_ENV === "development" || process.env.VERCEL_ENV === "preview" || process.env.LEARN_DRAFTS === "on";
@@ -25,6 +28,7 @@ export type Listed = TopicSummary & { draft: boolean };
 
 export async function topics(): Promise<Listed[]> {
   "use cache";
+  cacheTag(LEARN);
   const published = await ask<TopicSummary[]>("published_topics");
   // A database that did not answer is asked again sooner.
   if (published) cacheLife("hours");
@@ -37,6 +41,7 @@ export async function topics(): Promise<Listed[]> {
 
 export async function article(slug: string): Promise<Article | null> {
   "use cache";
+  cacheTag(LEARN);
   const published = await ask<Article>("published_article", { slug });
   if (published) cacheLife("hours");
   else cacheLife("minutes");

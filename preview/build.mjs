@@ -6,7 +6,7 @@ import { build } from "esbuild";
 mkdirSync("preview/dist", { recursive: true });
 const js = await build({
   entryPoints: ["preview/main.tsx"], bundle: true, minify: true, write: false, format: "iife",
-  jsx: "automatic", target: "es2022", define: { "process.env.NODE_ENV": '"production"', "process.env.AI_NOTES": '""', "process.env.NEXT_PUBLIC_SUPABASE_URL": '""', "process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": '""' },
+  jsx: "automatic", target: "es2022", define: { "process.env.NODE_ENV": '"production"', "process.env.AI_NOTES": '""', "process.env.LEARN_ASSISTANT": '""', "process.env.NEXT_PUBLIC_SUPABASE_URL": '""', "process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": '""' },
   alias: { "@": "./src", "next/link": "./preview/next-link.tsx", "next/navigation": "./preview/next-navigation.ts" },
 });
 execFileSync("npx", ["tailwindcss", "-i", "src/app/globals.css", "-o", "preview/dist/app.css", "--minify"], { stdio: "inherit" });

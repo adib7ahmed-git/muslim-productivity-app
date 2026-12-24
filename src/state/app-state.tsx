@@ -11,6 +11,7 @@ import type { Aim, AppData, Dhikr, Goal, Habit } from "@/lib/types";
 import { AccountProvider, useAccount } from "./account";
 import { forgetNote } from "./note";
 import { forgetPrayerSettings } from "./prayer-settings";
+import { eraseReading, forgetReading } from "./reading";
 import { createRemote } from "./remote";
 import { combine } from "./rows";
 import { PREVIEW_RAMADAN_DAY, sampleData } from "./sample-data";
@@ -60,7 +61,7 @@ const newId = () => crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.
 const FRESH = 15_000;
 
 /** What is kept on this device beside the entries themselves. */
-const forgetDevice = () => { forgetPrayerSettings(); forgetNote(); };
+const forgetDevice = (userId: string | null) => { forgetPrayerSettings(); forgetNote(); forgetReading(userId); };
 
 const browserHasEntries = () => Boolean(load(null)?.data.onboarded);
 
@@ -191,9 +192,10 @@ function useAppStateValue() {
       },
       /** Resolves to false when the account could not be reached and nothing was erased. */
       async eraseAll() {
+        if (client && userId && !(await eraseReading(client, userId))) return false;
         if (sync && !(await sync.erase())) return false;
         erase(userId);
-        forgetDevice();
+        forgetDevice(userId);
         put(() => start("own", userId, emptyData(toKey(new Date()))));
         return true;
       },
@@ -204,7 +206,7 @@ function useAppStateValue() {
         const { error } = await client.auth.signOut({ scope: "local" });
         if (error) return "failed";
         erase(userId);
-        forgetDevice();
+        forgetDevice(userId);
         return "done";
       },
       async deleteAccount() {
@@ -213,7 +215,7 @@ function useAppStateValue() {
         if (error) return false;
         sync?.stop();
         erase(userId);
-        forgetDevice();
+        forgetDevice(userId);
         await client.auth.signOut({ scope: "local" });
         return true;
       },

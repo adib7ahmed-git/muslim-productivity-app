@@ -5,9 +5,9 @@
     "arabic": "القرآن الكريم",
     "kind": "quran",
     "author": null,
-    "edition": "Uthmani text from QuranEnc. English: Saheeh International, as distributed by Tanzil.",
+    "edition": "Uthmani text from QuranEnc. English: Saheeh International, as shown on QuranEnc on 24 December 2026, without its footnotes.",
     "url": "https://quranenc.com/en/browse/english_saheeh",
-    "licence": "QuranEnc allows unchanged copies that name it. Written permission from both sites is still to be asked for before a paid product uses more than single verses.",
+    "licence": "QuranEnc allows unchanged copies that name it. Written permission is still to be asked for before a paid product uses more than single verses.",
     "rights": "quote"
   },
   {
@@ -16,7 +16,7 @@
     "arabic": "صحيح البخاري",
     "kind": "hadith",
     "author": "bukhari",
-    "edition": "Text and English as shown on Sunnah.com, compared on 24 December 2026",
+    "edition": "Text and English as shown on Sunnah.com",
     "url": "https://sunnah.com/bukhari",
     "licence": "Sunnah.com allows selected hadith to be quoted for teaching. The collection may not be copied.",
     "rights": "quote"
@@ -74,6 +74,94 @@
     "edition": "Quoted at second hand, in Khalid al-Ruwayti, Kitab al-Tamadhhub (Dar al-Tadmuriyya, 2013), vol. 2, p. 602",
     "url": "https://shamela.ws/book/66/591",
     "licence": "Classical text, no longer in copyright. One sentence is quoted.",
+    "rights": "quote"
+  },
+  {
+    "id": "abu-dawud-sunan",
+    "title": "Sunan Abi Dawud",
+    "arabic": "سنن أبي داود",
+    "kind": "hadith",
+    "author": "abu-dawud",
+    "edition": "Text and English as shown on Sunnah.com",
+    "url": "https://sunnah.com/abudawud",
+    "licence": "Sunnah.com allows selected hadith to be quoted for teaching. The collection may not be copied.",
+    "rights": "quote"
+  },
+  {
+    "id": "bidaya",
+    "title": "Bidayat al-Mujtahid",
+    "arabic": "بداية المجتهد ونهاية المقتصد",
+    "kind": "classical",
+    "author": "ibn-rushd",
+    "edition": "Dar al-Hadith, Cairo, 2004, as shown on Shamela",
+    "url": "https://shamela.ws/book/21739",
+    "licence": "Classical text, no longer in copyright. Short passages are quoted from a modern edition, as shown on Shamela.",
+    "rights": "quote"
+  },
+  {
+    "id": "mughni",
+    "title": "al-Mughni",
+    "arabic": "المغني",
+    "kind": "classical",
+    "author": "ibn-qudama",
+    "edition": "Maktabat al-Qahira, as shown on Shamela",
+    "url": "https://shamela.ws/book/8463",
+    "licence": "Classical text, no longer in copyright. Short passages are quoted from a modern edition, as shown on Shamela.",
+    "rights": "quote"
+  },
+  {
+    "id": "mabsut",
+    "title": "al-Mabsut",
+    "arabic": "المبسوط",
+    "kind": "classical",
+    "author": "sarakhsi",
+    "edition": "Dar al-Marifa, Beirut, as shown on Shamela",
+    "url": "https://shamela.ws/book/5423",
+    "licence": "Classical text, no longer in copyright. Short passages are quoted from a modern edition, as shown on Shamela.",
+    "rights": "quote"
+  },
+  {
+    "id": "raf-al-malam",
+    "title": "Removing Blame from the Great Imams",
+    "arabic": "رفع الملام عن الأئمة الأعلام",
+    "kind": "classical",
+    "author": "ibn-taymiyya",
+    "edition": "Text as shown on Arabic Wikisource",
+    "url": "https://ar.wikisource.org/wiki/رفع_الملام_عن_الأئمة_الأعلام",
+    "licence": "Classical text, no longer in copyright. Short passages are quoted from Arabic Wikisource, whose pages are shared under CC BY-SA 4.0.",
+    "rights": "quote"
+  },
+  {
+    "id": "tabari-tafsir",
+    "title": "Tafsir al-Tabari",
+    "arabic": "جامع البيان عن تأويل آي القرآن",
+    "kind": "classical",
+    "author": "tabari",
+    "edition": "Dar al-Tarbiya wa al-Turath, from the edition of Mahmud Muhammad Shakir, as shown on Shamela",
+    "url": "https://shamela.ws/book/43",
+    "licence": "Classical text, no longer in copyright. Short passages are quoted from a modern edition, as shown on Shamela.",
+    "rights": "quote"
+  },
+  {
+    "id": "ahkam-ibn-al-arabi",
+    "title": "Rulings of the Quran",
+    "arabic": "أحكام القرآن",
+    "kind": "classical",
+    "author": "ibn-al-arabi",
+    "edition": "Dar al-Kutub al-Ilmiyya, Beirut, as shown on Shamela",
+    "url": "https://shamela.ws/book/1464",
+    "licence": "Classical text, no longer in copyright. Short passages are quoted from a modern edition, as shown on Shamela.",
+    "rights": "quote"
+  },
+  {
+    "id": "hidayat-al-hayara",
+    "title": "Guiding the Bewildered",
+    "arabic": "هداية الحيارى في أجوبة اليهود والنصارى",
+    "kind": "classical",
+    "author": "ibn-al-qayyim",
+    "edition": "Dar al-Qalam, as shown on Shamela",
+    "url": "https://shamela.ws/book/22707",
+    "licence": "Classical text, no longer in copyright. Short passages are quoted from a modern edition, as shown on Shamela.",
     "rights": "quote"
   }
 ]

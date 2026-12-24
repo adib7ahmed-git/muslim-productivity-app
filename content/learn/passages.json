@@ -6,7 +6,7 @@
     "label": "Quran 17:36",
     "url": "https://quranenc.com/en/browse/english_saheeh/17/36",
     "arabic": "وَلَا تَقۡفُ مَا لَيۡسَ لَكَ بِهِۦ عِلۡمٌۚ إِنَّ ٱلسَّمۡعَ وَٱلۡبَصَرَ وَٱلۡفُؤَادَ كُلُّ أُوْلَـٰٓئِكَ كَانَ عَنۡهُ مَسۡـُٔولٗا",
-    "translation": "And do not pursue that of which you have no knowledge. Indeed, the hearing, the sight and the heart - about all those [one] will be questioned",
+    "translation": "And do not pursue that of which you have no knowledge. Indeed, the hearing, the sight and the heart - about all those [one] will be questioned.",
     "translator": "Saheeh International",
     "gradings": [],
     "checked": null
@@ -18,7 +18,7 @@
     "label": "Quran 49:6",
     "url": "https://quranenc.com/en/browse/english_saheeh/49/6",
     "arabic": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوٓاْ إِن جَآءَكُمۡ فَاسِقُۢ بِنَبَإٖ فَتَبَيَّنُوٓاْ أَن تُصِيبُواْ قَوۡمَۢا بِجَهَٰلَةٖ فَتُصۡبِحُواْ عَلَىٰ مَا فَعَلۡتُمۡ نَٰدِمِينَ",
-    "translation": "O you who have believed, if there comes to you a disobedient one with information, investigate, lest you harm a people out of ignorance and become, over what you have done, regretful",
+    "translation": "O you who have believed, if there comes to you a disobedient one with information, investigate, lest you harm a people out of ignorance and become, over what you have done, regretful.",
     "translator": "Saheeh International",
     "gradings": [],
     "checked": null
@@ -242,6 +242,740 @@
     "translation": "As for al-Shafi'i, may God have mercy on him, when he did not allow acting on mursal reports, he left aside many of the sunnahs.",
     "translator": "NIYYAH draft translation, not yet reviewed",
     "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "bukhari-7352",
+    "work": "bukhari",
+    "ref": "Book 96, Holding Fast to the Quran and Sunnah, hadith 7352",
+    "label": "al-Bukhari 7352",
+    "url": "https://sunnah.com/bukhari:7352",
+    "arabic": "إِذَا حَكَمَ الْحَاكِمُ فَاجْتَهَدَ ثُمَّ أَصَابَ فَلَهُ أَجْرَانِ، وَإِذَا حَكَمَ فَاجْتَهَدَ ثُمَّ أَخْطَأَ فَلَهُ أَجْرٌ",
+    "translation": "That he heard Allah's Messenger (ﷺ) saying, \"If a judge gives a verdict according to the best of his knowledge and his verdict is correct (i.e. agrees with Allah and His Messenger's verdict) he will receive a double reward, and if he gives a verdict according to the best of his knowledge and his verdict is wrong, (i.e. against that of Allah and His Messenger) even then he will get a reward .\"",
+    "translator": "Muhammad Muhsin Khan",
+    "gradings": [
+      {
+        "grade": "Sahih",
+        "by": "al-Bukhari, who included it in his Sahih"
+      }
+    ],
+    "checked": null
+  },
+  {
+    "id": "bukhari-946",
+    "work": "bukhari",
+    "ref": "Book 12, The Fear Prayer, hadith 946",
+    "label": "al-Bukhari 946",
+    "url": "https://sunnah.com/bukhari:946",
+    "arabic": "قَالَ النَّبِيُّ صلى الله عليه وسلم لَنَا لَمَّا رَجَعَ مِنَ الأَحْزَابِ لاَ يُصَلِّيَنَّ أَحَدٌ الْعَصْرَ إِلاَّ فِي بَنِي قُرَيْظَةَ فَأَدْرَكَ بَعْضُهُمُ الْعَصْرَ فِي الطَّرِيقِ فَقَالَ بَعْضُهُمْ لاَ نُصَلِّي حَتَّى نَأْتِيَهَا، وَقَالَ بَعْضُهُمْ بَلْ نُصَلِّي لَمْ يُرَدْ مِنَّا ذَلِكَ. فَذُكِرَ لِلنَّبِيِّ صلى الله عليه وسلم فَلَمْ يُعَنِّفْ وَاحِدًا مِنْهُمْ",
+    "translation": "When the Prophet (ﷺ) returned from the battle of Al-Ahzab (The confederates), he said to us, \"None should offer the 'Asr prayer but at Bani Quraiza.\" The 'Asr prayer became due for some of them on the way. Some of them decided not to offer the Salat but at Bani Quraiza while others decided to offer the Salat on the spot and said that the intention of the Prophet (ﷺ) was not what the former party had understood. And when that was told to the Prophet (ﷺ) he did not blame anyone of them.",
+    "translator": "Muhammad Muhsin Khan",
+    "gradings": [
+      {
+        "grade": "Sahih",
+        "by": "al-Bukhari, who included it in his Sahih"
+      }
+    ],
+    "checked": null
+  },
+  {
+    "id": "bukhari-25",
+    "work": "bukhari",
+    "ref": "Book 2, Belief, hadith 25",
+    "label": "al-Bukhari 25",
+    "url": "https://sunnah.com/bukhari:25",
+    "arabic": "أُمِرْتُ أَنْ أُقَاتِلَ النَّاسَ حَتَّى يَشْهَدُوا أَنْ لاَ إِلَهَ إِلاَّ اللَّهُ وَأَنَّ مُحَمَّدًا رَسُولُ اللَّهِ، وَيُقِيمُوا الصَّلاَةَ، وَيُؤْتُوا الزَّكَاةَ، فَإِذَا فَعَلُوا ذَلِكَ عَصَمُوا مِنِّي دِمَاءَهُمْ وَأَمْوَالَهُمْ إِلاَّ بِحَقِّ الإِسْلاَمِ، وَحِسَابُهُمْ عَلَى اللَّهِ",
+    "translation": "Allah's Messenger (ﷺ) said: \"I have been ordered (by Allah) to fight against the people until they testify that none has the right to be worshipped but Allah and that Muhammad is Allah's Messenger (ﷺ) , and offer the prayers perfectly and give the obligatory charity, so if they perform that, then they save their lives and property from me except for Islamic laws and then their reckoning (accounts) will be done by Allah.\"",
+    "translator": "Muhammad Muhsin Khan",
+    "gradings": [
+      {
+        "grade": "Sahih",
+        "by": "al-Bukhari, who included it in his Sahih"
+      }
+    ],
+    "checked": null
+  },
+  {
+    "id": "bukhari-1356",
+    "work": "bukhari",
+    "ref": "Book 23, Funerals, hadith 1356",
+    "label": "al-Bukhari 1356",
+    "url": "https://sunnah.com/bukhari:1356",
+    "arabic": "كَانَ غُلاَمٌ يَهُودِيٌّ يَخْدُمُ النَّبِيَّ صلى الله عليه وسلم فَمَرِضَ، فَأَتَاهُ النَّبِيُّ صلى الله عليه وسلم يَعُودُهُ، فَقَعَدَ عِنْدَ رَأْسِهِ فَقَالَ لَهُ أَسْلِمْ. فَنَظَرَ إِلَى أَبِيهِ وَهْوَ عِنْدَهُ فَقَالَ لَهُ أَطِعْ أَبَا الْقَاسِمِ صلى الله عليه وسلم. فَأَسْلَمَ، فَخَرَجَ النَّبِيُّ صلى الله عليه وسلم وَهْوَ يَقُولُ الْحَمْدُ لِلَّهِ الَّذِي أَنْقَذَهُ مِنَ النَّارِ",
+    "translation": "A young Jewish boy used to serve the Prophet (ﷺ) and he became sick. So the Prophet (ﷺ) went to visit him. He sat near his head and asked him to embrace Islam. The boy looked at his father, who was sitting there; the latter told him to obey Abul-Qasim and the boy embraced Islam. The Prophet (ﷺ) came out saying: \"Praises be to Allah Who saved the boy from the Hell-fire.\"",
+    "translator": "Muhammad Muhsin Khan",
+    "gradings": [
+      {
+        "grade": "Sahih",
+        "by": "al-Bukhari, who included it in his Sahih"
+      }
+    ],
+    "checked": null
+  },
+  {
+    "id": "abu-dawud-2682",
+    "work": "abu-dawud-sunan",
+    "ref": "Book 15, Jihad, hadith 2682",
+    "label": "Abu Dawud 2682",
+    "url": "https://sunnah.com/abudawud:2682",
+    "arabic": "كَانَتِ الْمَرْأَةُ تَكُونُ مِقْلاَتًا فَتَجْعَلُ عَلَى نَفْسِهَا إِنْ عَاشَ لَهَا وَلَدٌ أَنْ تُهَوِّدَهُ فَلَمَّا أُجْلِيَتْ بَنُو النَّضِيرِ كَانَ فِيهِمْ مِنْ أَبْنَاءِ الأَنْصَارِ فَقَالُوا لاَ نَدَعُ أَبْنَاءَنَا فَأَنْزَلَ اللَّهُ عَزَّ وَجَلَّ { لاَ إِكْرَاهَ فِي الدِّينِ قَدْ تَبَيَّنَ الرُّشْدُ مِنَ الْغَىِّ }",
+    "translation": "When the children of a woman (in pre-Islamic days) did not survive, she took a vow on herself that if her child survives, she would convert it a Jew. When Banu an-Nadir were expelled (from Arabia), there were some children of the Ansar (Helpers) among them. They said: We shall not leave our children. So Allah the Exalted revealed; \"Let there be no compulsion in religion. Truth stands out clear from error.\" Abu Dawud said: Muqlat means a woman whose children do not survive.",
+    "translator": "Sunnah.com, translator not named there",
+    "gradings": [
+      {
+        "grade": "Sahih",
+        "by": "Muhammad Nasir al-Din al-Albani"
+      }
+    ],
+    "checked": null
+  },
+  {
+    "id": "shafii-two-kinds",
+    "work": "risala",
+    "ref": "Chapter on differing",
+    "label": "al-Shafi'i, on differing",
+    "url": "https://ar.wikisource.org/wiki/كتاب_الرسالة/(باب_الاختلاف)",
+    "arabic": "كل ما أقام الله به الحجة في كتابه أو على لسان نبيه منصوصا بينا: لم يحل الاختلاف فيه لمن علمه. وما كان من ذلك يحتمل التأويل، ويدرك قياسا، فذهب المتأول أو القايس إلى معنى يحتمله الخبر أو القياس، وإن خالفه فيه غيره: لم أقل أنه يضيق عليه …",
+    "translation": "In everything on which God has set up the proof, in His Book or on the tongue of His Prophet, as a clear text, differing is not lawful for anyone who knows it. As for what can bear interpretation or is reached by analogy, where the one who interprets or draws the analogy goes to a meaning that the report or the analogy can bear, even if someone else differs from him, I do not say that he is constrained …",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "shafii-quru-companions",
+    "work": "risala",
+    "ref": "Chapter on differing",
+    "label": "al-Shafi'i, on the Companions",
+    "url": "https://ar.wikisource.org/wiki/كتاب_الرسالة/(باب_الاختلاف)",
+    "arabic": "فقالت عائشة: الأقراء الأطهار، وقال بمثل معنى قولها زيد بن ثابت، وابن عمر، وغيرهما. وقال نفر من أصحاب النبي: الأقراء الحيض",
+    "translation": "Aisha said that the quru are the times of purity, and Zayd ibn Thabit, Ibn Umar and others said something of the same meaning. A group of the Companions of the Prophet said that the quru are the menstrual periods.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "shafii-quru",
+    "work": "risala",
+    "ref": "Chapter on differing",
+    "label": "al-Shafi'i, on quru",
+    "url": "https://ar.wikisource.org/wiki/كتاب_الرسالة/(باب_الاختلاف)",
+    "arabic": "فكان قول من قال الأقراء الأطهار أشبه بمعنى كتاب الله",
+    "translation": "So the view of those who said that the quru are the times of purity is closer to the meaning of the Book of God.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "ibn-rushd-causes",
+    "work": "bidaya",
+    "ref": "Vol. 1, p. 12, introduction",
+    "label": "Ibn Rushd, causes",
+    "url": "https://shamela.ws/book/21739/4",
+    "arabic": "وَأَمَّا أَسْبَابُ الِاخْتِلَافِ بِالْجِنْسِ فَسِتَّةٌ … وَالثَّانِي الِاشْتِرَاكُ الَّذِي فِي الْأَلْفَاظِ، وَذَلِكَ إِمَّا فِي اللَّفْظِ الْمُفْرَدِ كَلَفْظِ الْقُرْءِ الَّذِي يَنْطَلِقُ عَلَى الْأَطْهَارِ وَعَلَى الْحَيْضِ",
+    "translation": "As for the causes of differing, by kind they are six … The second is the shared meaning found in words. It can be in a single word, like the word qur, which is used for the times of purity and for menstruation.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "ibn-rushd-conflict",
+    "work": "bidaya",
+    "ref": "Vol. 1, p. 12, introduction",
+    "label": "Ibn Rushd, on conflict",
+    "url": "https://shamela.ws/book/21739/4",
+    "arabic": "وَالسَّادِسُ: التَّعَارُضُ فِي الشَّيْئَيْنِ فِي جَمِيعِ أَصْنَافِ الْأَلْفَاظِ الَّتِي يَتَلَقَّى مِنْهَا الشَّرْعُ الْأَحْكَامَ بَعْضَهَا مَعَ بَعْضٍ",
+    "translation": "The sixth is conflict between two things, in all the kinds of wording from which the law receives its rulings, one with another.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "ibn-rushd-quru",
+    "work": "bidaya",
+    "ref": "Vol. 3, p. 108, on the waiting period",
+    "label": "Ibn Rushd, on quru",
+    "url": "https://shamela.ws/book/21739/565",
+    "arabic": "وَمِمَّنْ قَالَ: إِنَّ الْأَقْرَاءَ هِيَ الْأَطْهَارُ: أَمَّا مِنْ فُقَهَاءِ الْأَمْصَارِ فَمَالِكٌ وَالشَّافِعِيُّ وَجُمْهُورُ أَهْلِ الْمَدِينَةِ … وَمِمَّنْ قَالَ: إِنَّ الْأَقْرَاءَ هِيَ الْحَيْضُ: أَمَّا مِنْ فُقَهَاءِ الْأَمْصَارِ فَأَبُو حَنِيفَةَ",
+    "translation": "Among those who said that the quru are the times of purity, from the jurists of the great cities, are Malik, al-Shafi'i and most of the people of Madinah … Among those who said that the quru are menstruation, from the jurists of the great cities, is Abu Hanifa.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "ibn-rushd-quru-cause",
+    "work": "bidaya",
+    "ref": "Vol. 3, p. 109, on the waiting period",
+    "label": "Ibn Rushd, the cause",
+    "url": "https://shamela.ws/book/21739/566",
+    "arabic": "وَسَبَبُ الْخِلَافِ: اشْتِرَاكُ اسْمِ الْقُرْءِ، فَإِنَّهُ يُقَالُ فِي كَلَامِ الْعَرَبِ عَلَى حَدٍّ سَوَاءٍ: عَلَى الدَّمِ وَعَلَى الْأَطْهَارِ",
+    "translation": "The cause of the difference is that the word qur is shared. In the speech of the Arabs it is used equally for the blood and for the times of purity.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "sarakhsi-quru",
+    "work": "mabsut",
+    "ref": "Vol. 6, p. 13, on divorce",
+    "label": "al-Sarakhsi, on quru",
+    "url": "https://shamela.ws/book/5423/1153",
+    "arabic": "الْقُرْءُ هِيَ الْحَيْضُ وَهَذَا عِنْدَنَا وَعِنْدَ الشَّافِعِيِّ - رَحِمَهُ اللَّهُ تَعَالَى - هِيَ الْأَطْهَارُ",
+    "translation": "The qur is menstruation. That is our view, and according to al-Shafi'i, may God Most High have mercy on him, it is the times of purity.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "sarakhsi-effect",
+    "work": "mabsut",
+    "ref": "Vol. 6, p. 13, on divorce",
+    "label": "al-Sarakhsi, on the effect",
+    "url": "https://shamela.ws/book/5423/1153",
+    "arabic": "عَلَى مَذْهَبِهِ كَمَا طَعَنَتْ فِي الْحَيْضَةِ الثَّالِثَةِ يُحْكَمُ بِانْقِضَاءِ عِدَّتِهَا وَعِنْدَنَا مَا لَمْ تَطْهُرْ مِنْ الْحَيْضَةِ الثَّالِثَةِ لَا يُحْكَمُ بِانْقِضَاءِ الْعِدَّةِ",
+    "translation": "According to his school, as soon as she enters the third menstruation, her waiting period is judged to be over. According to us, as long as she is not pure from the third menstruation, the waiting period is not judged to be over.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "ibn-qudama-quru",
+    "work": "mughni",
+    "ref": "Vol. 8, p. 101, on waiting periods",
+    "label": "Ibn Qudama, on quru",
+    "url": "https://shamela.ws/book/8463/3477",
+    "arabic": "وَاخْتَلَفَتْ الرِّوَايَةُ فِي ذَلِكَ عَنْ أَحْمَدَ، فَرُوِيَ أَنَّهَا الْحَيْضُ … قَالَ الْقَاضِي: الصَّحِيحُ عَنْ أَحْمَدَ، أَنَّ الْأَقْرَاءَ الْحَيْضُ. وَإِلَيْهِ ذَهَبَ أَصْحَابُنَا … وَالرِّوَايَةُ الثَّانِيَةُ عَنْ أَحْمَدَ، أَنَّ الْقُرُوءَ الْأَطْهَارُ",
+    "translation": "What is reported from Ahmad about this differs. It is reported that they are menstruation … The Qadi said: what is sound from Ahmad is that the quru are menstruation. Our companions took that view … The second report from Ahmad is that the quru are the times of purity.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "ibn-taymiyya-no-imam",
+    "work": "raf-al-malam",
+    "ref": "Part 1, opening",
+    "label": "Ibn Taymiyyah, on the imams",
+    "url": "https://ar.wikisource.org/wiki/رفع_الملام_عن_الأئمة_الأعلام/1",
+    "arabic": "ليس أحد من الأئمة المقبولين عند الأمة قبولا عاما يتعمد مخالفة رسول الله ﷺ في شيء من سنته؛ دقيق ولا جليل",
+    "translation": "None of the imams who are generally accepted by the community deliberately goes against the Messenger of God, peace be upon him, in anything of his Sunnah, small or great.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "ibn-taymiyya-agreed",
+    "work": "raf-al-malam",
+    "ref": "Part 1, opening",
+    "label": "Ibn Taymiyyah, on agreement",
+    "url": "https://ar.wikisource.org/wiki/رفع_الملام_عن_الأئمة_الأعلام/1",
+    "arabic": "فإنهم متفقون اتفاقا يقينيا على وجوب اتباع الرسول وعلى أن كل أحد من الناس يؤخذ من قوله ويترك إلا رسول الله ﷺ",
+    "translation": "They agree with certainty that following the Messenger is obligatory, and that anyone's word may be taken or left except that of the Messenger of God, peace be upon him.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "ibn-taymiyya-three",
+    "work": "raf-al-malam",
+    "ref": "Part 1, the kinds of excuse",
+    "label": "Ibn Taymiyyah, three reasons",
+    "url": "https://ar.wikisource.org/wiki/رفع_الملام_عن_الأئمة_الأعلام/1",
+    "arabic": "وجميع الأعذار ثلاثة أصناف: أحدها: عدم اعتقاده أن النبي ﷺ قاله. والثاني: عدم اعتقاده إرادة تلك المسألة بذلك القول. والثالث: اعتقاده أن ذلك الحكم منسوخ",
+    "translation": "All the excuses are of three kinds. The first is that he does not believe that the Prophet, peace be upon him, said it. The second is that he does not believe that this question was meant by those words. The third is that he believes that the ruling was abrogated.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "ibn-taymiyya-not-all",
+    "work": "raf-al-malam",
+    "ref": "Part 1, the first cause",
+    "label": "Ibn Taymiyyah, on knowing every hadith",
+    "url": "https://ar.wikisource.org/wiki/رفع_الملام_عن_الأئمة_الأعلام/1",
+    "arabic": "الإحاطة بحديث رسول الله ﷺ لم تكن لأحد من الأمة",
+    "translation": "No one in the community has ever had complete knowledge of the hadith of the Messenger of God, peace be upon him.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "ibn-taymiyya-shared",
+    "work": "raf-al-malam",
+    "ref": "Part 1, on what a text shows",
+    "label": "Ibn Taymiyyah, on shared words",
+    "url": "https://ar.wikisource.org/wiki/رفع_الملام_عن_الأئمة_الأعلام/1",
+    "arabic": "لكون اللفظ مشتركا أو مجملا؛ أو مترددا بين حقيقة ومجاز؛ فيحمله على الأقرب عنده",
+    "translation": "Because the word has a shared meaning, or is undefined, or stands between a literal and a figurative sense, so he takes it in the sense that is closest in his view.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "ibn-taymiyya-reward",
+    "work": "raf-al-malam",
+    "ref": "Part 2, on the one who errs",
+    "label": "Ibn Taymiyyah, on reward",
+    "url": "https://ar.wikisource.org/wiki/رفع_الملام_عن_الأئمة_الأعلام/2",
+    "arabic": "المجتهد مع خطئه له أجر؛ وذلك لأجل اجتهاده وخطؤه مغفور له",
+    "translation": "The one who strives to judge has a reward even with his mistake. That is because of his striving, and his mistake is forgiven him.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "tabari-abrogated",
+    "work": "tabari-tafsir",
+    "ref": "Vol. 5, p. 414, on 2:256",
+    "label": "al-Tabari, a view he reports",
+    "url": "https://shamela.ws/book/43/2721",
+    "arabic": "وقال آخرون: هذه الآية منسوخة، وإنما نزلت قبل أن يفرض القتال",
+    "translation": "Others said: this verse is abrogated, and it was only revealed before fighting was made an obligation.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "tabari-preferred",
+    "work": "tabari-tafsir",
+    "ref": "Vol. 5, p. 414, on 2:256",
+    "label": "al-Tabari, his own view",
+    "url": "https://shamela.ws/book/43/2721",
+    "arabic": "وأولى هذه الأقوال بالصواب قول من قال: نزلت هذه الآية في خاص من الناس- وقال: عنى بقوله تعالى ذكره:\"لا إكراه في الدين\"، أهل الكتابين والمجوس وكل من جاء إقراره على دينه المخالف دين الحق، وأخذ الجزية منه، وأنكروا أن يكون شيء منها منسوخا",
+    "translation": "The view closest to being right is that of those who said: this verse was revealed about particular people. They said that by His words, there is no compulsion in religion, He meant the people of the two Scriptures, the Magians, and everyone who may be left in a religion that differs from the religion of truth, with the jizya taken from him. And they denied that any of it is abrogated.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "tabari-exceptions",
+    "work": "tabari-tafsir",
+    "ref": "Vol. 5, pp. 414 to 415, on 2:256",
+    "label": "al-Tabari, on exceptions",
+    "url": "https://shamela.ws/book/43/2722",
+    "arabic": "أكره على الإسلام قوما فأبى أن يقبل منهم إلا الإسلام، وحكم بقتلهم إن امتنعوا منه، وذلك كعبدة الأوثان من مشركي العرب، وكالمرتد عن دينه دين الحق إلى الكفر ومن أشبههم",
+    "translation": "[The Prophet, peace be upon him,] compelled some people to Islam, and refused to accept anything but Islam from them, and gave judgement that they be killed if they refused it. Such were the idol worshippers among the Arab polytheists, and the one who turned back from his religion, the religion of truth, to unbelief, and those like them.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "tabari-general",
+    "work": "tabari-tafsir",
+    "ref": "Vol. 5, p. 415, on 2:256",
+    "label": "al-Tabari, on the occasion",
+    "url": "https://shamela.ws/book/43/2722",
+    "arabic": "الآية قد تنزل في خاص من الأمر، ثم يكون حكمها عاما في كل ما جانس المعنى الذي أنزلت فيه",
+    "translation": "A verse may be revealed about a particular matter, and its ruling then be general, for everything of the same kind as the meaning for which it was revealed.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "ibn-al-arabi-three",
+    "work": "ahkam-ibn-al-arabi",
+    "ref": "Vol. 1, p. 310, on 2:256",
+    "label": "Ibn al-Arabi, three views",
+    "url": "https://shamela.ws/book/1464/308",
+    "arabic": "قِيلَ: إنَّهَا مَنْسُوخَةٌ بِآيَةِ الْقِتَالِ؛ وَهُوَ قَوْلُ ابْنِ زَيْدٍ. الثَّانِي: أَنَّهَا مَخْصُوصَةٌ فِي أَهْلِ الْكِتَابِ الَّذِينَ يُقَرُّونَ عَلَى الْجِزْيَةِ … الثَّالِثُ: أَنَّهَا نَزَلَتْ فِي الْأَنْصَارِ",
+    "translation": "It was said that it is abrogated by the verse of fighting, and that is the view of Ibn Zayd. The second: that it is particular to the people of the Book, who are left in their religion on payment of the jizya … The third: that it was revealed about the Ansar.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "ibn-al-arabi-just",
+    "work": "ahkam-ibn-al-arabi",
+    "ref": "Vol. 1, p. 310, on 2:256",
+    "label": "Ibn al-Arabi, on compulsion",
+    "url": "https://shamela.ws/book/1464/308",
+    "arabic": "عُمُومٌ فِي نَفْيِ إكْرَاهِ الْبَاطِلِ؛ فَأَمَّا الْإِكْرَاهُ بِالْحَقِّ فَإِنَّهُ مِنْ الدِّينِ",
+    "translation": "It is a general denial of compulsion to what is false. As for compulsion to what is true, it is part of the religion.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "ibn-qudama-forced",
+    "work": "mughni",
+    "ref": "Vol. 9, p. 23, on forcing someone who may not be forced",
+    "label": "Ibn Qudama, on forced Islam",
+    "url": "https://shamela.ws/book/8463/3937",
+    "arabic": "وَإِذَا أُكْرِهَ عَلَى الْإِسْلَامِ مَنْ لَا يَجُوزُ إكْرَاهُهُ، كَالذِّمِّيِّ وَالْمُسْتَأْمَنِ، فَأَسْلَمَ، لَمْ يَثْبُتْ لَهُ حُكْمُ الْإِسْلَامِ، حَتَّى يُوجَدَ مِنْهُ مَا يَدُلُّ عَلَى إسْلَامِهِ طَوْعًا",
+    "translation": "If someone who may not be compelled is compelled to accept Islam, such as a protected non-Muslim or one who was given safe passage, and he accepts it, the ruling of Islam is not established for him until something is found from him that shows that he accepted Islam willingly.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "ibn-qudama-return",
+    "work": "mughni",
+    "ref": "Vol. 9, p. 23, on forcing someone who may not be forced",
+    "label": "Ibn Qudama, on going back",
+    "url": "https://shamela.ws/book/8463/3937",
+    "arabic": "وَإِنْ رَجَعَ إلَى دِينِ الْكُفْرِ، لَمْ يَجُزْ قَتْلُهُ وَلَا إكْرَاهُهُ عَلَى الْإِسْلَامِ. وَبِهَذَا قَالَ أَبُو حَنِيفَةَ، وَالشَّافِعِيُّ",
+    "translation": "If he goes back to the religion of unbelief, it is not permitted to kill him or to compel him to Islam. Abu Hanifa and al-Shafi'i said the same.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "ibn-qudama-shaybani",
+    "work": "mughni",
+    "ref": "Vol. 9, p. 23, on forcing someone who may not be forced",
+    "label": "Ibn Qudama, on al-Shaybani",
+    "url": "https://shamela.ws/book/8463/3937",
+    "arabic": "وَقَالَ مُحَمَّدُ بْنُ الْحَسَنِ: يَصِيرُ مُسْلِمًا فِي الظَّاهِرِ",
+    "translation": "Muhammad ibn al-Hasan said: he becomes a Muslim outwardly.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "ibn-qudama-agreement",
+    "work": "mughni",
+    "ref": "Vol. 9, p. 23, on forcing someone who may not be forced",
+    "label": "Ibn Qudama, agreement",
+    "url": "https://shamela.ws/book/8463/3937",
+    "arabic": "وَأَجْمَعَ أَهْلُ الْعِلْمِ عَلَى أَنَّ الذِّمِّيَّ - إذَا أَقَامَ عَلَى مَا عُوهِدَ عَلَيْهِ -، وَالْمُسْتَأْمَنَ لَا يَجُوزُ نَقْضُ عَهْدِهِ، وَلَا إكْرَاهُهُ عَلَى مَا لَمْ يَلْتَزِمْهُ",
+    "translation": "The people of knowledge have agreed that it is not permitted to break the treaty of a protected non-Muslim, as long as he keeps to what was agreed with him, or of one who was given safe passage, or to compel him to what he did not take on.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "ibn-qudama-exceptions",
+    "work": "mughni",
+    "ref": "Vol. 9, p. 23, on forcing someone who may not be forced",
+    "label": "Ibn Qudama, on exceptions",
+    "url": "https://shamela.ws/book/8463/3937",
+    "arabic": "وَفَارَقَ الْحَرْبِيَّ وَالْمُرْتَدَّ؛ فَإِنَّهُ يَجُوزُ قَتْلُهُمَا، وَإِكْرَاهُهُمَا عَلَى الْإِسْلَامِ",
+    "translation": "This differs from the one at war and the one who left Islam, for it is permitted to kill them and to compel them to Islam.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "ibn-al-qayyim-never",
+    "work": "hidayat-al-hayara",
+    "ref": "Vol. 1, p. 238, first question",
+    "label": "Ibn al-Qayyim, on the Prophet",
+    "url": "https://shamela.ws/book/22707/22",
+    "arabic": "وَمَنْ تَأَمَّلَ سِيرَةَ النَّبِيِّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ تَبَيَّنَ لَهُ أَنَّهُ لَمْ يُكْرِهْ أَحَدًا عَلَى دِينِهِ قَطُّ، وَأَنَّهُ إِنَّمَا قَاتَلَ مَنْ قَاتَلَهُ، وَأَمَّا مَنْ هَادَنَهُ فَلَمْ يُقَاتِلْهُ مَا دَامَ مُقِيمًا عَلَى هُدْنَتِهِ",
+    "translation": "Whoever reflects on the life of the Prophet, peace be upon him, will see clearly that he never compelled anyone to his religion, and that he fought only those who fought him. As for those who made a truce with him, he did not fight them as long as they kept to their truce.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "ibn-al-qayyim-willing",
+    "work": "hidayat-al-hayara",
+    "ref": "Vol. 1, p. 238, first question",
+    "label": "Ibn al-Qayyim, on willing faith",
+    "url": "https://shamela.ws/book/22707/22",
+    "arabic": "لَمْ يُكْرِهْ أَحَدًا عَلَى الدُّخُولِ فِي دِينِهِ الْبَتَّةَ، وَإِنَّمَا دَخَلَ النَّاسُ فِي دِينِهِ اخْتِيَارًا وَطَوْعًا",
+    "translation": "He did not compel anyone at all to enter his religion. People entered his religion only by choice and willingly.",
+    "translator": "NIYYAH draft translation, not yet reviewed",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "quran-2-228",
+    "work": "quran",
+    "ref": "Surah al-Baqara, 2:228",
+    "label": "Quran 2:228",
+    "url": "https://quranenc.com/en/browse/english_saheeh/2/228",
+    "arabic": "وَٱلۡمُطَلَّقَٰتُ يَتَرَبَّصۡنَ بِأَنفُسِهِنَّ ثَلَٰثَةَ قُرُوٓءٖۚ وَلَا يَحِلُّ لَهُنَّ أَن يَكۡتُمۡنَ مَا خَلَقَ ٱللَّهُ فِيٓ أَرۡحَامِهِنَّ إِن كُنَّ يُؤۡمِنَّ بِٱللَّهِ وَٱلۡيَوۡمِ ٱلۡأٓخِرِۚ وَبُعُولَتُهُنَّ أَحَقُّ بِرَدِّهِنَّ فِي ذَٰلِكَ إِنۡ أَرَادُوٓاْ إِصۡلَٰحٗاۚ وَلَهُنَّ مِثۡلُ ٱلَّذِي عَلَيۡهِنَّ بِٱلۡمَعۡرُوفِۚ وَلِلرِّجَالِ عَلَيۡهِنَّ دَرَجَةٞۗ وَٱللَّهُ عَزِيزٌ حَكِيمٌ",
+    "translation": "Divorced women remain in waiting [i.e., do not remarry] for three periods, and it is not lawful for them to conceal what Allāh has created in their wombs if they believe in Allāh and the Last Day. And their husbands have more right to take them back in this [period] if they want reconciliation. And due to them [i.e., the wives] is similar to what is expected of them, according to what is reasonable. But the men [i.e., husbands] have a degree over them [in responsibility and authority]. And Allāh is Exalted in Might and Wise.",
+    "translator": "Saheeh International",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "quran-4-59",
+    "work": "quran",
+    "ref": "Surah al-Nisa, 4:59",
+    "label": "Quran 4:59",
+    "url": "https://quranenc.com/en/browse/english_saheeh/4/59",
+    "arabic": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوٓاْ أَطِيعُواْ ٱللَّهَ وَأَطِيعُواْ ٱلرَّسُولَ وَأُوْلِي ٱلۡأَمۡرِ مِنكُمۡۖ فَإِن تَنَٰزَعۡتُمۡ فِي شَيۡءٖ فَرُدُّوهُ إِلَى ٱللَّهِ وَٱلرَّسُولِ إِن كُنتُمۡ تُؤۡمِنُونَ بِٱللَّهِ وَٱلۡيَوۡمِ ٱلۡأٓخِرِۚ ذَٰلِكَ خَيۡرٞ وَأَحۡسَنُ تَأۡوِيلًا",
+    "translation": "O you who have believed, obey Allāh and obey the Messenger and those in authority among you. And if you disagree over anything, refer it to Allāh and the Messenger, if you should believe in Allāh and the Last Day. That is the best [way] and best in result.",
+    "translator": "Saheeh International",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "quran-2-256",
+    "work": "quran",
+    "ref": "Surah al-Baqara, 2:256",
+    "label": "Quran 2:256",
+    "url": "https://quranenc.com/en/browse/english_saheeh/2/256",
+    "arabic": "لَآ إِكۡرَاهَ فِي ٱلدِّينِۖ قَد تَّبَيَّنَ ٱلرُّشۡدُ مِنَ ٱلۡغَيِّۚ فَمَن يَكۡفُرۡ بِٱلطَّـٰغُوتِ وَيُؤۡمِنۢ بِٱللَّهِ فَقَدِ ٱسۡتَمۡسَكَ بِٱلۡعُرۡوَةِ ٱلۡوُثۡقَىٰ لَا ٱنفِصَامَ لَهَاۗ وَٱللَّهُ سَمِيعٌ عَلِيمٌ",
+    "translation": "There shall be no compulsion in [acceptance of] the religion. The right course has become distinct from the wrong. So whoever disbelieves in ṭāghūt and believes in Allāh has grasped the most trustworthy handhold with no break in it. And Allāh is Hearing and Knowing.",
+    "translator": "Saheeh International",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "quran-10-99",
+    "work": "quran",
+    "ref": "Surah Yunus, 10:99",
+    "label": "Quran 10:99",
+    "url": "https://quranenc.com/en/browse/english_saheeh/10/99",
+    "arabic": "وَلَوۡ شَآءَ رَبُّكَ لَأٓمَنَ مَن فِي ٱلۡأَرۡضِ كُلُّهُمۡ جَمِيعًاۚ أَفَأَنتَ تُكۡرِهُ ٱلنَّاسَ حَتَّىٰ يَكُونُواْ مُؤۡمِنِينَ",
+    "translation": "And had your Lord willed, those on earth would have believed - all of them entirely. Then, [O Muḥammad], would you compel the people in order that they become believers?",
+    "translator": "Saheeh International",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "quran-2-190",
+    "work": "quran",
+    "ref": "Surah al-Baqara, 2:190",
+    "label": "Quran 2:190",
+    "url": "https://quranenc.com/en/browse/english_saheeh/2/190",
+    "arabic": "وَقَٰتِلُواْ فِي سَبِيلِ ٱللَّهِ ٱلَّذِينَ يُقَٰتِلُونَكُمۡ وَلَا تَعۡتَدُوٓاْۚ إِنَّ ٱللَّهَ لَا يُحِبُّ ٱلۡمُعۡتَدِينَ",
+    "translation": "Fight in the way of Allāh those who fight against you but do not transgress. Indeed, Allāh does not like transgressors.",
+    "translator": "Saheeh International",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "quran-60-8",
+    "work": "quran",
+    "ref": "Surah al-Mumtahana, 60:8",
+    "label": "Quran 60:8",
+    "url": "https://quranenc.com/en/browse/english_saheeh/60/8",
+    "arabic": "لَّا يَنۡهَىٰكُمُ ٱللَّهُ عَنِ ٱلَّذِينَ لَمۡ يُقَٰتِلُوكُمۡ فِي ٱلدِّينِ وَلَمۡ يُخۡرِجُوكُم مِّن دِيَٰرِكُمۡ أَن تَبَرُّوهُمۡ وَتُقۡسِطُوٓاْ إِلَيۡهِمۡۚ إِنَّ ٱللَّهَ يُحِبُّ ٱلۡمُقۡسِطِينَ",
+    "translation": "Allāh does not forbid you from those who do not fight you because of religion and do not expel you from your homes - from being righteous toward them and acting justly toward them. Indeed, Allāh loves those who act justly.",
+    "translator": "Saheeh International",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "quran-9-5",
+    "work": "quran",
+    "ref": "Surah al-Tawba, 9:5",
+    "label": "Quran 9:5",
+    "url": "https://quranenc.com/en/browse/english_saheeh/9/5",
+    "arabic": "فَإِذَا ٱنسَلَخَ ٱلۡأَشۡهُرُ ٱلۡحُرُمُ فَٱقۡتُلُواْ ٱلۡمُشۡرِكِينَ حَيۡثُ وَجَدتُّمُوهُمۡ وَخُذُوهُمۡ وَٱحۡصُرُوهُمۡ وَٱقۡعُدُواْ لَهُمۡ كُلَّ مَرۡصَدٖۚ فَإِن تَابُواْ وَأَقَامُواْ ٱلصَّلَوٰةَ وَءَاتَوُاْ ٱلزَّكَوٰةَ فَخَلُّواْ سَبِيلَهُمۡۚ إِنَّ ٱللَّهَ غَفُورٞ رَّحِيمٞ",
+    "translation": "And when the inviolable months have passed, then kill the polytheists wherever you find them and capture them and besiege them and sit in wait for them at every place of ambush. But if they should repent, establish prayer, and give zakāh, let them [go] on their way. Indeed, Allāh is Forgiving and Merciful.",
+    "translator": "Saheeh International",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "quran-9-29",
+    "work": "quran",
+    "ref": "Surah al-Tawba, 9:29",
+    "label": "Quran 9:29",
+    "url": "https://quranenc.com/en/browse/english_saheeh/9/29",
+    "arabic": "قَٰتِلُواْ ٱلَّذِينَ لَا يُؤۡمِنُونَ بِٱللَّهِ وَلَا بِٱلۡيَوۡمِ ٱلۡأٓخِرِ وَلَا يُحَرِّمُونَ مَا حَرَّمَ ٱللَّهُ وَرَسُولُهُۥ وَلَا يَدِينُونَ دِينَ ٱلۡحَقِّ مِنَ ٱلَّذِينَ أُوتُواْ ٱلۡكِتَٰبَ حَتَّىٰ يُعۡطُواْ ٱلۡجِزۡيَةَ عَن يَدٖ وَهُمۡ صَٰغِرُونَ",
+    "translation": "Fight against those who do not believe in Allāh or in the Last Day and who do not consider unlawful what Allāh and His Messenger have made unlawful and who do not adopt the religion of truth [i.e., Islām] from those who were given the Scripture - [fight] until they give the jizyah willingly while they are humbled.",
+    "translator": "Saheeh International",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "quran-2-153",
+    "work": "quran",
+    "ref": "Surah al-Baqara, 2:153",
+    "label": "Quran 2:153",
+    "url": "https://quranenc.com/en/browse/english_saheeh/2/153",
+    "arabic": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُواْ ٱسۡتَعِينُواْ بِٱلصَّبۡرِ وَٱلصَّلَوٰةِۚ إِنَّ ٱللَّهَ مَعَ ٱلصَّـٰبِرِينَ",
+    "translation": "O you who have believed, seek help through patience and prayer. Indeed, Allāh is with the patient.",
+    "translator": "Saheeh International",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "quran-2-155",
+    "work": "quran",
+    "ref": "Surah al-Baqara, 2:155",
+    "label": "Quran 2:155",
+    "url": "https://quranenc.com/en/browse/english_saheeh/2/155",
+    "arabic": "وَلَنَبۡلُوَنَّكُم بِشَيۡءٖ مِّنَ ٱلۡخَوۡفِ وَٱلۡجُوعِ وَنَقۡصٖ مِّنَ ٱلۡأَمۡوَٰلِ وَٱلۡأَنفُسِ وَٱلثَّمَرَٰتِۗ وَبَشِّرِ ٱلصَّـٰبِرِينَ",
+    "translation": "And We will surely test you with something of fear and hunger and a loss of wealth and lives and fruits, but give good tidings to the patient,",
+    "translator": "Saheeh International",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "quran-2-156",
+    "work": "quran",
+    "ref": "Surah al-Baqara, 2:156",
+    "label": "Quran 2:156",
+    "url": "https://quranenc.com/en/browse/english_saheeh/2/156",
+    "arabic": "ٱلَّذِينَ إِذَآ أَصَٰبَتۡهُم مُّصِيبَةٞ قَالُوٓاْ إِنَّا لِلَّهِ وَإِنَّآ إِلَيۡهِ رَٰجِعُونَ",
+    "translation": "Who, when disaster strikes them, say, \"Indeed we belong to Allāh, and indeed to Him we will return.\"",
+    "translator": "Saheeh International",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "quran-2-157",
+    "work": "quran",
+    "ref": "Surah al-Baqara, 2:157",
+    "label": "Quran 2:157",
+    "url": "https://quranenc.com/en/browse/english_saheeh/2/157",
+    "arabic": "أُوْلَـٰٓئِكَ عَلَيۡهِمۡ صَلَوَٰتٞ مِّن رَّبِّهِمۡ وَرَحۡمَةٞۖ وَأُوْلَـٰٓئِكَ هُمُ ٱلۡمُهۡتَدُونَ",
+    "translation": "Those are the ones upon whom are blessings from their Lord and mercy. And it is those who are the [rightly] guided.",
+    "translator": "Saheeh International",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "quran-17-23",
+    "work": "quran",
+    "ref": "Surah al-Isra, 17:23",
+    "label": "Quran 17:23",
+    "url": "https://quranenc.com/en/browse/english_saheeh/17/23",
+    "arabic": "۞وَقَضَىٰ رَبُّكَ أَلَّا تَعۡبُدُوٓاْ إِلَّآ إِيَّاهُ وَبِٱلۡوَٰلِدَيۡنِ إِحۡسَٰنًاۚ إِمَّا يَبۡلُغَنَّ عِندَكَ ٱلۡكِبَرَ أَحَدُهُمَآ أَوۡ كِلَاهُمَا فَلَا تَقُل لَّهُمَآ أُفّٖ وَلَا تَنۡهَرۡهُمَا وَقُل لَّهُمَا قَوۡلٗا كَرِيمٗا",
+    "translation": "And your Lord has decreed that you worship not except Him, and to parents, good treatment. Whether one or both of them reach old age [while] with you, say not to them [so much as], \"uff,\" and do not repel them but speak to them a noble word.",
+    "translator": "Saheeh International",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "quran-17-24",
+    "work": "quran",
+    "ref": "Surah al-Isra, 17:24",
+    "label": "Quran 17:24",
+    "url": "https://quranenc.com/en/browse/english_saheeh/17/24",
+    "arabic": "وَٱخۡفِضۡ لَهُمَا جَنَاحَ ٱلذُّلِّ مِنَ ٱلرَّحۡمَةِ وَقُل رَّبِّ ٱرۡحَمۡهُمَا كَمَا رَبَّيَانِي صَغِيرٗا",
+    "translation": "And lower to them the wing of humility out of mercy and say, \"My Lord, have mercy upon them as they brought me up [when I was] small.\"",
+    "translator": "Saheeh International",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "quran-31-14",
+    "work": "quran",
+    "ref": "Surah Luqman, 31:14",
+    "label": "Quran 31:14",
+    "url": "https://quranenc.com/en/browse/english_saheeh/31/14",
+    "arabic": "وَوَصَّيۡنَا ٱلۡإِنسَٰنَ بِوَٰلِدَيۡهِ حَمَلَتۡهُ أُمُّهُۥ وَهۡنًا عَلَىٰ وَهۡنٖ وَفِصَٰلُهُۥ فِي عَامَيۡنِ أَنِ ٱشۡكُرۡ لِي وَلِوَٰلِدَيۡكَ إِلَيَّ ٱلۡمَصِيرُ",
+    "translation": "And We have enjoined upon man [care] for his parents. His mother carried him, [increasing her] in weakness upon weakness, and his weaning is in two years. Be grateful to Me and to your parents; to Me is the [final] destination.",
+    "translator": "Saheeh International",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "quran-31-15",
+    "work": "quran",
+    "ref": "Surah Luqman, 31:15",
+    "label": "Quran 31:15",
+    "url": "https://quranenc.com/en/browse/english_saheeh/31/15",
+    "arabic": "وَإِن جَٰهَدَاكَ عَلَىٰٓ أَن تُشۡرِكَ بِي مَا لَيۡسَ لَكَ بِهِۦ عِلۡمٞ فَلَا تُطِعۡهُمَاۖ وَصَاحِبۡهُمَا فِي ٱلدُّنۡيَا مَعۡرُوفٗاۖ وَٱتَّبِعۡ سَبِيلَ مَنۡ أَنَابَ إِلَيَّۚ ثُمَّ إِلَيَّ مَرۡجِعُكُمۡ فَأُنَبِّئُكُم بِمَا كُنتُمۡ تَعۡمَلُونَ",
+    "translation": "But if they endeavor to make you associate with Me that of which you have no knowledge, do not obey them but accompany them in [this] world with appropriate kindness and follow the way of those who turn back to Me [in repentance]. Then to Me will be your return, and I will inform you about what you used to do.",
+    "translator": "Saheeh International",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "quran-9-119",
+    "work": "quran",
+    "ref": "Surah al-Tawba, 9:119",
+    "label": "Quran 9:119",
+    "url": "https://quranenc.com/en/browse/english_saheeh/9/119",
+    "arabic": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُواْ ٱتَّقُواْ ٱللَّهَ وَكُونُواْ مَعَ ٱلصَّـٰدِقِينَ",
+    "translation": "O you who have believed, fear Allāh and be with those who are true.",
+    "translator": "Saheeh International",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "quran-4-135",
+    "work": "quran",
+    "ref": "Surah al-Nisa, 4:135",
+    "label": "Quran 4:135",
+    "url": "https://quranenc.com/en/browse/english_saheeh/4/135",
+    "arabic": "۞يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُواْ كُونُواْ قَوَّـٰمِينَ بِٱلۡقِسۡطِ شُهَدَآءَ لِلَّهِ وَلَوۡ عَلَىٰٓ أَنفُسِكُمۡ أَوِ ٱلۡوَٰلِدَيۡنِ وَٱلۡأَقۡرَبِينَۚ إِن يَكُنۡ غَنِيًّا أَوۡ فَقِيرٗا فَٱللَّهُ أَوۡلَىٰ بِهِمَاۖ فَلَا تَتَّبِعُواْ ٱلۡهَوَىٰٓ أَن تَعۡدِلُواْۚ وَإِن تَلۡوُۥٓاْ أَوۡ تُعۡرِضُواْ فَإِنَّ ٱللَّهَ كَانَ بِمَا تَعۡمَلُونَ خَبِيرٗا",
+    "translation": "O you who have believed, be persistently standing firm in justice, witnesses for Allāh, even if it be against yourselves or parents and relatives. Whether one is rich or poor, Allāh is more worthy of both. So follow not [personal] inclination, lest you not be just. And if you distort [your testimony] or refuse [to give it], then indeed Allāh is ever, of what you do, Aware.",
+    "translator": "Saheeh International",
+    "gradings": [],
+    "checked": null
+  },
+  {
+    "id": "bukhari-1469",
+    "work": "bukhari",
+    "ref": "Book 24, Zakat, hadith 1469",
+    "label": "al-Bukhari 1469",
+    "url": "https://sunnah.com/bukhari:1469",
+    "arabic": "مَا يَكُونُ عِنْدِي مِنْ خَيْرٍ فَلَنْ أَدَّخِرَهُ عَنْكُمْ، وَمَنْ يَسْتَعْفِفْ يُعِفَّهُ اللَّهُ، وَمَنْ يَسْتَغْنِ يُغْنِهِ اللَّهُ، وَمَنْ يَتَصَبَّرْ يُصَبِّرْهُ اللَّهُ، وَمَا أُعْطِيَ أَحَدٌ عَطَاءً خَيْرًا وَأَوْسَعَ مِنَ الصَّبْرِ",
+    "translation": "Some Ansari persons asked for (something) from Allah's Messenger (ﷺ) and he gave them. They again asked him for (something) and he again gave them. And then they asked him and he gave them again till all that was with him finished. And then he said \"If I had anything. I would not keep it away from you. (Remember) Whoever abstains from asking others, Allah will make him contented, and whoever tries to make himself self-sufficient, Allah will make him self-sufficient. And whoever remains patient, Allah will make him patient. Nobody can be given a blessing better and greater than patience.\"",
+    "translator": "Muhammad Muhsin Khan",
+    "gradings": [
+      {
+        "grade": "Sahih",
+        "by": "al-Bukhari, who included it in his Sahih"
+      }
+    ],
+    "checked": null
+  },
+  {
+    "id": "bukhari-1302",
+    "work": "bukhari",
+    "ref": "Book 23, Funerals, hadith 1302",
+    "label": "al-Bukhari 1302",
+    "url": "https://sunnah.com/bukhari:1302",
+    "arabic": "الصَّبْرُ عِنْدَ الصَّدْمَةِ الأُولَى",
+    "translation": "The Prophet (ﷺ) said, \"The real patience is at the first stroke of a calamity.\"",
+    "translator": "Muhammad Muhsin Khan",
+    "gradings": [
+      {
+        "grade": "Sahih",
+        "by": "al-Bukhari, who included it in his Sahih"
+      }
+    ],
+    "checked": null
+  },
+  {
+    "id": "bukhari-6094",
+    "work": "bukhari",
+    "ref": "Book 78, Good Manners, hadith 6094",
+    "label": "al-Bukhari 6094",
+    "url": "https://sunnah.com/bukhari:6094",
+    "arabic": "إِنَّ الصِّدْقَ يَهْدِي إِلَى الْبِرِّ، وَإِنَّ الْبِرَّ يَهْدِي إِلَى الْجَنَّةِ، وَإِنَّ الرَّجُلَ لَيَصْدُقُ حَتَّى يَكُونَ صِدِّيقًا، وَإِنَّ الْكَذِبَ يَهْدِي إِلَى الْفُجُورِ، وَإِنَّ الْفُجُورَ يَهْدِي إِلَى النَّارِ، وَإِنَّ الرَّجُلَ لَيَكْذِبُ، حَتَّى يُكْتَبَ عِنْدَ اللَّهِ كَذَّابًا",
+    "translation": "The Prophet (ﷺ) said, \"Truthfulness leads to righteousness, and righteousness leads to Paradise. And a man keeps on telling the truth until he becomes a truthful person. Falsehood leads to Al-Fajur (i.e. wickedness, evil-doing), and Al-Fajur (wickedness) leads to the (Hell) Fire, and a man may keep on telling lies till he is written before Allah, a liar.\"",
+    "translator": "Muhammad Muhsin Khan",
+    "gradings": [
+      {
+        "grade": "Sahih",
+        "by": "al-Bukhari, who included it in his Sahih"
+      }
+    ],
+    "checked": null
+  },
+  {
+    "id": "bukhari-5971",
+    "work": "bukhari",
+    "ref": "Book 78, Good Manners, hadith 5971",
+    "label": "al-Bukhari 5971",
+    "url": "https://sunnah.com/bukhari:5971",
+    "arabic": "جَاءَ رَجُلٌ إِلَى رَسُولِ اللَّهِ صلى الله عليه وسلم فَقَالَ يَا رَسُولَ اللَّهِ مَنْ أَحَقُّ بِحُسْنِ صَحَابَتِي قَالَ أُمُّكَ. قَالَ ثُمَّ مَنْ قَالَ أُمُّكَ. قَالَ ثُمَّ مَنْ قَالَ أُمُّكَ. قَالَ ثُمَّ مَنْ قَالَ ثُمَّ أَبُوكَ",
+    "translation": "A man came to Allah's Messenger (ﷺ) and said, \"O Allah's Messenger (ﷺ) ! Who is more entitled to be treated with the best companionship by me?\" The Prophet (ﷺ) said, \"Your mother.\" The man said. \"Who is next?\" The Prophet (ﷺ) said, \"Your mother.\" The man further said, \"Who is next?\" The Prophet (ﷺ) said, \"Your mother.\" The man asked for the fourth time, \"Who is next?\" The Prophet (ﷺ) said, \"Your father. \"",
+    "translator": "Muhammad Muhsin Khan",
+    "gradings": [
+      {
+        "grade": "Sahih",
+        "by": "al-Bukhari, who included it in his Sahih"
+      }
+    ],
+    "checked": null
+  },
+  {
+    "id": "bukhari-5973",
+    "work": "bukhari",
+    "ref": "Book 78, Good Manners, hadith 5973",
+    "label": "al-Bukhari 5973",
+    "url": "https://sunnah.com/bukhari:5973",
+    "arabic": "قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم إِنَّ مِنْ أَكْبَرِ الْكَبَائِرِ أَنْ يَلْعَنَ الرَّجُلُ وَالِدَيْهِ. قِيلَ يَا رَسُولَ اللَّهِ وَكَيْفَ يَلْعَنُ الرَّجُلُ وَالِدَيْهِ قَالَ يَسُبُّ الرَّجُلُ أَبَا الرَّجُلِ، فَيَسُبُّ أَبَاهُ، وَيَسُبُّ أَمَّهُ",
+    "translation": "Allah's Messenger (ﷺ) said. \"It is one of the greatest sins that a man should curse his parents.\" It was asked (by the people), \"O Allah's Messenger (ﷺ) ! How does a man curse his parents?\" The Prophet (ﷺ) said, \"'The man abuses the father of another man and the latter abuses the father of the former and abuses his mother.\"",
+    "translator": "Muhammad Muhsin Khan",
+    "gradings": [
+      {
+        "grade": "Sahih",
+        "by": "al-Bukhari, who included it in his Sahih"
+      }
+    ],
     "checked": null
   }
 ]

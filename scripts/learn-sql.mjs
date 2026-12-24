@@ -13,22 +13,10 @@ if (wrong.length) {
   process.exit(1);
 }
 
-const json = (value) => `'${JSON.stringify(value).replaceAll("'", "''")}'::jsonb`;
-/** Adds what is new and updates what changed. `checked` follows the files too. */
-const table = (name, rows) => {
-  const columns = Object.keys(rows[0]);
-  return `insert into public.${name} (${columns.join(", ")}) select ${columns.join(", ")} from jsonb_populate_recordset(null::public.${name}, ${json(rows)})
-on conflict (id) do update set (${columns.join(", ")}) = row (${columns.map((c) => `excluded.${c}`).join(", ")});`;
-};
-const version = (t) => `insert into public.learn_topics (slug) values ('${t.slug}') on conflict do nothing;
-insert into public.learn_versions (topic, number, body)
-select '${t.slug}', coalesce(max(number), 0) + 1, ${json(t)} from public.learn_versions where topic = '${t.slug}'
-having (array_agg(body order by number desc))[1] is distinct from ${json(t)};`;
+const bundle = `'${JSON.stringify({ ...library, topics }).replaceAll("'", "''")}'`;
 
 mkdirSync("content/learn/dist", { recursive: true });
-writeFileSync("content/learn/dist/load.sql", [
-  "-- Written by npm run learn:sql. Loads Deeper Understanding as drafts. Safe to run again.", "begin;",
-  table("learn_scholars", library.scholars), table("learn_works", library.works), table("learn_passages", library.passages),
-  ...topics.map(version), "commit;", "",
-].join("\n"));
+writeFileSync("content/learn/dist/load.sql", `-- Written by npm run learn:sql. Loads Deeper Understanding as drafts. Safe to run again.
+select public.learn_put(${bundle}::jsonb) as "articles added or changed";
+`);
 console.log(`Wrote content/learn/dist/load.sql: ${topics.length} article(s), ${library.passages.length} passages.`);

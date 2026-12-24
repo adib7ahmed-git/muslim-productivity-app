@@ -24,8 +24,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
-  // Tells the screens whether notes by Claude can be offered. The key itself never leaves the server.
-  env: { AI_NOTES: process.env.ANTHROPIC_API_KEY ? "on" : "" },
+  // Tells the screens whether notes by Claude and the assistant in Learn can be offered. The key itself never leaves the server.
+  // LEARN_ASSISTANT is "testers" or "everyone". Without a key, or without it, the assistant is not offered.
+  env: { AI_NOTES: process.env.ANTHROPIC_API_KEY ? "on" : "", LEARN_ASSISTANT: (process.env.ANTHROPIC_API_KEY && process.env.LEARN_ASSISTANT) || "" },
   turbopack: {
     rules: {
       "*.css": {

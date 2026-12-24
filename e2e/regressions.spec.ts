@@ -203,7 +203,6 @@ test("a menu stays open when the page was still scrolling as it was pressed", as
 test("Learn opens without setting up, and a draft is not public", async ({ page }) => {
   await page.goto("/learn");
   await expect(page.getByRole("heading", { level: 1, name: "Deeper Understanding" })).toBeVisible();
-  await expect(page.getByText("The first articles are being written and reviewed.")).toBeVisible();
   await page.goto("/learn/judging-hadith");
   await expect(page.getByRole("heading", { name: "This page does not exist" })).toBeVisible();
   await page.goto("/");
