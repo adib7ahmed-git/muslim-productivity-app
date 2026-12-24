@@ -17,13 +17,16 @@ export function Menu({ label, items, className }: { label: string; items: MenuIt
 
   useEffect(() => {
     const menu = list.current!;
-    const close = () => menu.hidePopover();
+    let from = 0;
+    // The end of a scroll from before the press can still arrive. Only moving on from there closes it.
+    const close = () => { if (Math.abs(scrollY - from) > 2) menu.hidePopover(); };
     const toggled = (e: Event) => {
       const open = (e as ToggleEvent).newState === "open";
       button.current?.setAttribute("aria-expanded", String(open));
       if (open) {
         menu.querySelector("button")?.focus({ preventScroll: true });
-        addEventListener("scroll", close, { passive: true, once: true });
+        from = scrollY;
+        addEventListener("scroll", close, { passive: true });
       } else removeEventListener("scroll", close);
     };
     menu.addEventListener("toggle", toggled);

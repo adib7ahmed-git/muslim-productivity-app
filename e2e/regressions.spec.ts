@@ -175,6 +175,17 @@ test("nothing is wider than the screen, from small phones to desktops", async ({
   }
 });
 
+test("a menu stays open when the page was still scrolling as it was pressed", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Look around first" }).click();
+  const more = page.getByRole("button", { name: /^More for/ }).first(), menu = page.locator("[role=menu]:popover-open");
+  await more.evaluate((button: HTMLElement) => { scrollBy(0, 200); button.click(); });
+  await page.waitForTimeout(200);
+  await expect(menu).toHaveCount(1);
+  await page.evaluate(() => scrollBy(0, -100));
+  await expect(menu).toHaveCount(0);
+});
+
 test("Learn opens without setting up, and a draft is not public", async ({ page }) => {
   await page.goto("/learn");
   await expect(page.getByRole("heading", { level: 1, name: "Deeper Understanding" })).toBeVisible();
