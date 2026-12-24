@@ -17,7 +17,8 @@ export const test = base.extend<{ allowed: RegExp }>({
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
     await run(page);
-    expect(errors.filter((e) => !allowed.test(e))).toEqual([]);
+    // Safari says that it leaves out a setting for the keyboard, which other browsers use.
+    expect(errors.filter((e) => !allowed.test(e) && !/"interactive-widget" not recognized/.test(e))).toEqual([]);
   },
 });
 
