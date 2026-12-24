@@ -41,6 +41,8 @@ Supabase's built-in email only reaches members of your Supabase team, a few time
 
 4. In **Authentication > Emails**, paste `supabase/templates/confirmation.html` into *Confirm sign up* and `recovery.html` into *Reset password*. Without this, the links in those emails open only in the browser that asked for them, so a password cannot be reset from the app on an iPhone's home screen.
 
+People stay signed in until they sign out, on each browser and address separately. Safari forgets cookies written by a page after seven days, so `src/proxy.ts` sends the session cookies again from the server.
+
 `supabase/tests/run.sh` proves that accounts cannot see each other's data. Run it on an empty local database, never the real one.
 
 ## The Daily Briefing

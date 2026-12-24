@@ -5,6 +5,23 @@ import { supabaseConfig } from "@/lib/supabase/config";
 /** A slow sign-in service must not hold up the page. The browser renews the session itself then. */
 const PATIENCE = 3000;
 
+/** The longest a browser accepts, and what Supabase asks for itself. */
+const LONGEST = 400 * 24 * 60 * 60;
+
+/**
+ * Safari forgets a cookie written by a page's own script after seven days, and signing in happens
+ * in the page. The same cookie sent by the server lasts, so it is sent back on opening a page and
+ * when the page asks for it at /auth/keep. Not on Next.js's own requests, which can overlap.
+ */
+function keepSignedIn(request: NextRequest, response: NextResponse) {
+  const opening = request.method === "GET" && request.headers.get("accept")?.includes("text/html");
+  if (!opening && request.nextUrl.pathname !== "/auth/keep") return;
+  const session = request.cookies.getAll().filter(({ name, value }) => value && /^sb-.+-auth-token(\.\d+)?$/.test(name));
+  if (!session.length) return;
+  session.forEach(({ name, value }) => response.cookies.set(name, value, { path: "/", sameSite: "lax", maxAge: LONGEST }));
+  response.headers.set("Cache-Control", "private, no-store");
+}
+
 /** Keeps the session fresh. Row Level Security, not this file, protects the data. */
 export async function proxy(request: NextRequest) {
   const config = supabaseConfig();
@@ -29,6 +46,7 @@ export async function proxy(request: NextRequest) {
     supabase.auth.getClaims().catch(() => null),
     new Promise((resolve) => signal.addEventListener("abort", resolve)),
   ]);
+  keepSignedIn(request, response);
   return response;
 }
 

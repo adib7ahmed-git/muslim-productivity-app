@@ -46,12 +46,22 @@ export function AccountProvider({ quiet = false, children }: { quiet?: boolean; 
 
   useEffect(() => {
     if (!client) return;
+    let kept: string | undefined;
+    let keeping: AbortController | undefined;
     const { data } = client.auth.onAuthStateChange((event, session) => {
       const next = session ? { id: session.user.id, email: session.user.email ?? "" } : null;
       // The same person again (a refreshed session) must not restart the app.
       const person = next ?? (event === "INITIAL_SESSION" ? waitingToRenew() : null);
       remember(person);
       setUser((now) => (now && person && now.id === person.id && now.email === person.email ? now : person));
+      // Opening the page already did this for the session it started with. See src/proxy.ts.
+      if (event === "INITIAL_SESSION") kept = session?.access_token;
+      else if (session?.access_token !== kept) {
+        kept = session?.access_token;
+        keeping?.abort();
+        keeping = new AbortController();
+        if (kept) fetch("/auth/keep", { method: "POST", signal: keeping.signal }).catch(() => {});
+      }
       if (event === "PASSWORD_RECOVERY") router.replace("/new-password");
     });
     const timer = setTimeout(() => setUser((now) => (now === undefined ? waitingToRenew() ?? undefined : now)), PATIENCE);
