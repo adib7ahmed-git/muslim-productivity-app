@@ -67,10 +67,13 @@ export function Onboarding() {
               <p className="mt-5 text-panel-muted">Already have an account? <Link href="/sign-in" className="inline-block py-2.5 font-medium text-on-panel underline decoration-panel-line underline-offset-4">Sign in</Link></p>
             )}
           </div>
+          <div className="grid gap-4">
+          <Link href="/privacy" className="w-fit py-2.5 text-support text-panel-muted underline decoration-panel-line underline-offset-4">Privacy policy</Link>
           <p className="max-w-[52ch] text-support text-panel-muted max-lg:hidden">
             <span lang="ar" dir="rtl" className="mb-1 block w-fit font-arabic text-arabic text-on-panel">{INTENTION.arabic}</span>
             “{INTENTION.text}” <SourceLink {...INTENTION.source} />
           </p>
+          </div>
         </div>
         <div className="hidden place-items-center border-l border-panel-line lg:grid"><Mark className="w-[min(60%,26rem)] animate-enter" /></div>
       </main>

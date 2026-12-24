@@ -177,7 +177,8 @@ test("a shared goal adds up what people share", async ({ browser }) => {
   await press(page, "Save");
   await expect(page.getByText(/^Your Circle has done 82 of its 100 sessions/)).toBeVisible();
   await tab(page, "Activity");
-  await expect(page.getByText("Your Circle is halfway: Quran sessions")).toBeVisible();
+  // The overview shows it too, and stays in the page, hidden, after moving on.
+  await expect(page.getByText("Your Circle is halfway: Quran sessions").locator("visible=true")).toBeVisible();
 });
 
 test("wrong, expired and used invitations open nothing", async ({ browser }) => {

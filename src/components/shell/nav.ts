@@ -16,6 +16,9 @@ export const GOALS: Place = { href: "/goals", label: "Goals", icon: Target };
 export const PROGRESS: Place = { href: "/progress", label: "Progress", icon: ChartNoAxesColumn };
 export const SETTINGS: Place = { href: "/settings", label: "Settings", icon: Settings };
 
+/** The privacy policy, which opens for anyone and stands alone. */
+export const PRIVACY = "/privacy";
+
 /** Beside the page on a wider screen: every place, in the same groups that the phone uses. */
 export const GROUPS: { label?: string; places: Place[] }[] = [
   { places: [TODAY] },

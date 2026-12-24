@@ -3,9 +3,10 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Splash } from "@/components/brand/splash";
+import { hasAgreed } from "@/lib/consent";
 import { createClient } from "@/lib/supabase/client";
 
-export type User = { id: string; email: string };
+export type User = { id: string; email: string; /** Whether they agreed to the privacy policy. Missing when this device does not know. */ agreed?: boolean };
 type Account = {
   /** Null when this copy of the app has no Supabase details, so accounts are off. */
   client: ReturnType<typeof createClient>;
@@ -49,11 +50,11 @@ export function AccountProvider({ quiet = false, children }: { quiet?: boolean; 
     let kept: string | undefined;
     let keeping: AbortController | undefined;
     const { data } = client.auth.onAuthStateChange((event, session) => {
-      const next = session ? { id: session.user.id, email: session.user.email ?? "" } : null;
+      const next = session ? { id: session.user.id, email: session.user.email ?? "", agreed: hasAgreed(session.user.user_metadata) } : null;
       // The same person again (a refreshed session) must not restart the app.
       const person = next ?? (event === "INITIAL_SESSION" ? waitingToRenew() : null);
       remember(person);
-      setUser((now) => (now && person && now.id === person.id && now.email === person.email ? now : person));
+      setUser((now) => (now && person && now.id === person.id && now.email === person.email && now.agreed === person.agreed ? now : person));
       // Opening the page already did this for the session it started with. See src/proxy.ts.
       if (event === "INITIAL_SESSION") kept = session?.access_token;
       else if (session?.access_token !== kept) {

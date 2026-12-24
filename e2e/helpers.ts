@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { test as base, expect, type Browser, type Page } from "@playwright/test";
+import { agreement } from "../src/lib/consent";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 export { expect };
@@ -38,10 +39,10 @@ export async function emailLink(to: string, type: "email" | "recovery"): Promise
 }
 
 /** A confirmed account, and a signed-in connection to look at what the database really holds. */
-export async function newAccount() {
+export async function newAccount(agreed = true) {
   const email = newEmail();
   const db = createClient(API, KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { error } = await db.auth.signUp({ email, password: PASSWORD, options: { emailRedirectTo: "http://localhost:3000/auth/callback?next=/" } });
+  const { error } = await db.auth.signUp({ email, password: PASSWORD, options: { emailRedirectTo: "http://localhost:3000/auth/callback?next=/", data: agreed ? agreement() : {} } });
   expect(error).toBeNull();
   const token_hash = new URL(await emailLink(email, "email")).searchParams.get("token_hash")!;
   const verified = await db.auth.verifyOtp({ token_hash, type: "email" });

@@ -7,11 +7,14 @@ import { useAccount } from "@/state/account";
 import { useAppState } from "@/state/app-state";
 
 const STATUS = { saved: "Everything is saved to your account.", saving: "Saving to your account…", waiting: "Waiting for a connection to save your latest changes.", refused: "Something recorded here could not be saved to your account. It is still on this device." };
-const SIGN_OUT = {
+export const SIGN_OUT = {
   done: "",
   unsent: "Some changes have not reached your account yet. Connect to the internet, then sign out.",
   failed: "We could not sign you out. Check your connection and try again.",
 };
+
+export const NOT_DELETED = "We could not reach your account, so nothing was deleted. Try again when you are connected.";
+export const DeleteWarning = () => <p>Your account and everything in it will be deleted, on every device, with what you shared in your Circles. A Circle you created goes to someone else in it. This cannot be undone.</p>;
 
 export function AccountSection() {
   const { client, user } = useAccount();
@@ -57,9 +60,9 @@ export function AccountSection() {
       {confirming && (
         <Confirm
           title="Delete your account?" action="Delete my account and data" keep="Keep my account" onClose={() => setConfirming(false)}
-          onConfirm={async () => ((await deleteAccount()) ? "" : "We could not reach your account, so nothing was deleted. Try again when you are connected.")}
+          onConfirm={async () => ((await deleteAccount()) ? "" : NOT_DELETED)}
         >
-          <p>Your account and everything in it will be deleted, on every device, with what you shared in your Circles. A Circle you created goes to someone else in it. This cannot be undone.</p>
+          <DeleteWarning />
         </Confirm>
       )}
     </Section>

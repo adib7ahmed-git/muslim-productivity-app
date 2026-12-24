@@ -7,6 +7,8 @@ import { useAccount } from "@/state/account";
 import { useAppState } from "@/state/app-state";
 import { keptInvitation } from "@/state/circles";
 import { JOIN } from "@/components/shell/nav";
+import { agreement } from "@/lib/consent";
+import { ConsentFields, NO_ANSWERS, UNANSWERED } from "./consent";
 import { Frame } from "./frame";
 import { explain, MIN_PASSWORD, TOO_LONG, tooLong } from "./messages";
 
@@ -29,6 +31,7 @@ export function SignInScreen({ start = "sign-in" }: { start?: View }) {
   const [view, setView] = useState<View>(start);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [answers, setAnswers] = useState(NO_ANSWERS);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [problem, setProblem] = useState(() => PROBLEMS[new URLSearchParams(location.search).get("problem") ?? ""] ?? "");
@@ -47,12 +50,13 @@ export function SignInScreen({ start = "sign-in" }: { start?: View }) {
     e.preventDefault();
     if (!client || busy) return;
     if (view === "create" && tooLong(password)) return setProblem(TOO_LONG);
+    if (view === "create" && !(answers.records && answers.age)) return setProblem(UNANSWERED);
     setBusy(true);
     setProblem("");
     const link = (next: string) => `${location.origin}/auth/callback?next=${next}`;
     const { error } =
       view === "sign-in" ? await client.auth.signInWithPassword({ email, password })
-      : view === "create" ? await client.auth.signUp({ email, password, options: { emailRedirectTo: link("/") } })
+      : view === "create" ? await client.auth.signUp({ email, password, options: { emailRedirectTo: link("/"), data: agreement() } })
       : await client.auth.resetPasswordForEmail(email, { redirectTo: link("/new-password") });
     setBusy(false);
     if (error) setProblem(explain(error));
@@ -85,6 +89,7 @@ export function SignInScreen({ start = "sign-in" }: { start?: View }) {
             />
           </Field>
         )}
+        {view === "create" && <ConsentFields value={answers} onChange={setAnswers} />}
         {problem && <Notice tone="danger" role="alert">{problem}</Notice>}
         <Button type="submit" large disabled={busy} className="mt-1 w-full">{busy ? "One moment…" : COPY[view].button}</Button>
       </form>
