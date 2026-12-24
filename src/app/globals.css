@@ -237,8 +237,11 @@
   /* Keeps its place when a sheet opens. The welcome and sign-in pages run to the edge instead. */
   html:has(#main) { scrollbar-gutter: stable; }
   html:has(dialog[open]) { overflow: hidden; }
+  /* What the page has at its edges, which is also behind the clock on a phone. */
+  html { --edge: var(--canvas); }
+  html:has([data-forest]) { --edge: var(--panel); }
   body {
-    background: var(--canvas);
+    background: var(--edge);
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: var(--body);
@@ -246,6 +249,8 @@
     -webkit-tap-highlight-color: transparent;
   }
   body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--ambient); pointer-events: none; }
+  /* Nothing floats on these pages, and the light would show the edges of the bar at their end. */
+  body:has([data-steps])::before { display: none; }
   h1, h2, h3 { text-wrap: balance; }
   button:not(:disabled), select, summary { cursor: pointer; }
   /* Repeated taps count; they do not zoom. */
@@ -278,6 +283,18 @@
 [data-glass="solid"] :is(.glass, .glass-sheet, .glass-panel) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .glass, .glass-sheet, .glass-panel { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/*
+ * On an iPhone's home screen, iOS blurs the top of the page unless something solid is fixed there,
+ * and gives the bar behind the clock its colour. It looks for a box that can be touched, at least
+ * 6 px high and nearly as wide as the screen.
+ */
+.status-edge { display: none; background: var(--edge); }
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    .status-edge { display: block; position: fixed; inset: 0 0 auto; z-index: 20; height: max(6px, env(safe-area-inset-top)); }
+  }
 }
 
 /* The page fades out where it passes below something that floats. */

@@ -234,3 +234,25 @@ test("glass turns solid when it is asked to, and stays that way", async ({ page 
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-glass", "solid");
 });
+
+test("the welcome stays inside a phone's screen, and is forest up to its edges", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  const begin = page.getByRole("button", { name: "Begin" });
+  await expect(begin).toBeVisible();
+  const bars = () => page.locator('meta[name="theme-color"]').first().getAttribute("content");
+  const colour = (selector: string) => page.locator(selector).evaluate((e) => getComputedStyle(e).backgroundColor);
+  // iOS paints the bar behind the clock from the edge of the page.
+  for (const edge of ["body", ".status-edge"]) expect(await colour(edge)).toBe(await colour("main"));
+  await expect.poll(bars).toBe("#1a3b30");
+
+  // Safari once made the logo wider than the screen, and the buttons followed it out of sight.
+  await page.locator("main svg").first().evaluate((e) => { e.style.width = "395px"; });
+  const box = (await begin.boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(393 - 24);
+
+  await begin.click();
+  await expect.poll(bars).toBe("#131714");
+  expect(await colour("body")).toBe("rgb(19, 23, 20)");
+});

@@ -83,7 +83,7 @@ export function SettingsScreen() {
         </Section>
 
         <footer className="grid justify-items-center gap-2 pt-4 text-center text-accent">
-          <Wordmark className="h-8" />
+          <Wordmark className="h-8 w-21" />
           <p className="text-support text-muted">Live with intention.</p>
         </footer>
       </div>

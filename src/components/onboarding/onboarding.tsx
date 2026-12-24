@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { Mark, Wordmark } from "@/components/brand/logo";
 import { Button, CheckRow, cx, Group, Input, SourceLink } from "@/components/ui";
 import { DHIKR, INTENTION, SUNNAH } from "@/lib/content";
+import { colourBars } from "@/lib/theme";
 import { useAccount } from "@/state/account";
 import { useAppState } from "@/state/app-state";
 
@@ -22,6 +23,9 @@ export function Onboarding() {
   const [chosen, setChosen] = useState<string[]>([]);
   const [intention, setIntention] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
+
+  // The welcome is forest to its edges; the steps after it are not.
+  useEffect(colourBars, [step]);
 
   // Moves focus with the step, so keyboard and screen reader users follow along.
   useEffect(() => { if (step > 0) heading.current?.focus(); }, [step]);
@@ -48,9 +52,9 @@ export function Onboarding() {
 
   if (step === 0) {
     return (
-      <main className="on-panel grid min-h-dvh bg-panel text-on-panel lg:grid-cols-2">
+      <main data-forest className="on-panel grid min-h-dvh grid-cols-1 bg-panel text-on-panel lg:grid-cols-2">
         <div className="flex flex-col justify-between gap-12 px-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))] sm:px-12 lg:px-16 lg:py-14">
-          <Wordmark className="h-11 w-fit" />
+          <Wordmark className="h-11 w-29" />
           <Mark className="w-40 animate-enter self-center lg:hidden" />
           <div className="animate-enter">
             <h1 className="text-display">Live with intention.</h1>
@@ -74,7 +78,7 @@ export function Onboarding() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] sm:px-8 sm:pt-12">
+    <main data-steps className="mx-auto flex min-h-dvh max-w-xl flex-col px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] sm:px-8 sm:pt-12">
       <div className="flex items-center justify-between text-accent">
         <button type="button" onClick={() => setStep(step - 1)} className="-ml-2 flex min-h-11 items-center gap-2 rounded-control px-2 text-support text-muted hover:text-ink"><ArrowLeft size={17} aria-hidden /> Back</button>
         <span role="img" aria-label={`Step ${step} of ${STEPS - 1}`} className="flex gap-1.5">

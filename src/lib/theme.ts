@@ -2,12 +2,16 @@ export type Theme = "system" | "light" | "dark";
 
 const systemTheme = () => (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 
-/** The browser's own bars follow the theme that was chosen here, not only the device's. */
+/** The browser's own bars take the colour at the edge of the page, in the theme that was chosen here. */
+export function colourBars() {
+  const edge = getComputedStyle(document.documentElement).getPropertyValue("--edge").trim();
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", edge));
+}
+
 function apply(theme: Theme) {
   const shown = theme === "system" ? systemTheme() : theme;
   document.documentElement.dataset.theme = shown;
-  const canvas = getComputedStyle(document.documentElement).getPropertyValue("--canvas").trim();
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", canvas));
+  colourBars();
 }
 
 /** Keeps up with the device while "system" is chosen. Returns how to stop. */

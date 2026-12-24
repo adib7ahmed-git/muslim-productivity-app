@@ -8,7 +8,7 @@ import { Onboarding } from "@/components/onboarding/onboarding";
 import { cx, Drop, Notice, segment, textAction, ToastProvider, TooltipLayer } from "@/components/ui";
 import { followKeyboard } from "@/lib/keyboard";
 import { followScroll } from "@/lib/scroll";
-import { followSystem } from "@/lib/theme";
+import { colourBars, followSystem } from "@/lib/theme";
 import { AppStateProvider, useAppState } from "@/state/app-state";
 import { GROUPS, inWorship, SETTINGS, TABS, WORSHIP, type Place } from "./nav";
 
@@ -30,6 +30,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { onboarded, mode } = useAppState();
+  // Opening another page brings back the colours in layout.tsx.
+  useEffect(colourBars, [path, onboarded]);
   if (OUTSIDE.includes(path)) return children;
   if (!onboarded) return <Onboarding />;
 
@@ -43,7 +45,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         <div className="min-w-0">
           {path === "/" && (
             <div className="px-page pt-[max(0.75rem,env(safe-area-inset-top))] md:hidden">
-              <Wordmark className="h-8 w-fit text-accent" />
+              <Wordmark className="h-8 w-21 text-accent" />
             </div>
           )}
           {mode !== "own" && <SampleBar first={path !== "/"} />}
@@ -67,7 +69,7 @@ function Sidebar({ path }: { path: string }) {
   return (
     <aside className="glass sticky top-3 ml-3 hidden h-[calc(100dvh-1.5rem)] flex-col overflow-y-auto rounded-sheet px-2 pb-3 pt-4 md:flex lg:px-3 lg:pt-5">
       <Link href="/" aria-label="NIYYAH home" className="flex min-h-11 items-center rounded-control text-accent max-lg:justify-center lg:px-3">
-        <Wordmark className="h-8 max-lg:hidden" />
+        <Wordmark className="h-8 w-21 max-lg:hidden" />
         <Mark className="w-8 lg:hidden" />
       </Link>
       <nav aria-label="Main" className="mt-4 grid gap-4 lg:mt-6 lg:gap-5">
