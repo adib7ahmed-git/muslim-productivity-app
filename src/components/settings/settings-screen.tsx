@@ -1,12 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { AccountSection } from "@/components/account/account-section";
 import { Wordmark } from "@/components/brand/logo";
 import { CircleChoices } from "@/components/circles/circle-choices";
+import { PRIVACY } from "@/components/shell/nav";
 import { PrayerTimesForm } from "@/components/prayer-times/prayer-times-form";
 import { QuranTarget } from "@/components/quran/quran-section";
-import { Button, Confirm, cx, Fold, Group, Input, inset, PageHeader, Row, Section, Segmented, Select, Switch } from "@/components/ui";
+import { Button, Confirm, cx, Fold, Group, Input, inset, PageHeader, Row, Section, Segmented, Select, Switch, textAction } from "@/components/ui";
 import { formatDate, hijriDate } from "@/lib/dates";
 import { isSolid, savedTheme, setSolid, setTheme, type Theme } from "@/lib/theme";
 import { useAccount } from "@/state/account";
@@ -85,6 +87,7 @@ export function SettingsScreen() {
         <footer className="grid justify-items-center gap-2 pt-4 text-center text-accent">
           <Wordmark className="h-8 w-21" />
           <p className="text-support text-muted">Live with intention.</p>
+          <Link href={PRIVACY} className={cx(textAction, "my-0 text-support")}>Privacy policy</Link>
         </footer>
       </div>
     </div>

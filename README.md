@@ -46,6 +46,15 @@ People stay signed in until they sign out, on each browser and address separatel
 
 `supabase/tests/run.sh` proves that accounts cannot see each other's data. Run it on an empty local database, never the real one.
 
+## Privacy
+
+The policy is at `/privacy` (`src/components/account/privacy-policy.tsx`), and opens without an account. It describes what the code does, so **change it in the same pull request as anything that stores, shares or keeps something new**. Then move `POLICY` in `src/lib/consent.ts` to the new date, and `ASK_BEFORE` too when people should be asked again.
+
+- **Consent:** creating an account asks two things, that NIYYAH may store records that can reveal religion, and that the person is 16 or older. Accounts from before that are asked when they next open the app. The policy's date and the time are kept in the account's own details (`user_metadata` in Supabase).
+- **Tidying up:** run `supabase/migrations/20261228000000_tidy.sql` in the SQL Editor. Once a day it deletes expired invitations, notifications after 60 days, and reports 12 months after they were closed. To see that it runs: `select * from cron.job_run_details order by start_time desc limit 5;`
+- **By hand:** delete backup copies of the database within 30 days. A report about a whole Circle is only closed by you: `update circle_reports set closed_at = now() where id = '...';`
+- **Requests:** answer emails to the address in the policy within 30 days.
+
 ## The Daily Briefing
 
 Today opens a daily briefing when it is asked for: the day in a few sentences, what the week says, and one realistic step. It is written from entries that are already loaded, so it asks the database for nothing more.
@@ -60,7 +69,7 @@ Claude can write the insights instead. To switch this on:
 1. Run `supabase/migrations/20261224000000_note_claims.sql` in the SQL Editor. It limits each account to three notes a day.
 2. Set `ANTHROPIC_API_KEY` where the app is built and hosted, and deploy again. Notes are billed to that key. The model, Claude Opus 5.6, needs an Anthropic organization with 30-day data retention.
 
-Each person then chooses for themselves in the daily briefing. Only the names of their practices and the week's totals are sent. A note that uses a number not found in the facts it cites is refused, and the app's own insights stay in place. Mention this in the privacy policy before switching it on.
+Each person then chooses for themselves in the daily briefing. Only the names of their practices and the week's totals are sent. A note that uses a number not found in the facts it cites is refused, and the app's own insights stay in place. Mention this in the privacy policy before switching it on. The facts pass through Vercel, whose data agreement does not allow sensitive data, so settle that first.
 
 ## Deeper Understanding
 
@@ -131,7 +140,7 @@ Moderators handle reports in their Circle. Nobody sees a report about themselves
 select * from circle_reports order by created_at desc;
 ```
 
-Members now see things about each other, so say so in the privacy policy before inviting people.
+What members see about each other is in the privacy policy. Change it there too when that changes.
 
 ## Tests
 

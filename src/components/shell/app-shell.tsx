@@ -4,15 +4,17 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
+import { ConsentScreen } from "@/components/account/consent";
 import { Mark, Wordmark } from "@/components/brand/logo";
 import { Onboarding } from "@/components/onboarding/onboarding";
 import { cx, Drop, Notice, textAction, ToastProvider, TooltipLayer } from "@/components/ui";
 import { followKeyboard } from "@/lib/keyboard";
 import { followScroll } from "@/lib/scroll";
 import { colourBars, followSystem } from "@/lib/theme";
+import { useAccount } from "@/state/account";
 import { AppStateProvider, useAppState } from "@/state/app-state";
 import { useCircles, useKeptInvitation } from "@/state/circles";
-import { above, CIRCLES, GOALS, GROUPS, inLearn, isAt, JOIN, PROGRESS, SETTINGS, TABS, type Place } from "./nav";
+import { above, CIRCLES, GOALS, GROUPS, inLearn, isAt, JOIN, PRIVACY, PROGRESS, SETTINGS, TABS, type Place } from "./nav";
 
 /** Screens that stand alone, without navigation or onboarding. */
 const OUTSIDE = ["/sign-in", "/sign-up", "/new-password"];
@@ -21,12 +23,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(followSystem, []);
   useEffect(followKeyboard, []);
   useEffect(followScroll, []);
-  const learning = inLearn(usePathname());
+  const path = usePathname(), learning = inLearn(path), reading = path === PRIVACY;
   return (
     <>
-      {/* Learn does not wait for a person's entries, so it is ready in the page that the server sends. */}
-      <AppStateProvider quiet={learning}>{!learning && <Shell>{children}</Shell>}</AppStateProvider>
+      {/* Learn and the privacy policy do not wait for a person's entries, so they are ready in the page that the server sends. */}
+      <AppStateProvider quiet={learning || reading}>{!learning && !reading && <Shell>{children}</Shell>}</AppStateProvider>
       {learning && <LearnShell>{children}</LearnShell>}
+      {reading && children}
       <TooltipLayer />
     </>
   );
@@ -41,9 +44,11 @@ function LearnShell({ children }: { children: React.ReactNode }) {
 function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { onboarded, mode } = useAppState();
+  const { user } = useAccount();
   // Opening another page brings back the colours in layout.tsx.
   useEffect(colourBars, [path, onboarded]);
   if (OUTSIDE.includes(path)) return children;
+  if (user?.agreed === false) return <ConsentScreen />;
   if (!onboarded && path !== JOIN) return <Onboarding />;
   const back = above(path);
 

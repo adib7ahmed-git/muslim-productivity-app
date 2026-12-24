@@ -11,11 +11,52 @@ test("a new user registers, confirms by email and completes onboarding @phone", 
   await expect(page.getByText("Check your email")).toHaveCount(0);
   await page.getByLabel(/^Password/).fill(PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText("Tick both boxes to go on.")).toBeVisible();
+  for (const box of await page.getByRole("checkbox").all()) { await expect(box).not.toBeChecked(); await box.click(); }
+  await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
   await page.goto(await emailLink(email, "email"));
   await onboard(page, "Amina");
   await everything(page);
   await expect(page.getByText("0 of 6 done")).toBeVisible();
+});
+
+test("an account from before the privacy policy is asked once, on every device @phone", async ({ page, browser }) => {
+  const { email } = await newAccount(false);
+  await signIn(page, email);
+  await expect(page.getByRole("heading", { name: "Your records, your choice" })).toBeVisible();
+  const other = await (await browser.newContext({ serviceWorkers: "block" })).newPage();
+  await signIn(other, email);
+  await expect(other.getByRole("heading", { name: "Your records, your choice" })).toBeVisible();
+  await page.getByRole("button", { name: "Agree and continue" }).click();
+  await expect(page.getByText("Tick both boxes to go on.")).toBeVisible();
+  for (const box of await page.getByRole("checkbox").all()) await box.click();
+  await page.getByRole("button", { name: "Agree and continue" }).click();
+  await onboard(page);
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: /Maryam/ })).toBeVisible();
+  await other.reload();
+  await expect(other.getByRole("heading", { level: 1, name: /Maryam/ })).toBeVisible();
+});
+
+test.describe("not agreeing", () => {
+  // The session of a deleted account, and then signing in to it, are refused.
+  test.use({ allowed: /status of 40[03]/ });
+  test("someone who does not agree can delete the account instead", async ({ page }) => {
+    const { email } = await newAccount(false);
+    await signIn(page, email);
+    await page.getByRole("button", { name: "Delete my account", exact: true }).click();
+    await page.getByRole("button", { name: "Delete my account and data" }).click();
+    await expect(page.getByRole("button", { name: "Begin" })).toBeVisible();
+    await signIn(page, email);
+    await expect(page.getByText("That email and password do not match.")).toBeVisible();
+  });
+});
+
+test("the privacy policy opens without an account @phone", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Privacy policy" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Privacy policy" })).toBeVisible();
 });
 
 test("a user tracks five prayers, undoes one, and signs out and in without losing them @phone", async ({ page }) => {
