@@ -1,0 +1,54 @@
+{
+  "slug": "patience",
+  "format": "sources",
+  "title": "Patience",
+  "question": "Which verses and hadith speak about patience?",
+  "summary": "Verses and hadith in their own words, without an explanation.",
+  "category": "character",
+  "terms": [
+    "sabr",
+    "hardship",
+    "loss",
+    "grief",
+    "صبر",
+    "الصبر"
+  ],
+  "answer": null,
+  "sections": [
+    {
+      "kind": "quran",
+      "blocks": [
+        {
+          "type": "quote",
+          "passage": "quran-2-153"
+        },
+        {
+          "type": "quote",
+          "passage": "quran-2-155"
+        },
+        {
+          "type": "quote",
+          "passage": "quran-2-156"
+        },
+        {
+          "type": "quote",
+          "passage": "quran-2-157"
+        }
+      ]
+    },
+    {
+      "kind": "hadith",
+      "blocks": [
+        {
+          "type": "quote",
+          "passage": "bukhari-1469"
+        },
+        {
+          "type": "quote",
+          "passage": "bukhari-1302"
+        }
+      ]
+    }
+  ],
+  "related": []
+}

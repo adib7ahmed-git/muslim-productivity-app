@@ -1,0 +1,42 @@
+{
+  "slug": "truthfulness",
+  "format": "sources",
+  "title": "Truthfulness",
+  "question": "Which verses and hadith speak about telling the truth?",
+  "summary": "Verses and hadith in their own words, without an explanation.",
+  "category": "character",
+  "terms": [
+    "honesty",
+    "lying",
+    "sidq",
+    "truth",
+    "صدق",
+    "الصدق"
+  ],
+  "answer": null,
+  "sections": [
+    {
+      "kind": "quran",
+      "blocks": [
+        {
+          "type": "quote",
+          "passage": "quran-9-119"
+        },
+        {
+          "type": "quote",
+          "passage": "quran-4-135"
+        }
+      ]
+    },
+    {
+      "kind": "hadith",
+      "blocks": [
+        {
+          "type": "quote",
+          "passage": "bukhari-6094"
+        }
+      ]
+    }
+  ],
+  "related": []
+}

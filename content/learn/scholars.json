@@ -1,11 +1,43 @@
 [
   {
+    "id": "abu-hanifa",
+    "name": "Abu Hanifa",
+    "arabic": "أبو حنيفة",
+    "died_ah": 150,
+    "died_ce": 767,
+    "school": "hanafi"
+  },
+  {
+    "id": "malik",
+    "name": "Malik ibn Anas",
+    "arabic": "مالك بن أنس",
+    "died_ah": 179,
+    "died_ce": 795,
+    "school": "maliki"
+  },
+  {
+    "id": "shaybani",
+    "name": "Muhammad ibn al-Hasan al-Shaybani",
+    "arabic": "محمد بن الحسن الشيباني",
+    "died_ah": 189,
+    "died_ce": 805,
+    "school": "hanafi"
+  },
+  {
     "id": "shafii",
     "name": "al-Shafi'i",
     "arabic": "الشافعي",
     "died_ah": 204,
     "died_ce": 820,
     "school": "shafii"
+  },
+  {
+    "id": "ahmad",
+    "name": "Ahmad ibn Hanbal",
+    "arabic": "أحمد بن حنبل",
+    "died_ah": 241,
+    "died_ce": 855,
+    "school": "hanbali"
   },
   {
     "id": "bukhari",
@@ -32,6 +64,14 @@
     "school": null
   },
   {
+    "id": "tabari",
+    "name": "al-Tabari",
+    "arabic": "الطبري",
+    "died_ah": 310,
+    "died_ce": 923,
+    "school": null
+  },
+  {
     "id": "sarakhsi",
     "name": "al-Sarakhsi",
     "arabic": "السرخسي",
@@ -40,11 +80,51 @@
     "school": "hanafi"
   },
   {
+    "id": "ibn-al-arabi",
+    "name": "Abu Bakr ibn al-Arabi",
+    "arabic": "أبو بكر ابن العربي",
+    "died_ah": 543,
+    "died_ce": 1148,
+    "school": "maliki"
+  },
+  {
+    "id": "ibn-rushd",
+    "name": "Ibn Rushd",
+    "arabic": "ابن رشد",
+    "died_ah": 595,
+    "died_ce": 1198,
+    "school": "maliki"
+  },
+  {
+    "id": "ibn-qudama",
+    "name": "Ibn Qudama",
+    "arabic": "ابن قدامة",
+    "died_ah": 620,
+    "died_ce": 1223,
+    "school": "hanbali"
+  },
+  {
     "id": "ibn-al-salah",
     "name": "Ibn al-Salah",
     "arabic": "ابن الصلاح",
     "died_ah": 643,
     "died_ce": 1245,
     "school": "shafii"
+  },
+  {
+    "id": "ibn-taymiyya",
+    "name": "Ibn Taymiyyah",
+    "arabic": "ابن تيمية",
+    "died_ah": 728,
+    "died_ce": 1328,
+    "school": "hanbali"
+  },
+  {
+    "id": "ibn-al-qayyim",
+    "name": "Ibn al-Qayyim",
+    "arabic": "ابن القيم",
+    "died_ah": 751,
+    "died_ce": 1350,
+    "school": "hanbali"
   }
 ]

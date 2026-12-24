@@ -16,7 +16,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const found = await article((await params).topic);
   if (!found) return { title: "Page not found" };
-  return { title: found.topic.title, description: found.topic.summary, ...(found.review ? {} : { robots: { index: false, follow: false } }) };
+  return { title: found.topic.title, description: found.topic.summary, ...(found.draft ? { robots: { index: false, follow: false } } : {}) };
 }
 
 export default async function Page({ params }: Props) {

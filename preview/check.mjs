@@ -169,6 +169,19 @@ async function run(size, scheme) {
 
   await go("Learn");
   await shot("learn");
+  await page.getByRole("searchbox").fill("sabr");
+  await page.getByRole("link", { name: /^Patience/ }).click();
+  await page.getByText("No scholar has reviewed this page.").waitFor();
+  await shot("article-sources");
+  await button("Save").click();
+  await go("Learn");
+  await page.getByLabel("Show").selectOption("saved");
+  await page.getByRole("link", { name: /^Patience/ }).waitFor();
+  await page.getByLabel("Show").selectOption("");
+  await page.getByRole("link", { name: /^Why the four schools differ/ }).click();
+  await button("Classical").click();
+  await shot("article-schools");
+  await go("Learn");
   await page.getByRole("link", { name: /^How scholars judge a hadith/ }).click();
   for (const depth of ["Simple", "Detailed", "Classical"]) {
     await button(depth).click();

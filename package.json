@@ -13,6 +13,7 @@
     "icons": "node scripts/make-icons.mjs",
     "typecheck": "tsc --noEmit",
     "learn:sql": "node --experimental-strip-types --no-warnings scripts/learn-sql.mjs",
+    "learn:ask": "node --experimental-strip-types --no-warnings scripts/learn-ask.mjs",
     "e2e": "playwright test"
   },
   "dependencies": {

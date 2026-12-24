@@ -66,3 +66,25 @@ describe("an article", () => {
   });
   it("cuts text into words and references", () => expect(pieces("One. [[a-b]] Two [[c]]")).toEqual([{ words: "One. " }, { passage: "a-b" }, { words: " Two " }, { passage: "c" }]));
 });
+
+describe("a page of sources, which can be published without a review", () => {
+  const page = drafts.find((t) => t.slug === "patience")!;
+  const wrong = (change: Partial<typeof page>, passages = library.passages) => problems({ ...library, passages }, [{ ...page, ...change }]).join("\n");
+  it("holds verses and hadith and nothing of ours", () => {
+    expect(wrong({})).toBe("");
+    expect(wrong({ answer: { standing: "agreed", text: "Patience is good. [[quran-2-153]]" } })).toContain("nothing else");
+    expect(wrong({ sections: [{ kind: "quran", blocks: [{ type: "text", text: "This verse means a lot." }] }] })).toContain("nothing else");
+    expect(wrong({ sections: [{ kind: "scholars", blocks: [{ type: "quote", passage: "tabari-preferred" }] }] })).toContain("not a verse or a hadith");
+  });
+  it("is not on a subject that needs an explanation", () => {
+    for (const category of ["creed", "marriage", "fiqh", "women"] as const) expect(wrong({ category })).toContain("needs an explanation");
+  });
+  it("uses published translations and hadith graded sahih or hasan", () => {
+    const but = (change: object) => library.passages.map((p) => (p.id === "bukhari-1302" ? { ...p, ...change } : p));
+    expect(wrong({}, but({ translator: "NIYYAH draft translation" }))).toContain("published translation");
+    expect(wrong({}, but({ gradings: [{ grade: "Da'if", by: "someone" }] }))).toContain("not graded");
+  });
+  it("is the only kind without a short answer", () => {
+    expect(wrong({ format: undefined })).toContain("has no short answer");
+  });
+});

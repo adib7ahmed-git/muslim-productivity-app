@@ -1,0 +1,54 @@
+{
+  "slug": "parents",
+  "format": "sources",
+  "title": "Kindness to parents",
+  "question": "Which verses and hadith speak about how to treat parents?",
+  "summary": "Verses and hadith in their own words, without an explanation.",
+  "category": "character",
+  "terms": [
+    "mother",
+    "father",
+    "family",
+    "birr",
+    "بر الوالدين",
+    "الوالدين"
+  ],
+  "answer": null,
+  "sections": [
+    {
+      "kind": "quran",
+      "blocks": [
+        {
+          "type": "quote",
+          "passage": "quran-17-23"
+        },
+        {
+          "type": "quote",
+          "passage": "quran-17-24"
+        },
+        {
+          "type": "quote",
+          "passage": "quran-31-14"
+        },
+        {
+          "type": "quote",
+          "passage": "quran-31-15"
+        }
+      ]
+    },
+    {
+      "kind": "hadith",
+      "blocks": [
+        {
+          "type": "quote",
+          "passage": "bukhari-5971"
+        },
+        {
+          "type": "quote",
+          "passage": "bukhari-5973"
+        }
+      ]
+    }
+  ],
+  "related": []
+}

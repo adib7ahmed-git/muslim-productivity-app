@@ -1,0 +1,276 @@
+{
+  "slug": "why-schools-differ",
+  "title": "Why the four schools differ",
+  "question": "If there is one Quran and one Prophet, why do the four Sunni schools reach different rulings?",
+  "summary": "What the schools share, the reasons they differ, and one word in the Quran that shows how it happens.",
+  "category": "fiqh",
+  "terms": [
+    "madhhab",
+    "madhhabs",
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali",
+    "ikhtilaf",
+    "ijtihad",
+    "quru",
+    "مذهب",
+    "المذاهب"
+  ],
+  "answer": {
+    "standing": "agreed",
+    "text": "Ibn Taymiyyah reports that the accepted imams agree on following the Messenger, peace be upon him, and that anyone else's word may be taken or left. [[ibn-taymiyya-agreed]] They differ over how to read and weigh the evidence: a word with two meanings, a hadith that one scholar knew and another did not, or two texts that seem to conflict. [[ibn-taymiyya-three]] [[ibn-rushd-causes]] [[ibn-rushd-conflict]]"
+  },
+  "sections": [
+    {
+      "kind": "why",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Many Muslims first meet these differences beside someone who prays a little differently, or in two confident answers to one question. It can look as if one side must be ignoring the evidence, or as if the religion has no answer at all."
+        },
+        {
+          "type": "text",
+          "text": "The scholars wrote about this themselves. Ibn Rushd opened his book on law with the causes of differing, and Ibn Taymiyyah wrote a short work to explain why an imam might leave a hadith. [[ibn-rushd-causes]] [[ibn-taymiyya-no-imam]]",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "quran",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The Quran expects that believers will disagree, and says where to take a disagreement."
+        },
+        {
+          "type": "quote",
+          "passage": "quran-4-59"
+        },
+        {
+          "type": "text",
+          "text": "It also contains words that can be read in more than one way. This verse sets how long a divorced woman waits before she may marry again. The word translated here as periods is quru.",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        },
+        {
+          "type": "quote",
+          "passage": "quran-2-228",
+          "excerpt": {
+            "arabic": "وَٱلۡمُطَلَّقَٰتُ يَتَرَبَّصۡنَ بِأَنفُسِهِنَّ ثَلَٰثَةَ قُرُوٓءٖۚ",
+            "translation": "Divorced women remain in waiting [i.e., do not remarry] for three periods"
+          },
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "hadith",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The Companions once understood the same instruction in two ways, while the Prophet, peace be upon him, was alive to hear of it."
+        },
+        {
+          "type": "quote",
+          "passage": "bukhari-946"
+        },
+        {
+          "type": "text",
+          "text": "He also spoke about a judge who does his best and is mistaken."
+        },
+        {
+          "type": "quote",
+          "passage": "bukhari-7352"
+        }
+      ]
+    },
+    {
+      "kind": "context",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "A school, or madhhab, is a way of working from the evidence to a ruling, taught and refined by many scholars over centuries. The four Sunni schools are named after Abu Hanifa, Malik, al-Shafi'i and Ahmad ibn Hanbal."
+        },
+        {
+          "type": "text",
+          "text": "The hadith were not all in one place. A Companion who was present passed on what they heard, and those who were absent might never learn of it. Ibn Taymiyyah says that no one in the community ever knew all of them. [[ibn-taymiyya-not-all]]",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "scholars",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Ibn Taymiyyah gives three main reasons why an imam might not follow a hadith. He did not think that the Prophet, peace be upon him, said it. He did not think that it was about this question. Or he thought that it had been replaced by a later ruling. [[ibn-taymiyya-three]]",
+          "levels": [
+            "simple"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Ibn Taymiyyah, a Hanbali, begins from trust. None of the accepted imams set out to oppose the Sunnah, so when one of them leaves a sound hadith there is a reason to look for. He sorts the reasons into three kinds.",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        },
+        {
+          "type": "quote",
+          "passage": "ibn-taymiyya-no-imam",
+          "levels": [
+            "classical"
+          ]
+        },
+        {
+          "type": "quote",
+          "passage": "ibn-taymiyya-three",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Ibn Rushd, a Maliki, looks at the texts and counts six causes. One is a word with more than one meaning. Another is a conflict between two pieces of evidence, which has to be resolved in some way. [[ibn-rushd-causes]] [[ibn-rushd-conflict]] Ibn Taymiyyah also mentions words with a shared meaning, which a scholar takes in the sense that seems closest to them. [[ibn-taymiyya-shared]]",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Al-Shafi'i had already drawn a line between two kinds of differing. Where the Quran or the Sunnah is clear, someone who knows the text may not differ from it. Where a text can bear more than one reading, or the answer is reached by analogy, he does not say the same.",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        },
+        {
+          "type": "quote",
+          "passage": "shafii-two-kinds",
+          "levels": [
+            "classical"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "differences",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "One word shows how it works. The Quran tells a divorced woman to wait for three quru. [[quran-2-228]] In Arabic the word can mean the time of menstruation or the time of purity between. [[ibn-rushd-quru-cause]] Abu Hanifa took the first meaning, and Malik and al-Shafi'i took the second. [[ibn-rushd-quru]] They read the same verse, and none of them set it aside.",
+          "levels": [
+            "simple"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "What are the three quru in the verse on divorce? Ibn Rushd says that the word is shared: Arabs used it equally for the blood and for the time of purity. [[ibn-rushd-quru-cause]] The Companions had already differed over it. [[shafii-quru-companions]]",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        },
+        {
+          "type": "positions",
+          "levels": [
+            "detailed",
+            "classical"
+          ],
+          "items": [
+            {
+              "scholar": "abu-hanifa",
+              "holder": "Abu Hanifa and his school",
+              "school": "hanafi",
+              "standing": "disputed",
+              "text": "The quru are the menstrual periods. Al-Sarakhsi gives this as the view of the school. [[ibn-rushd-quru]] [[sarakhsi-quru]]"
+            },
+            {
+              "scholar": "malik",
+              "holder": "Malik ibn Anas",
+              "school": "maliki",
+              "standing": "disputed",
+              "text": "The quru are the times of purity between. Ibn Rushd says that most of the people of Madinah held this too. [[ibn-rushd-quru]]"
+            },
+            {
+              "scholar": "shafii",
+              "holder": "al-Shafi'i",
+              "school": "shafii",
+              "standing": "disputed",
+              "text": "The quru are the times of purity. He sets out the case for the other reading first, and then says that this one is closer to the meaning of the Quran. [[shafii-quru]]"
+            },
+            {
+              "scholar": "ahmad",
+              "holder": "Ahmad ibn Hanbal",
+              "school": "hanbali",
+              "standing": "disputed",
+              "text": "Both views are reported from him. Ibn Qudama says that the scholars of the school took the view that they are the menstrual periods. [[ibn-qudama-quru]]"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "The difference has an effect. On one reading the waiting time ends when the third period begins, and on the other when it is over. So a difference over one word can matter in someone's life, and each side had reasons for its answer. [[sarakhsi-effect]]",
+          "levels": [
+            "classical"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "objections",
+      "blocks": [
+        {
+          "type": "objection",
+          "objection": "If the imams disagree, does that mean some of them ignored the hadith?",
+          "response": "Ibn Taymiyyah answers this directly. None of the accepted imams deliberately went against the Sunnah, and when one of them leaves a hadith he has a reason, such as not having received it or not judging it to be sound. [[ibn-taymiyya-no-imam]] [[ibn-taymiyya-three]]"
+        },
+        {
+          "type": "objection",
+          "objection": "Does this mean that every opinion is as good as any other?",
+          "response": "No. Al-Shafi'i says that no one who knows a clear text may differ from it. [[shafii-two-kinds]] In the hadith about the judge, one answer is called right and another mistaken, though both are rewarded. [[bukhari-7352]] Differing has a place where the evidence allows more than one reading, and it belongs to people trained to weigh it."
+        },
+        {
+          "type": "objection",
+          "objection": "Would it not be simpler to follow the hadith and leave the schools?",
+          "response": "The schools are ways of following the hadith. The Companions had the instruction about Banu Qurayza from the Prophet himself, peace be upon him, and still understood it in two ways. [[bukhari-946]] Having the words does not remove the work of understanding them.",
+          "levels": [
+            "detailed",
+            "classical"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "conclusion",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The schools share their sources and the duty to follow them. [[ibn-taymiyya-agreed]] Most of what divides them comes from the evidence itself: what reached a scholar, what a word means, and which text settles a conflict. Ibn Taymiyyah holds that a scholar who strives and errs is rewarded for the effort and forgiven the mistake. [[ibn-taymiyya-reward]]"
+        },
+        {
+          "type": "text",
+          "text": "This article explains why the schools differ. It does not say which of them is right on a question, or which one a reader should follow."
+        }
+      ]
+    }
+  ],
+  "related": [
+    "judging-hadith"
+  ]
+}

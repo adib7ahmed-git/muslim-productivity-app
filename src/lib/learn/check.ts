@@ -1,10 +1,10 @@
 import { citations, citedIn, textsOf } from "./article.ts";
 import { CATEGORIES, LEVELS, SECTIONS, type Library, type Passage, type Topic } from "./types.ts";
 
-const ARABIC = /[\u0621-\u064a\u0671][\u0610-\u061a\u0621-\u065f\u0670-\u06ed\s]*[\u0621-\u06ed]/g;
+export const ARABIC = /[\u0621-\u064a\u0671][\u0610-\u061a\u0621-\u065f\u0670-\u06ed\s]*[\u0621-\u06ed]/g;
 const QUOTED = /“([^”]+)”/g;
 /** Vowel marks can be stored in more than one order and still be the same letters. */
-const has = (all: string | null, part: string) => !!all?.normalize("NFC").includes(part.normalize("NFC"));
+export const has = (all: string | null, part: string) => !!all?.normalize("NFC").includes(part.normalize("NFC"));
 const MAY_SHOW = ["cleared", "quote"];
 
 /**
@@ -48,6 +48,7 @@ export function problems({ scholars, works, passages }: Library, topics: Topic[]
 
   for (const t of topics) {
     const at = `topic ${t.slug}`;
+    if (t.slug === "review") say(at, "has the address of the page for reviewers");
     if (!(t.category in CATEGORIES)) say(at, `has an unknown category, ${t.category}`);
     for (const id of citations(t)) if (!passage.has(id)) say(at, `cites an unknown passage, ${id}`);
 
@@ -63,8 +64,11 @@ export function problems({ scholars, works, passages }: Library, topics: Topic[]
       if (!["agreed", "majority", "disputed"].includes(standing)) say(where, `has an unknown standing, ${standing}`);
       if (citedIn(text).length === 0) say(where, standing === "agreed" ? "says that scholars agree without citing who reported it" : "needs a citation");
     };
-    written(t.answer.text, `${at}, answer`);
-    claims(t.answer.standing, t.answer.text, `${at}, answer`);
+    if (t.answer) {
+      written(t.answer.text, `${at}, answer`);
+      claims(t.answer.standing, t.answer.text, `${at}, answer`);
+    } else if (t.format !== "sources") say(at, "has no short answer");
+    if (t.format === "sources") notOnlySources(t, passage, work).forEach((what) => say(at, what));
 
     for (const { kind, blocks } of t.sections) {
       const here = `${at}, ${kind}`;
@@ -90,6 +94,23 @@ export function problems({ scholars, works, passages }: Library, topics: Topic[]
     }
   }
   return found;
+}
+
+/** Subjects where verses and hadith can stand without an explanation. The database holds the same list. */
+const PLAIN_SUBJECTS = ["character"];
+
+/** Why a page may not be shown as sources only. The database refuses to publish it for the same reasons. */
+function notOnlySources(t: Topic, passage: Map<string, Passage>, work: Map<string, Library["works"][number]>): string[] {
+  const why: string[] = [];
+  if (!PLAIN_SUBJECTS.includes(t.category)) why.push("is on a subject that needs an explanation, and so a review");
+  if (t.answer || t.sections.some((s) => s.blocks.some((b) => b.type !== "quote" || b.excerpt))) why.push("is a page of sources, so it holds whole passages and nothing else");
+  for (const id of citations(t)) {
+    const p = passage.get(id), kind = p && work.get(p.work)?.kind;
+    if (kind !== "quran" && kind !== "hadith") why.push(`rests on ${id}, which is not a verse or a hadith`);
+    if (!p?.translation || p.translator?.startsWith("NIYYAH")) why.push(`needs a published translation of ${id}`);
+    if (p?.gradings.some((g) => !/^(sahih|hasan)\b/i.test(g.grade))) why.push(`rests on ${id}, which is not graded sahih or hasan`);
+  }
+  return why;
 }
 
 /** What still keeps a topic from being published, beside the review itself. */

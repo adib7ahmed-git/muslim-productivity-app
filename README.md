@@ -22,6 +22,7 @@ Then open http://localhost:3000. On Windows, double-clicking `start-app.cmd` sta
 | `npm run lint` | Checks code quality |
 | `npm run typecheck` | Checks the types |
 | `npm run learn:sql` | Checks the articles in `content/learn` and writes the SQL that loads them (see Deeper Understanding) |
+| `npm run learn:ask` | Tries the assistant on test questions. Costs money, and asks first |
 | `npm run e2e` | Uses the whole app with real accounts, on a local Supabase (see Tests) |
 | `npm run build` | Builds for production |
 | `node scripts/make-cities.mjs` | Rebuilds the list of cities in `public/data` (see the top of the file) |
@@ -63,20 +64,48 @@ Each person then chooses for themselves in the daily briefing. Only the names of
 
 ## Deeper Understanding
 
-The Learn pages explain important and difficult questions from named sources, at three depths. They open without an account. Only articles that a qualified person has approved are public.
+The Learn pages explain important and difficult questions from named sources, at three depths. They open without an account. There are two kinds of page:
+
+- **An article** explains. It is public only after a qualified person has compared its passages with their sources and approved it.
+- **A page of sources** (`"format": "sources"`) shows verses and hadith whole, in published translations, and explains nothing. It can be published without a review, and tells its readers that no scholar has reviewed it. The database allows this only for the subject `character`. Creed, marriage, women, the schools and the other subjects always need a review.
+
+How it works:
 
 - **Content** is in `content/learn`: `scholars.json`, `works.json`, `passages.json` and one file per article in `topics`, which is also listed in `src/lib/learn/drafts.ts`. The shape is in `src/lib/learn/types.ts`.
 - **References** are written as `[[passage-id]]`. Exact words are only ever shown from a stored passage that names its work, place, copy and translator.
 - **Checks** (`src/lib/learn/check.ts`) run with `npm test`. A quotation with a changed word, a view without a citation, a hadith without a grading and a work that may not be copied are all refused. They cannot tell if a passage was copied correctly from its book, or if our own words are fair. A person does that.
 - **Drafts** show in `npm run dev`, in Vercel previews, and where `LEARN_DRAFTS=on` is set. Never set it for the live site.
+- **Saved articles and reading progress** are kept on the device, and in `learn_reading` for people with an account.
 
-To publish an article:
+### Set it up once
 
-1. Once, run `supabase/migrations/20261225000000_learn.sql` in the SQL Editor.
-2. Compare each passage with its source, and fill in `checked` in `passages.json`: `{ "by": "Name", "on": "2027-01-31", "against": "Edition and page" }`.
-3. Run `npm run learn:sql`, and paste `content/learn/dist/load.sql` into the SQL Editor. Running it again is safe, and a changed article becomes a new version.
-4. Record the review: `insert into learn_reviews (topic, number, reviewer, credentials, decision) values ('judging-hadith', 1, 'Name', 'Qualification', 'approve');`
-5. Publish: `select publish_article('judging-hadith', 1::smallint);` The database refuses without an approval of that version, or with a passage that nobody checked. `select withdraw_article('judging-hadith');` takes it down. The site follows within about an hour.
+1. In the SQL Editor, run `supabase/migrations/20261225000000_learn.sql`, then `supabase/migrations/20261226000000_learn_people.sql`.
+2. Say who may do what. Each person first creates an account in the app. An `editor` loads and publishes, a `reviewer` compares and approves, a `tester` may use the assistant. A reviewer's name and qualifications are shown on what they approve, so confirm them yourself.
+
+```sql
+insert into learn_members (user_id, name, credentials, roles)
+select id, 'Full name', 'Qualifications', '{reviewer}' from auth.users where email = 'their address';
+```
+
+### Publish
+
+Everything happens on `/learn/review`, which is not linked from the app:
+
+1. An editor presses *Load new articles*. This brings in the content files of the deployed site as drafts. A changed article becomes a new version.
+2. A reviewer opens the article, reads it, compares each passage with its source, and approves it or returns it with a note.
+3. An editor publishes. The site changes at once. For a page of sources, step 2 is left out.
+
+Taking an article down works on the same page, and a reviewer who returns a live article takes it down too. Reports from readers are listed there. Without the app, `npm run learn:sql` writes SQL that loads the same drafts, and `select publish_article('slug', 1::smallint)` publishes under the same rules.
+
+### The assistant (optional, off by default)
+
+Readers can ask Claude about an article that explains. It is given that article and its passages, and nothing else. Every answer is checked before it is shown (`src/lib/learn/answer.ts`): an unknown source, a changed quotation, a number or name that its sources do not hold, or agreement that no source reports stops it. Questions about someone's own situation get a fixed answer that sends them to a scholar. The checks cannot tell if a sentence is a fair account of its source.
+
+1. Set `ANTHROPIC_API_KEY` and `LEARN_ASSISTANT=testers` where the app is built and hosted, and deploy again. The key also offers the notes above. A question costs about $0.08 by estimate. An account can ask 10 a day, and all accounts together 200.
+2. Run `npm run learn:ask -- --yes`. It asks the questions in `content/learn/questions.json`, traps included, and writes the answers for someone who knows the subject to read.
+3. When they are good enough, set `LEARN_ASSISTANT=everyone`.
+
+NIYYAH does not store questions or answers, except in a report that someone chooses to send. Anthropic keeps them for 30 days. Say so in the privacy policy before switching it on.
 
 ## Tests
 
@@ -86,7 +115,7 @@ To publish an article:
 npx supabase start            # needs Docker; prints the local address and key
 export NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
 export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...   # "anon key" or "publishable key"
-npx playwright install chromium
+npx playwright install chromium   # and psql, to give test accounts their roles in Learn
 npm run e2e
 ```
 

@@ -25,7 +25,7 @@ const remember = (user: User | null) => {
  * Who was signed in last, while their session is still stored. On a poor connection an old
  * session cannot be renewed yet, which must not look like being signed out.
  */
-const waitingToRenew = (): User | null => {
+export const waitingToRenew = (): User | null => {
   if (!/-auth-token(\.\d+)?=/.test(document.cookie)) return null;
   try {
     const user = JSON.parse(localStorage.getItem(PERSON) ?? "null") as User | null;
