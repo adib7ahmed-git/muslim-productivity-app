@@ -24,6 +24,8 @@ export default defineConfig({
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "phone", use: { ...devices["Pixel 7"] }, grep: /@phone/ },
+    // Some faults show only in Safari's engine.
+    ...(process.env.CI ? [{ name: "iphone", use: { ...devices["iPhone 15"] }, grep: /@phone/, testMatch: /circles/ }] : []),
   ],
   webServer: { command: "npm run build && npm start", url: "http://localhost:3000", reuseExistingServer: !process.env.CI, timeout: 180_000 },
 });

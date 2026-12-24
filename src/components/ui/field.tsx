@@ -11,6 +11,11 @@ export function Input({ large, className, ...props }: ComponentProps<"input"> & 
   return <input className={cx(field, large && "min-h-12", className)} {...props} />;
 }
 
+/** A few lines of writing. */
+export function TextArea({ className, ...props }: ComponentProps<"textarea">) {
+  return <textarea rows={3} className={cx(field, "block resize-none py-2.5", className)} {...props} />;
+}
+
 /** The device's own list, which is what people know on a phone, in the app's clothes. */
 export function Select({ large, bare, className, ...props }: ComponentProps<"select"> & { large?: boolean; /** Without a box, where the line it sits on is enough. */ bare?: boolean }) {
   return (

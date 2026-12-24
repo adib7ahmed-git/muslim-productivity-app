@@ -102,6 +102,8 @@ export async function go(page: Page, name: string) {
   }
   // And Settings is at the top of Today.
   if (name === "Settings" && !(await link(name).isVisible())) await go(page, "Today");
+  // And Progress at the top of Goals.
+  if (name === "Progress" && !(await link(name).isVisible())) await go(page, "Goals");
   await link(name).click();
   await expect(page).toHaveURL(new RegExp(name === "Today" ? "/$" : `/${name.toLowerCase()}$`));
 }

@@ -45,6 +45,14 @@
   --on-panel: #f7f5ef;
   --panel-muted: #b4c0ac;   /* muted sage */
 
+  /* Covers of Circles. Dark enough for ivory words, in both themes. */
+  --cover-forest: #193d32;
+  --cover-olive: #474d2e;
+  --cover-night: #27384b;
+  --cover-clay: #6f4030;
+  --cover-plum: #533546;
+  --cover-stone: #47483f;
+
   --shadow-soft: 0 1px 2px rgb(32 39 34 / 0.06);
   --shadow-float: 0 12px 32px -8px rgb(32 39 34 / 0.22), 0 2px 6px rgb(32 39 34 / 0.08);
 
@@ -163,6 +171,13 @@
   --color-panel-line: var(--panel-line);
   --color-on-panel: var(--on-panel);
   --color-panel-muted: var(--panel-muted);
+
+  --color-cover-forest: var(--cover-forest);
+  --color-cover-olive: var(--cover-olive);
+  --color-cover-night: var(--cover-night);
+  --color-cover-clay: var(--cover-clay);
+  --color-cover-plum: var(--cover-plum);
+  --color-cover-stone: var(--cover-stone);
 
   --spacing-page: var(--page);
   --spacing-section: var(--section);

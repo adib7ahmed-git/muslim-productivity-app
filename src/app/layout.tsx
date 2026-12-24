@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { Suspense } from "react";
+import { Splash } from "@/components/brand/splash";
 import { AppShell } from "@/components/shell/app-shell";
 import { RegisterServiceWorker } from "@/components/shell/register-service-worker";
 import "./globals.css";
@@ -38,7 +40,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="antialiased">
         <div className="status-edge" aria-hidden />
-        <AppShell>{children}</AppShell>
+        {/* The address of one Circle is known only in the browser. Every other page is ready in what the server sends. */}
+        <Suspense fallback={<Splash />}><AppShell>{children}</AppShell></Suspense>
         <RegisterServiceWorker />
       </body>
     </html>

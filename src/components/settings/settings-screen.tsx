@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AccountSection } from "@/components/account/account-section";
 import { Wordmark } from "@/components/brand/logo";
+import { CircleChoices } from "@/components/circles/circle-choices";
 import { PrayerTimesForm } from "@/components/prayer-times/prayer-times-form";
 import { QuranTarget } from "@/components/quran/quran-section";
 import { Button, Confirm, cx, Fold, Group, Input, inset, PageHeader, Row, Section, Segmented, Select, Switch } from "@/components/ui";
@@ -64,6 +65,7 @@ export function SettingsScreen() {
                 </Select>
               </Row>
             </Fold>
+            {user && mode === "own" && <Fold id="circles" title="Circles" note="Notifications and blocked people"><CircleChoices /></Fold>}
             <Fold id="data" title="Your data" note={mode === "sample" ? "Sample data" : user ? "In your account" : "On this device"}>
               <p className={cx(inset, "pb-1 text-support text-muted")}>{user ? "Everything you record is saved to your account, with a copy on this device so the app opens quickly. Signing out removes the copy." : "Everything you record is saved in this browser on this device only. Clearing your browsing data removes it."}</p>
               {mode === "own" && <Row label="Sample data" hint="See how the app looks after two months. Nothing you do there is saved."><Button tone="quiet" onClick={() => setMode("sample")}>Look at sample data</Button></Row>}
@@ -75,7 +77,7 @@ export function SettingsScreen() {
               title="Erase your data?" action="Erase everything" keep="Keep my data" onClose={() => setErasing(false)}
               onConfirm={async () => ((await eraseAll()) ? "" : "We could not reach your account, so not everything was erased. Try again when you are connected.")}
             >
-              <p>Every record, goal and habit {user ? "in your account, on every device," : "in this browser"} will be erased. This cannot be undone.</p>
+              <p>Every record, goal and habit {user ? "in your account, on every device," : "in this browser"} will be erased.{user && " You also leave your Circles, with everything you shared there."} This cannot be undone.</p>
             </Confirm>
           )}
         </Section>

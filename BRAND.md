@@ -26,7 +26,7 @@ In the app the **nuqta** (the diamond) marks the five prayers, and a small gold 
 | Stone | `#E7E4DB` | Base for quiet fills, tracks and lines |
 | Gold | `#B69A67` | Completion only. Too light for text on ivory |
 
-The working shades for each theme are tokens in `src/app/globals.css`, named by job: `canvas`, `surface`, `raised`, `fill`, `ink`, `muted`, `line`, `field`, `accent`, `panel`, and `success`, `warning`, `danger`, `info` with a `-soft` background each. Components use tokens, never hex values. Status colours are for the app itself (a lost connection, a wrong password, erasing data), never for worship that was missed.
+The working shades for each theme are tokens in `src/app/globals.css`, named by job: `canvas`, `surface`, `raised`, `fill`, `ink`, `muted`, `line`, `field`, `accent`, `panel`, and `success`, `warning`, `danger`, `info` with a `-soft` background each. Components use tokens, never hex values. A Circle chooses one of six `cover` colours, for its own cover and nothing else. On its pages the cover is the panel. Status colours are for the app itself (a lost connection, a wrong password, erasing data), never for worship that was missed.
 
 ## Type
 
@@ -52,7 +52,7 @@ Two things are set by hand: the person's intention with the day's reflection (22
 - **Corners:** `cell` 8 px inside `control` 14 px inside `group` 24 px, and `sheet` 34 px. Buttons, bars and choices are capsules.
 - **One container.** Lines that belong together sit in a `Group` with its name above it. Never a group inside a group. A shadow means that something floats: a menu, a sheet, a message.
 - **One forest panel** on a screen at most, for what matters most there.
-- **Three shells.** A floating tab bar on phones, which draws in to its icons while someone reads down, a rail with labels on tablets (768 px), a sidebar in groups on computers (1024 px). On phones, Settings is at the top of Today. A page is one column at every width, as wide as is good to read.
+- **Three shells.** A floating tab bar on phones, which draws in to its icons while someone reads down, a rail with labels on tablets (768 px), a sidebar in groups on computers (1024 px). On phones, Settings is at the top of Today and Progress at the top of Goals. A page is one column at every width, as wide as is good to read.
 - Design for a phone first. Nothing scrolls sideways at 320 px.
 
 ## One job for each screen
@@ -64,6 +64,7 @@ People open the app many times a day, for a few seconds. A screen answers one qu
 - **Quran, Dhikr, Fasting, Ramadan:** the count, the fast or the day to record first.
 - **Goals:** what to tick today. "Edit" opens the week of each habit.
 - **Progress:** one number, the average day. Every chart, streak and total is a line below it that opens (`Fold`), and other pages link to their own line there.
+- **Circles:** which one, and is something waiting? Inside a Circle, the overview says what to do today and what the Circle does together. Challenges, activity and members are one press away, and the person's own progress and the settings behind that.
 - **Settings:** each line says what is chosen, and opens to change it.
 - **Worship:** on a phone, one list of the five kinds with where each stands, instead of tabs in a page.
 - Choices that are made rarely (the city, an exempt day, another date) sit behind an options button or the date itself.
@@ -87,7 +88,7 @@ The app follows Apple's Liquid Glass, with its main rule: glass is for what floa
 All in `src/components/ui`, and screens are built from nothing else.
 
 - **To do:** `Button` (solid, quiet, plain, danger), `IconButton`, `Menu` for what else can be done with a line. One solid button in a group at most.
-- **To enter:** `Input`, `Select`, `Field`, `AddRow` (the last line of a list), `Segmented`, `Drop`, `Switch`.
+- **To enter:** `Input`, `TextArea`, `Select`, `Field`, `AddRow` (the last line of a list), `Segmented`, `Drop`, `Switch`.
 - **To show:** `PageHeader`, `Section`, `Group`, `Row`, `Fold`, `LinkRow`, `Panel`, `Figures`, `Check`, `CheckRow`, `Nuqta`, `Dot`, `Ring`, `ProgressBar`.
 - **To answer:** `useToast` (with Undo, so that small things need no question), `Notice`, `Empty`, `Skeleton`, `Message`, and any element with `data-tip` for a tooltip.
 - **To interrupt:** `Sheet` floats up from the bottom on a phone and opens in the middle elsewhere. `Confirm` is only for what cannot be undone.
@@ -99,5 +100,6 @@ Motion is short and says what changed. It switches off when the person prefers r
 Calm, direct and encouraging. Sentence case.
 
 - Missed worship is shown neutrally: no red, no warnings, no lost-streak messages. Say "Ready to begin again".
+- People in a Circle are never compared: no ranking, no scores, no list of who has not checked in.
 - Insights name one thing to focus on, with something practical to try.
 - Religious references name and link their source, in `src/lib/content.ts`. Never invent hadith or rulings.

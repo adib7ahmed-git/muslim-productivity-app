@@ -59,7 +59,7 @@ export function AccountSection() {
           title="Delete your account?" action="Delete my account and data" keep="Keep my account" onClose={() => setConfirming(false)}
           onConfirm={async () => ((await deleteAccount()) ? "" : "We could not reach your account, so nothing was deleted. Try again when you are connected.")}
         >
-          <p>Your account and everything in it will be deleted, on every device. This cannot be undone.</p>
+          <p>Your account and everything in it will be deleted, on every device, with what you shared in your Circles. A Circle you created goes to someone else in it. This cannot be undone.</p>
         </Confirm>
       )}
     </Section>

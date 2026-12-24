@@ -9,6 +9,7 @@ import { EMPTY_DAY, ramadanDay, rollRamadan, type DayLog, type RamadanSettings }
 import { startPractice, trackedFrom } from "@/lib/tracking";
 import type { Aim, AppData, Dhikr, Goal, Habit } from "@/lib/types";
 import { AccountProvider, useAccount } from "./account";
+import { eraseCircles, forgetCircles } from "./circles";
 import { forgetNote } from "./note";
 import { forgetPrayerSettings } from "./prayer-settings";
 import { eraseReading, forgetReading } from "./reading";
@@ -61,7 +62,7 @@ const newId = () => crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.
 const FRESH = 15_000;
 
 /** What is kept on this device beside the entries themselves. */
-const forgetDevice = (userId: string | null) => { forgetPrayerSettings(); forgetNote(); forgetReading(userId); };
+const forgetDevice = (userId: string | null) => { forgetPrayerSettings(); forgetNote(); forgetReading(userId); forgetCircles(); };
 
 const browserHasEntries = () => Boolean(load(null)?.data.onboarded);
 
@@ -192,7 +193,7 @@ function useAppStateValue() {
       },
       /** Resolves to false when the account could not be reached and nothing was erased. */
       async eraseAll() {
-        if (client && userId && !(await eraseReading(client, userId))) return false;
+        if (client && userId && !(await eraseReading(client, userId) && await eraseCircles())) return false;
         if (sync && !(await sync.erase())) return false;
         erase(userId);
         forgetDevice(userId);

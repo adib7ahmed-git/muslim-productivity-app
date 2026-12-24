@@ -11,7 +11,8 @@ import { followKeyboard } from "@/lib/keyboard";
 import { followScroll } from "@/lib/scroll";
 import { colourBars, followSystem } from "@/lib/theme";
 import { AppStateProvider, useAppState } from "@/state/app-state";
-import { ALL_WORSHIP, GROUPS, inLearn, inWorship, isAt, SETTINGS, TABS, type Place } from "./nav";
+import { useCircles, useKeptInvitation } from "@/state/circles";
+import { above, CIRCLES, GOALS, GROUPS, inLearn, isAt, JOIN, PROGRESS, SETTINGS, TABS, type Place } from "./nav";
 
 /** Screens that stand alone, without navigation or onboarding. */
 const OUTSIDE = ["/sign-in", "/sign-up", "/new-password"];
@@ -43,15 +44,16 @@ function Shell({ children }: { children: React.ReactNode }) {
   // Opening another page brings back the colours in layout.tsx.
   useEffect(colourBars, [path, onboarded]);
   if (OUTSIDE.includes(path)) return children;
-  if (!onboarded) return <Onboarding />;
+  if (!onboarded && path !== JOIN) return <Onboarding />;
+  const back = above(path);
 
   return (
     <Frame
-      path={path} className={mode === "own" && !inWorship(path) ? "pt-[max(1.25rem,env(safe-area-inset-top))]" : "pt-4"}
+      path={path} className={mode === "own" && !back ? "pt-[max(1.25rem,env(safe-area-inset-top))]" : "pt-4"}
       top={
         <>
           {mode !== "own" && <SampleBar />}
-          {inWorship(path) && <BackToWorship first={mode === "own"} />}
+          {back && <Back to={back} first={mode === "own"} />}
         </>
       }
     >
@@ -72,7 +74,8 @@ function Frame({ path, top, className, children }: { path: string; top?: React.R
         <Sidebar path={path} />
         <div className="min-w-0">
           {top}
-          <main id="main" key={path} className={cx("@container mx-auto w-full max-w-[68.5rem] animate-enter px-page pb-[calc(var(--tabbar)+2.5rem)] md:pb-20 md:pt-10", className)}>
+          {/* The parts of one Circle are one page, so only what changes moves. */}
+          <main id="main" key={path.split("/").slice(0, 3).join("/")} className={cx("@container mx-auto w-full max-w-[68.5rem] animate-enter px-page pb-[calc(var(--tabbar)+2.5rem)] md:pb-20 md:pt-10", className)}>
             {children}
           </main>
         </div>
@@ -112,9 +115,16 @@ function SideLink({ href, label, icon: Icon, active }: Place & { active: boolean
         active ? "bg-glass-thumb font-medium text-accent dark:text-ink" : "text-ink/80 hover:bg-glass-thumb/60 hover:text-ink",
       )}
     >
-      <Icon size={18} strokeWidth={1.75} aria-hidden /> {label}
+      <span className="relative"><Icon size={18} strokeWidth={1.75} aria-hidden />{href === CIRCLES.href && <Waiting className="-right-1 -top-1" />}</span> {label}
     </Link>
   );
+}
+
+/** A dot, not a number: something from a Circle has not been seen yet. */
+function Waiting({ className }: { className: string }) {
+  const { data } = useCircles();
+  if (!data || !(data.unread || data.invitations.length)) return null;
+  return <span className={cx("absolute size-2 rounded-full bg-accent ring-2 ring-canvas", className)}><span className="sr-only">New: </span></span>;
 }
 
 /** A capsule of glass over the page. Reading down draws it in, and scrolling back opens it. */
@@ -124,13 +134,13 @@ function TabBar({ path }: { path: string }) {
       <nav aria-label="Main" className="tabs glass pointer-events-auto relative mx-auto grid max-w-md grid-cols-5 rounded-full p-1">
         <Drop className="inset-y-1 bg-glass-thumb" />
         {TABS.map(({ href, label, icon: Icon }) => {
-          const active = isAt(path, href);
+          const active = isAt(path, href) || (href === GOALS.href && path === PROGRESS.href);
           return (
             <Link
               key={href} href={href} aria-current={active ? "page" : undefined}
               className={cx("tab relative grid h-13 min-w-0 place-content-center justify-items-center rounded-full text-meta tracking-tight transition-[color,transform,height] duration-260 ease-settle active:scale-90", active ? "font-semibold text-accent dark:text-ink" : "font-medium text-ink")}
             >
-              <Icon size={22} strokeWidth={active ? 2.2 : 1.8} aria-hidden /> <span className="tab-name mt-0.5">{label}</span>
+              <span className="relative"><Icon size={22} strokeWidth={active ? 2.2 : 1.8} aria-hidden />{href === CIRCLES.href && <Waiting className="-right-1.5 -top-0.5" />}</span> <span className="tab-name mt-0.5">{label}</span>
             </Link>
           );
         })}
@@ -140,11 +150,11 @@ function TabBar({ path }: { path: string }) {
 }
 
 /** The way back to the list, on a phone. It stays at the top while the page moves. */
-function BackToWorship({ first }: { first: boolean }) {
+function Back({ to, first }: { to: Place; first: boolean }) {
   return (
     <nav aria-label="Back" className={cx("edge-top pointer-events-none sticky top-0 z-10 px-page pb-3 md:hidden", first ? "pt-[max(0.75rem,env(safe-area-inset-top))]" : "pt-[max(0.5rem,env(safe-area-inset-top))]")}>
-      <Link href={ALL_WORSHIP.href} aria-label="Back to Worship" className="glass pointer-events-auto -ml-1 inline-flex min-h-11 items-center gap-1 rounded-full pl-2.5 pr-4.5 text-support font-medium text-ink transition-transform active:scale-95">
-        <ChevronLeft size={20} aria-hidden /> Worship
+      <Link href={to.href} aria-label={`Back to ${to.label}`} className="glass pointer-events-auto -ml-1 inline-flex min-h-11 items-center gap-1 rounded-full pl-2.5 pr-4.5 text-support font-medium text-ink transition-transform active:scale-95">
+        <ChevronLeft size={20} aria-hidden /> {to.label}
       </Link>
     </nav>
   );
@@ -157,6 +167,7 @@ function Notices() {
   return (
     <div className="grid gap-2 [&:not(:empty)]:mb-6">
       {saveFailed && <Notice tone="danger" role="alert">This browser is not letting NIYYAH save. Your changes will be lost when you close the page.</Notice>}
+      <Invited />
       {own && syncStatus === "waiting" && <Notice tone="warning">Not connected. Your changes are kept on this device and will be sent to your account when you are back online.</Notice>}
       {own && syncStatus === "refused" && <Notice tone="warning">Something recorded here could not be saved to your account. It is still on this device.</Notice>}
       {own && unclaimed === "ask" && (
@@ -171,6 +182,13 @@ function Notices() {
       )}
     </div>
   );
+}
+
+/** An invitation that was opened before there was an account to join with. */
+function Invited() {
+  const path = usePathname(), code = useKeptInvitation();
+  if (!code || path === JOIN) return null;
+  return <Notice tone="quiet" action={<Link href={JOIN} className={textAction}>Open it</Link>}>You have an invitation to a Circle.</Notice>;
 }
 
 /** Shown while looking around with sample data, with the way back out. */
