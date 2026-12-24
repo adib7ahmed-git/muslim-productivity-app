@@ -25,6 +25,7 @@ const LETTERS: [number, string][] = [
   [296, "M0 -28V64M0 26A20 20 0 0 1 40 26V64"],
 ];
 
+/** Give it a height and a width: Safari does not work out one from the other for an SVG. */
 export function Wordmark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 342 130" fill="none" role="img" aria-label="NIYYAH" className={className}>

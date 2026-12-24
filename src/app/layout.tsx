@@ -37,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="antialiased">
+        <div className="status-edge" aria-hidden />
         <AppShell>{children}</AppShell>
         <RegisterServiceWorker />
       </body>
