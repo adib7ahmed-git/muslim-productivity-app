@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { AddHabit } from "@/components/habits/add-habit";
 import { HabitTable } from "@/components/habits/habit-table";
-import { Button, Empty, Group, Notice, PageHeader, Section, Segmented, useToast } from "@/components/ui";
+import { Button, CheckRow, EditToggle, Empty, Group, Notice, PageHeader, Row, Section, Segmented, useToast } from "@/components/ui";
 import { addDays } from "@/lib/dates";
+import { habitsOn } from "@/lib/tracking";
 import { useAppState } from "@/state/app-state";
 import { Aims } from "./aims";
 import { DailyGoals } from "./daily-goals";
@@ -13,7 +14,7 @@ type Day = "yesterday" | "today" | "tomorrow";
 const OFFSET: Record<Day, number> = { yesterday: -1, today: 0, tomorrow: 1 };
 
 export function GoalsScreen() {
-  const { today, goals, habits, setGoals } = useAppState();
+  const { today, goals, setGoals } = useAppState();
   const toast = useToast();
   const [day, setDay] = useState<Day>("today");
   const date = addDays(today, OFFSET[day]);
@@ -27,15 +28,12 @@ export function GoalsScreen() {
   }
 
   return (
-    <>
+    <div className="mx-auto max-w-2xl">
       <PageHeader
-        title="Goals and habits"
+        title="Goals"
         aside={<Segmented className="w-full @2xl:w-80" label="Day" value={day} onChange={setDay} options={[{ value: "yesterday", label: "Yesterday" }, { value: "today", label: "Today" }, { value: "tomorrow", label: "Tomorrow" }]} />}
-      >
-        <p>A few things that matter, chosen on purpose.</p>
-      </PageHeader>
-
-      <div className="mt-6 grid grid-cols-1 items-start gap-section @3xl:mt-8 @3xl:grid-cols-2">
+      />
+      <div className="mt-6 grid grid-cols-1 gap-section">
         <div className="min-w-0">
           <DailyGoals key={date} date={date} title={day === "today" ? "Goals for today" : day === "tomorrow" ? "Goals for tomorrow" : "Goals for yesterday"} />
           {day === "today" && open.length > 0 && (
@@ -44,16 +42,32 @@ export function GoalsScreen() {
             </Notice>
           )}
         </div>
+        <Habits />
         <Aims />
       </div>
+    </div>
+  );
+}
 
-      <Section id="habits" title="Habits" className="mt-section">
-        <Group className="divide-y divide-line">
-          {!habits.some((h) => h.kind === "personal" && !h.until) && <Empty>Habits repeat, so you only add them once. Choose something small enough for a difficult day.</Empty>}
-          <HabitTable kind="personal" />
-          <AddHabit kind="personal" placeholder="Add a habit" />
-        </Group>
-      </Section>
-    </>
+/** Today's habits to tick. The week, and changing them, is behind "Edit". */
+function Habits() {
+  const { data, today, habits, logFor, updateLog } = useAppState();
+  const [editing, setEditing] = useState(false);
+  const mine = habits.filter((h) => h.kind === "personal" && !h.until);
+  const due = habitsOn(data, today, "personal"), done = logFor(today).habits;
+  return (
+    <Section id="habits" title="Habits" aside={mine.length > 0 && <EditToggle on={editing} onChange={setEditing} what="habits" />}>
+      <Group className="divide-y divide-line overflow-hidden">
+        {mine.length === 0 && <Empty>Habits repeat, so you only add them once. Choose something small enough for a difficult day.</Empty>}
+        {editing ? <HabitTable kind="personal" /> : (
+          <>
+            {due.map((h) => <CheckRow key={h.id} on={Boolean(done?.[h.id])} onChange={(v) => updateLog(today, (l) => ({ habits: { ...l.habits, [h.id]: v } }))}>{h.title}</CheckRow>)}
+            {/* Still listed on the days it rests, so that nothing seems to have gone. */}
+            {mine.filter((h) => !due.includes(h)).map((h) => <Row key={h.id} label={<span className="text-muted">{h.title}</span>} tight><span className="shrink-0 text-support text-muted">Not today</span></Row>)}
+          </>
+        )}
+        <AddHabit kind="personal" placeholder="Add a habit" />
+      </Group>
+    </Section>
   );
 }

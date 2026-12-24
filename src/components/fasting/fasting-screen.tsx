@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { FastControls } from "@/components/ramadan/fast-controls";
-import { Button, Columns, cx, Dot, Figures, Group, IconButton, inset, PageHeader, Section, SourceLink, textAction } from "@/components/ui";
+import { Button, cx, Dot, Fold, Group, IconButton, inset, LinkRow, PageHeader, Section, SourceLink, textAction } from "@/components/ui";
 import { FASTING_SOURCES } from "@/lib/content";
 import { addDays, formatDate, fromKey, hijriDate, hijriDayMonth, longDate, toKey, weekday, type DateKey } from "@/lib/dates";
 import { FAST_LABEL, fastKind, fastTotals, isSuggested, nextSuggested } from "@/lib/fasting";
@@ -22,49 +22,48 @@ export function FastingScreen() {
   const { data, today } = useAppState();
   const [picked, setPicked] = useState(today);
   const [month, setMonth] = useState(monthStart(today));
-  const totals = fastTotals(data, today);
+  const year = fastTotals(data, today), next = nextSuggested(today, data, 4);
   const pick = (date: DateKey) => { setPicked(date); setMonth(monthStart(date)); };
+  const day = (date: DateKey, month: "long" | "short") => formatDate(date, { weekday: "long", day: "numeric", month }).replace(",", "");
 
   return (
-    <>
-      <PageHeader title="Fasting"><p>Voluntary and Ramadan fasts in one calendar.</p></PageHeader>
+    <div className="mx-auto max-w-2xl">
+      <PageHeader title="Fasting" />
+      <DayDetail key={picked} date={picked} />
+      <Calendar month={month} setMonth={setMonth} picked={picked} pick={pick} />
 
-      <Columns
-        className="mt-6"
-        main={<Calendar month={month} setMonth={setMonth} picked={picked} pick={pick} />}
-        side={<>
-          <DayDetail key={picked} date={picked} />
-          <Section id="next" title="Coming up">
-            <Group className="divide-y divide-line overflow-hidden">
-              {nextSuggested(today, data, 4).map(({ date, kind }) => (
-                <button key={date} type="button" onClick={() => pick(date)} className={cx("flex min-h-row w-full items-center justify-between gap-3 text-left transition-colors hover:bg-fill/50 focus-visible:-outline-offset-2", inset)}>
-                  <span>{formatDate(date, { weekday: "long", day: "numeric", month: "short" }).replace(",", "")}</span>
-                  <span className="shrink-0 text-support text-muted">{data.logs[date]?.fastIntended ? "Intended" : kind === "white" ? FAST_LABEL.white : ""}</span>
-                </button>
-              ))}
-            </Group>
-          </Section>
-        </>}
-      />
-
-      <Section id="stats" title="Your fasting" className="mt-section">
-        <Group className={cx(inset, "py-5")}>
-          <Figures items={[
-            { label: "Voluntary this month", value: totals.month },
-            { label: "Voluntary this year", value: totals.year },
-            { label: "Mondays and Thursdays", value: totals.monThu },
-            { label: "Ayyam al-Beed", value: totals.white },
-            { label: "Ramadan this year", value: totals.ramadan },
-          ]} />
-        </Group>
-      </Section>
-
-      <p className="mt-6 max-w-[80ch] text-support text-muted">
-        Suggested days follow <SourceLink {...FASTING_SOURCES["mon-thu"]} /> for Mondays and Thursdays, and <SourceLink {...FASTING_SOURCES.white} /> for
-        the 13th, 14th and 15th of the lunar month. The two Eids (<SourceLink {...FASTING_SOURCES.eid} />) and the days of
-        Tashriq (<SourceLink {...FASTING_SOURCES.tashriq} />) are never suggested. Hijri dates are calculated and may differ from local moon sighting; you can shift them in Settings.
-      </p>
-    </>
+      <Group className="mt-6 divide-y divide-line overflow-hidden">
+        <Fold id="next" title="Coming up" note={next[0] && day(next[0].date, "short")}>
+          {next.map(({ date, kind }) => (
+            <button
+              key={date} type="button"
+              // The day opens at the top of the page, which may be out of sight from here.
+              onClick={() => { pick(date); scrollTo({ top: 0 }); }}
+              className={cx("flex min-h-11 w-full items-center justify-between gap-3 text-left text-muted transition-colors hover:text-ink focus-visible:-outline-offset-2", inset)}
+            >
+              <span>{day(date, "long")}</span>
+              <span className="shrink-0 text-support">{data.logs[date]?.fastIntended ? "Intended" : kind === "white" ? FAST_LABEL.white : ""}</span>
+            </button>
+          ))}
+        </Fold>
+        <Fold id="about" title="About this calendar">
+          <div className={cx(inset, "grid gap-4 text-support text-muted")}>
+            <ul className="flex flex-wrap gap-x-5 gap-y-1.5">
+              <Key className="bg-accent">Fasted</Key>
+              <Key className="bg-accent-soft ring-1 ring-inset ring-line">Ramadan or suggested</Key>
+              <Key className="border border-dashed border-accent bg-accent-soft">Intended</Key>
+              <li>The small number is the Hijri day</li>
+            </ul>
+            <p>
+              Suggested days follow <SourceLink {...FASTING_SOURCES["mon-thu"]} /> for Mondays and Thursdays, and <SourceLink {...FASTING_SOURCES.white} /> for
+              the 13th, 14th and 15th of the lunar month. The two Eids (<SourceLink {...FASTING_SOURCES.eid} />) and the days of
+              Tashriq (<SourceLink {...FASTING_SOURCES.tashriq} />) are never suggested. Hijri dates are calculated and may differ from local moon sighting; you can shift them in Settings.
+            </p>
+          </div>
+        </Fold>
+        <LinkRow id="stats" title="Your fasts so far" note={`${year.year + year.ramadan} this year`} href="/progress#fasting" />
+      </Group>
+    </div>
   );
 }
 
@@ -75,7 +74,7 @@ function Calendar({ month, setMonth, picked, pick }: { month: DateKey; setMonth:
   const days = Array.from({ length }, (_, i) => addDays(month, i));
 
   return (
-    <section aria-labelledby="month-title">
+    <section aria-labelledby="month-title" className="mt-6">
       <Group className="px-2 pb-4 pt-2 sm:px-4 sm:pt-3">
         <div className="flex items-center justify-between pl-2">
           <h2 id="month-title" aria-live="polite" className="text-heading">{formatDate(month, { month: "long", year: "numeric" })}</h2>
@@ -112,12 +111,6 @@ function Calendar({ month, setMonth, picked, pick }: { month: DateKey; setMonth:
             );
           })}
         </div>
-        <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 px-2 text-meta text-muted">
-          <Key className="bg-accent">Fasted</Key>
-          <Key className="bg-accent-soft ring-1 ring-inset ring-line">Ramadan or suggested</Key>
-          <Key className="border border-dashed border-accent bg-accent-soft">Intended</Key>
-          <li>The small number is the Hijri day</li>
-        </ul>
       </Group>
     </section>
   );
@@ -132,9 +125,9 @@ function DayDetail({ date }: { date: DateKey }) {
   const noFast = kind === "eid" || kind === "tashriq";
 
   return (
-    <Section id="picked" title={longDate(date)}>
+    <Section id="picked" title={date === today ? "Today" : longDate(date)} className="mt-6">
       <Group className={cx(inset, "py-4")}>
-        <p className="mb-3 text-support text-muted">{hijriDate(date, hijriOffset)}{kind !== "other" && `, ${FAST_LABEL[kind]}`}</p>
+        <p className="mb-3 text-support text-muted">{date === today && `${longDate(date)}, `}{hijriDate(date, hijriOffset)}{kind !== "other" && `, ${FAST_LABEL[kind]}`}</p>
         {inOwnRamadan ? <FastControls date={date} />
           : noFast && !kept ? <p>Fasting is not suggested on this day.</p>
           : date > today ? (

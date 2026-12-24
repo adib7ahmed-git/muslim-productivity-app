@@ -90,3 +90,9 @@ export function ramadanTotals(
   const pagesPerDay = Math.ceil(Math.max(MUSHAF_PAGES - readBeforeToday, 0) / Math.max(daysLeft, 1));
   return { kept, missed, exempt, taraweeh, pages, elapsed, pagesPerDay };
 }
+
+/** Every page recorded, as the way through the mushaf: how often it was completed, and the pages since. */
+export function throughMushaf(logs: Record<DateKey, DayLog>) {
+  const total = Object.values(logs).reduce((n, log) => n + log.pages, 0);
+  return { times: Math.floor(total / MUSHAF_PAGES), pages: total % MUSHAF_PAGES };
+}

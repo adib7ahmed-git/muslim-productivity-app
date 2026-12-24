@@ -5,12 +5,14 @@ import { AccountSection } from "@/components/account/account-section";
 import { Wordmark } from "@/components/brand/logo";
 import { PrayerTimesForm } from "@/components/prayer-times/prayer-times-form";
 import { QuranTarget } from "@/components/quran/quran-section";
-import { Button, Confirm, cx, Group, Input, inset, PageHeader, Row, Section, Segmented, Select, Switch } from "@/components/ui";
+import { Button, Confirm, cx, Fold, Group, Input, inset, PageHeader, Row, Section, Segmented, Select, Switch } from "@/components/ui";
 import { formatDate, hijriDate } from "@/lib/dates";
 import { isSolid, savedTheme, setSolid, setTheme, type Theme } from "@/lib/theme";
 import { useAccount } from "@/state/account";
 import { useAppState } from "@/state/app-state";
+import { usePrayerSettings } from "@/state/prayer-settings";
 
+const LOOKS: { value: Theme; label: string }[] = [{ value: "system", label: "System" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }];
 const SHIFTS = [-2, -1, 0, 1, 2];
 
 export function SettingsScreen() {
@@ -18,6 +20,7 @@ export function SettingsScreen() {
   const [theme, choose] = useState<Theme>(savedTheme);
   const [solid, solidify] = useState(isSolid);
   const { user } = useAccount();
+  const city = usePrayerSettings()?.place.name;
   const [erasing, setErasing] = useState(false);
   const shown = name.trim();
 
@@ -37,40 +40,35 @@ export function SettingsScreen() {
             <Row label={<label htmlFor="name">Name</label>}>
               <Input id="name" autoComplete="given-name" maxLength={40} value={name} onChange={(e) => update({ name: e.target.value })} className="sm:w-64" />
             </Row>
-            <Row label="Daily Quran target" tight><QuranTarget bare /></Row>
           </Group>
         </Section>
 
         <AccountSection />
 
-        <Section id="look" title="Appearance">
-          <Group className="divide-y divide-line">
-            <Row label="Theme">
-              <Segmented className="w-full sm:w-72" label="Appearance" value={theme} options={[{ value: "system", label: "System" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }]} onChange={(t) => { choose(t); setTheme(t); }} />
-            </Row>
-            <Row label="Reduce transparency" hint="Solid bars, menus and sheets instead of glass" tight>
-              <Switch on={solid} onChange={(on) => { solidify(on); setSolid(on); }}><span className="sr-only">Reduce transparency</span></Switch>
-            </Row>
-          </Group>
-        </Section>
-
-        <Section id="prayer-times" title="Prayer times"><Group className={cx(inset, "py-4")}><PrayerTimesForm /></Group></Section>
-
-        <Section id="hijri" title="Hijri date">
-          <Group>
-            <Row label={<label htmlFor="hijri-offset">Date today</label>} hint="Shift the calculated date to match moon sighting where you are">
-              <Select id="hijri-offset" value={hijriOffset} onChange={(e) => update({ hijriOffset: Number(e.target.value) })} className="sm:w-64">
-                {SHIFTS.map((n) => <option key={n} value={n}>{hijriDate(today, n)}{n === 0 ? " (calculated)" : ""}</option>)}
-              </Select>
-            </Row>
-          </Group>
-        </Section>
-
-        <Section id="data" title="Your data">
-          <Group className="divide-y divide-line">
-            <p className={cx(inset, "py-4 text-support text-muted")}>{user ? "Everything you record is saved to your account, with a copy on this device so the app opens quickly. Signing out removes the copy." : "Everything you record is saved in this browser on this device only. Clearing your browsing data removes it."}</p>
-            {mode === "own" && <Row label="Sample data" hint="See how the app looks after two months. Nothing you do there is saved."><Button tone="quiet" onClick={() => setMode("sample")}>Look at sample data</Button></Row>}
-            {mode === "own" && <Row label="Erase everything" hint="Every record, goal and habit"><Button tone="quiet" className="text-danger" onClick={() => setErasing(true)}>Erase my data</Button></Row>}
+        <Section id="app" title="The app">
+          <Group className="divide-y divide-line overflow-hidden">
+            <Row label="Daily Quran target" tight><QuranTarget bare /></Row>
+            <Fold id="prayer-times" title="Prayer times" note={city ?? "No city yet"}><div className={inset}><PrayerTimesForm /></div></Fold>
+            <Fold id="look" title="Appearance" note={LOOKS.find((l) => l.value === theme)!.label}>
+              <Row label="Theme">
+                <Segmented className="w-full sm:w-72" label="Appearance" value={theme} options={LOOKS} onChange={(t) => { choose(t); setTheme(t); }} />
+              </Row>
+              <Row label="Reduce transparency" hint="Solid bars, menus and sheets instead of glass" tight>
+                <Switch on={solid} onChange={(on) => { solidify(on); setSolid(on); }}><span className="sr-only">Reduce transparency</span></Switch>
+              </Row>
+            </Fold>
+            <Fold id="hijri" title="Hijri date" note={hijriDate(today, hijriOffset)}>
+              <Row label={<label htmlFor="hijri-offset">Date today</label>} hint="Shift the calculated date to match moon sighting where you are">
+                <Select id="hijri-offset" value={hijriOffset} onChange={(e) => update({ hijriOffset: Number(e.target.value) })} className="sm:w-64">
+                  {SHIFTS.map((n) => <option key={n} value={n}>{hijriDate(today, n)}{n === 0 ? " (calculated)" : ""}</option>)}
+                </Select>
+              </Row>
+            </Fold>
+            <Fold id="data" title="Your data" note={mode === "sample" ? "Sample data" : user ? "In your account" : "On this device"}>
+              <p className={cx(inset, "pb-1 text-support text-muted")}>{user ? "Everything you record is saved to your account, with a copy on this device so the app opens quickly. Signing out removes the copy." : "Everything you record is saved in this browser on this device only. Clearing your browsing data removes it."}</p>
+              {mode === "own" && <Row label="Sample data" hint="See how the app looks after two months. Nothing you do there is saved."><Button tone="quiet" onClick={() => setMode("sample")}>Look at sample data</Button></Row>}
+              {mode === "own" && <Row label="Erase everything" hint="Every record, goal and habit"><Button tone="quiet" className="text-danger" onClick={() => setErasing(true)}>Erase my data</Button></Row>}
+            </Fold>
           </Group>
           {erasing && (
             <Confirm

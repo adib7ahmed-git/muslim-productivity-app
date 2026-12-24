@@ -52,16 +52,6 @@ export function Panel({ className, ...props }: ComponentProps<"section">) {
   return <section className={cx("on-panel rounded-group bg-panel text-on-panel", className)} {...props} />;
 }
 
-/** A wide column to work in and a narrow one beside it, where there is room for both. */
-export function Columns({ main, side, className }: { main: ReactNode; side: ReactNode; className?: string }) {
-  return (
-    <div className={cx("grid grid-cols-1 items-start gap-section @4xl:grid-cols-[minmax(0,1fr)_21rem]", className)}>
-      <div className="grid min-w-0 grid-cols-1 gap-section">{main}</div>
-      <div className="grid min-w-0 grid-cols-1 gap-section">{side}</div>
-    </div>
-  );
-}
-
 /** A few key numbers in a line. */
 export function Figures({ items, className }: { items: { label: string; value: ReactNode }[]; className?: string }) {
   return (

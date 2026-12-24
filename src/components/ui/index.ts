@@ -3,6 +3,7 @@ export { cx } from "./cx";
 export * from "./button";
 export * from "./feedback";
 export * from "./field";
+export * from "./fold";
 export * from "./layout";
 export * from "./marks";
 export * from "./menu";

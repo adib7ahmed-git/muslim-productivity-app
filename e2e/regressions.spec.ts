@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { add, everything, expect, go, newAccount, onboard, otherDevice, prayer, rows, signedIn, signIn, test } from "./helpers";
+import { add, everything, expect, go, newAccount, onboard, otherDevice, prayer, rows, signedIn, signIn, test, unfold } from "./helpers";
 
 /** Each of these failed before the release audit of December 2026. */
 
@@ -38,6 +38,7 @@ test("two devices can each change something about the same day", async ({ page, 
 test("a half-typed Ramadan date is never saved, and a corrected one stays corrected", async ({ page }) => {
   const { db } = await signedIn(page);
   await go(page, "Ramadan");
+  await unfold(page, "Ramadan dates");
   const start = page.getByLabel("First day of fasting"), first = await start.inputValue();
   await typeDate(page, "0002-02-09");
   await expect(page.getByText("Choose a date within a year of today.")).toBeVisible();
@@ -49,6 +50,7 @@ test("a half-typed Ramadan date is never saved, and a corrected one stays correc
   await typeDate(page, day(1));
   await expect.poll(async () => (await rows(db, "ramadan_seasons")).map((r) => r.start_date)).toEqual([day(1)]);
   await page.reload();
+  await unfold(page, "Ramadan dates");
   await expect(start).toHaveValue(day(1));
 });
 
@@ -75,6 +77,7 @@ test("erasing on one device wins over an older copy on another", async ({ page, 
   const other = await otherDevice(browser, email);
   await expect(other.getByRole("checkbox", { name: "Walk" })).toBeVisible();
   await go(page, "Settings");
+  await unfold(page, "Your data");
   await page.getByRole("button", { name: "Erase my data" }).click();
   await page.getByRole("button", { name: "Erase everything" }).click();
   await expect(page.getByRole("button", { name: "Begin" })).toBeVisible();
@@ -150,6 +153,7 @@ test.describe("time", () => {
     await expect(page.getByText(/Tuesday 29 February/).first()).toBeVisible();
     await expect(page.getByText("0 of 5 prayed")).toBeVisible();
     await go(page, "Progress");
+    await unfold(page, "Consistency and streaks");
     await expect(page.getByText("1 in a row, best 1").first()).toBeVisible();
   });
 
@@ -173,6 +177,8 @@ test("nothing is wider than the screen, from small phones to desktops", async ({
     await page.setViewportSize(name === "Worship" ? { width: 390, height: 800 } : { width: 1440, height: 900 });
     await go(page, name);
     if (name === "Today") await everything(page);
+    // Everything that can be opened, because that is where the wide things are.
+    if (name !== "Today") for (const button of await page.locator("main button[aria-expanded=false]:not([aria-haspopup])").all().then((all) => all.reverse())) await button.click();
     for (const width of [1440, 1280, 1024, 768, 430, 390, 375, 320]) {
       await page.setViewportSize({ width, height: 800 });
       const wide = await page.evaluate(() => [...document.querySelectorAll("main *")].filter((e) => !e.closest(".sr-only") && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.className));
@@ -258,6 +264,7 @@ test("glass turns solid when it is asked to, and stays that way", async ({ page 
   await page.goto("/settings");
   await page.getByRole("button", { name: "Look around first" }).click();
   expect(await blur()).toContain("blur");
+  await unfold(page, "Appearance");
   await page.getByRole("switch", { name: "Reduce transparency" }).click();
   expect(await blur()).toBe("none");
   await page.reload();
@@ -297,4 +304,12 @@ test("Today asks for a few things at a time, and what is ticked can be taken bac
   await expect(left.getByRole("checkbox", { name: "Reply to the scholarship email" })).toBeVisible();
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(goal).toBeVisible();
+});
+
+test("a link to a part of Progress arrives with it open", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Look around first" }).click();
+  await go(page, "Quran");
+  await page.getByRole("link", { name: "Your reading so far" }).click();
+  await expect(page.getByRole("slider", { name: "Pages by day" })).toBeInViewport();
 });

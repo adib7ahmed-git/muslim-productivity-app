@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { cx, Group, inset, Notice, PageHeader, Row, Section } from "@/components/ui";
+import { cx, Fold, Group, inset, Notice, PageHeader, Section } from "@/components/ui";
 import { CATEGORIES, type Category, type TopicSummary } from "@/lib/learn/types";
 
 /** Every subject, and the articles there are. Nothing is listed that cannot be read. */
@@ -32,9 +32,11 @@ export function LibraryScreen({ topics }: { topics: (TopicSummary & { draft: boo
           </Section>
         ))}
         {coming.length > 0 && (
-          <Section id="coming" title={written.length ? "More subjects, in preparation" : "Subjects in preparation"}>
-            <Group className="divide-y divide-line">{coming.map((c) => <Row key={c} label={CATEGORIES[c]} />)}</Group>
-          </Section>
+          <Group className="overflow-hidden">
+            <Fold id="coming" title={written.length ? "More subjects, in preparation" : "Subjects in preparation"} note={coming.length}>
+              <ul className={cx(inset, "grid gap-3 text-muted")}>{coming.map((c) => <li key={c}>{CATEGORIES[c]}</li>)}</ul>
+            </Fold>
+          </Group>
         )}
       </div>
     </div>

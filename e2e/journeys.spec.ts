@@ -1,4 +1,4 @@
-import { add, choose, emailLink, everything, expect, go, newAccount, newEmail, onboard, otherDevice, PASSWORD, prayer, rows, signedIn, signIn, test } from "./helpers";
+import { add, choose, emailLink, everything, expect, go, newAccount, newEmail, onboard, otherDevice, PASSWORD, prayer, rows, signedIn, signIn, test, unfold } from "./helpers";
 
 test("a new user registers, confirms by email and completes onboarding @phone", async ({ page }) => {
   const email = newEmail();
@@ -38,6 +38,8 @@ test("a user creates, completes, edits and removes habits @phone", async ({ page
   const { db } = await signedIn(page);
   await go(page, "Goals");
   await add(page, "Add a habit", "Walk");
+  await expect(page.getByRole("checkbox", { name: "Walk", exact: true })).toBeVisible();
+  await unfold(page, "Edit habits");
   const boxes = page.getByRole("checkbox", { name: /^Walk,/ });
   await boxes.last().click();
   await expect(page.getByText("1 in a row, best 1")).toBeVisible();
@@ -46,7 +48,8 @@ test("a user creates, completes, edits and removes habits @phone", async ({ page
   await page.getByRole("button", { name: "Save" }).click();
   await expect.poll(async () => (await rows(db, "habits")).map((r) => r.name)).toEqual(["Evening walk"]);
   await page.reload();
-  await expect(page.getByRole("checkbox", { name: /^Evening walk,/ }).last()).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Evening walk", exact: true })).toBeChecked();
+  await unfold(page, "Edit habits");
   await choose(page, "Evening walk", "Remove");
   await page.getByRole("button", { name: "Undo" }).click();
   await choose(page, "Evening walk", "Remove");
@@ -107,7 +110,8 @@ test("a user records fasts, and only days that have come @phone", async ({ page 
   await go(page, "Fasting");
   await page.getByRole("button", { name: "I fasted today" }).click();
   await expect(page.getByRole("button", { name: "Undo this fast" })).toBeVisible();
-  await page.getByRole("region", { name: "Coming up" }).getByRole("button").first().click();
+  await unfold(page, "Coming up");
+  await page.getByRole("region", { name: "Coming up" }).getByRole("button").nth(1).click();
   await page.getByRole("button", { name: "I intend to fast" }).click();
   await expect.poll(async () => (await rows(db, "fasts")).map((r) => r.status).sort()).toEqual(["intended", "kept"]);
   await page.reload();

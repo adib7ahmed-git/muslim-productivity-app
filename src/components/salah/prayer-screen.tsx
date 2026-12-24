@@ -5,7 +5,7 @@ import { Plus } from "lucide-react";
 import { AddHabit } from "@/components/habits/add-habit";
 import { HabitTable } from "@/components/habits/habit-table";
 import { DayHeader } from "@/components/today/day-header";
-import { cx, Button, CheckRow, Empty, Group, Panel, Row, Section, textAction } from "@/components/ui";
+import { Button, CheckRow, EditToggle, Empty, Group, Panel, Row, Section } from "@/components/ui";
 import { SUNNAH } from "@/lib/content";
 import { habitsOn } from "@/lib/tracking";
 import { useAppState } from "@/state/app-state";
@@ -38,7 +38,7 @@ function Sunnah() {
   const unused = SUNNAH.filter((p) => !active.some((h) => h.id === p.id));
 
   return (
-    <Section id="sunnah" title="Sunnah" className="mt-section" aside={<button type="button" aria-expanded={editing} onClick={() => setEditing(!editing)} className={cx(textAction, "-mr-3 px-3")}>{editing ? "Done" : "Edit"}<span className="sr-only">{editing ? " editing" : " sunnah habits"}</span></button>}>
+    <Section id="sunnah" title="Sunnah" className="mt-section" aside={<EditToggle on={editing} onChange={setEditing} what="sunnah habits" />}>
       <Group className="divide-y divide-line overflow-hidden">
         {editing ? (
           <>

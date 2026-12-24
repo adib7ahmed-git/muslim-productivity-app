@@ -90,6 +90,9 @@ export async function otherDevice(browser: Browser, email: string) {
 /** Today shows a few things at first. This opens the full lists. */
 export const everything = (page: Page) => page.getByRole("button", { name: /^Show everything/ }).click();
 
+/** Opens a line that holds more, by its name. */
+export const unfold = (page: Page, name: string) => page.getByRole("button", { name, exact: true, expanded: false }).click();
+
 /** On a phone, the kinds of worship are in the list behind the Worship tab. */
 export async function go(page: Page, name: string) {
   const link = (label: string) => page.getByRole("link", { name: label, exact: true }).locator("visible=true").first();

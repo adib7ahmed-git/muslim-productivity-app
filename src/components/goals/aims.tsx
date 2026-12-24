@@ -49,11 +49,10 @@ export function Aims() {
                     </p>
                   </div>
                   <div className="-mr-2.5 flex shrink-0">
-                    <IconButton aria-label={`One step back on ${aim.title}`} disabled={aim.current === 0} onClick={() => updateAim(aim.id, { current: aim.current - 1 })}><Minus size={17} aria-hidden /></IconButton>
                     <IconButton aria-label={`One step forward on ${aim.title}`} disabled={aim.current >= aim.target} onClick={() => updateAim(aim.id, { current: aim.current + 1 })}><Plus size={17} aria-hidden /></IconButton>
                     <Menu
                       label={`More for ${aim.title}`}
-                      items={[{ label: "Edit", icon: Pencil, onSelect: () => setEditing(aim) }, { label: "Delete", icon: Trash2, danger: true, onSelect: () => remove(aim) }]}
+                      items={[...(aim.current > 0 ? [{ label: "One step back", icon: Minus, onSelect: () => updateAim(aim.id, { current: aim.current - 1 }) }] : []), { label: "Edit", icon: Pencil, onSelect: () => setEditing(aim) }, { label: "Delete", icon: Trash2, danger: true, onSelect: () => remove(aim) }]}
                     />
                   </div>
                 </div>

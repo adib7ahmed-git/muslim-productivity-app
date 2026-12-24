@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addDays, daysBetween, hijriDate } from "./dates";
-import { dayProgress, expectedRamadan, ramadanDay, ramadanTotals, rollRamadan, type DayLog } from "./progress";
+import { dayProgress, expectedRamadan, ramadanDay, ramadanTotals, rollRamadan, type DayLog, throughMushaf } from "./progress";
 
 const all = { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true };
 
@@ -67,5 +67,13 @@ describe("Ramadan", () => {
     } satisfies Record<string, DayLog>;
     expect(ramadanTotals(logs, s, "2027-02-09")).toMatchObject({ kept: 1, exempt: 1, taraweeh: 1, pages: 24, elapsed: 2, pagesPerDay: 20 });
     expect(ramadanTotals({}, s, "2026-12-23")).toMatchObject({ elapsed: 0, pagesPerDay: 21 });
+  });
+});
+
+describe("through the mushaf", () => {
+  it("starts again after 604 pages, and remembers the times", () => {
+    const day = (pages: number) => ({ prayers: {}, pages });
+    expect(throughMushaf({})).toEqual({ times: 0, pages: 0 });
+    expect(throughMushaf({ "2026-12-01": day(600), "2026-12-02": day(10) })).toEqual({ times: 1, pages: 6 });
   });
 });
