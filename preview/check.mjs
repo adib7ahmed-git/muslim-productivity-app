@@ -21,7 +21,7 @@ async function run(size, scheme) {
   const box = (name) => page.getByRole("checkbox", { name, exact: true });
   const see = (text) => page.getByText(text, { exact: true }).first().waitFor({ timeout: 5000 });
   const go = async (name) => {
-    if (name === "Ramadan" && size === "phone") await go("Fasting");
+    if (size === "phone" && ["Prayer", "Quran", "Dhikr", "Fasting", "Ramadan"].includes(name)) await go("Worship");
     await page.getByRole("link", { name, exact: true }).locator("visible=true").first().click();
     await page.waitForTimeout(150);
   };
@@ -62,7 +62,8 @@ async function run(size, scheme) {
   await page.getByLabel("Priority", { exact: true }).selectOption("high");
   await button("Add").first().click();
   await see("High priority");
-  await button("Delete Test goal").click();
+  await button("More for Test goal").click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
   await button("Undo").click();
   await box("Test goal").click();
   await see("4 of 9 done");
@@ -94,23 +95,31 @@ async function run(size, scheme) {
   await see("4 of 9 done");
   assert.equal(await page.getByLabel("My intention").inputValue(), "Be present in every prayer");
 
-  await go("Worship");
+  await go("Prayer");
+  await button("Add Duha prayer").click();
+  await page.getByRole("checkbox", { name: /^Duha prayer/ }).last().click();
+  await shot("prayer");
+
+  await go("Quran");
+  await see("of 604 pages");
+  await shot("quran");
+
+  await go("Dhikr");
   const count = page.getByRole("button", { name: /^Count SubhanAllah/ });
   for (let i = 0; i < 33; i++) await count.click();
   await see("Complete");
-  await button("Astaghfirullah, 100").click();
-  await button("Remove Astaghfirullah").click();
+  await button("Add Astaghfirullah").click();
+  await button("More for Astaghfirullah").click();
+  await page.getByRole("menuitem", { name: "Remove" }).click();
   await button("Undo").click();
   await page.getByRole("button", { name: /^Count Astaghfirullah/ }).waitFor();
-  await button("Add Duha prayer").click();
-  await page.getByRole("checkbox", { name: /^Duha prayer/ }).last().click();
-  await shot("worship");
+  await shot("dhikr");
 
   await go("Goals");
   await page.getByPlaceholder("Add a habit").fill("Read before bed");
   await button("Mon").click();
   await page.getByPlaceholder("Add a habit").press("Enter");
-  await button("Remove Read before bed").waitFor();
+  await button("More for Read before bed").waitFor();
   await page.getByPlaceholder("Add a long-term goal").fill("Read 3 books");
   await page.getByLabel("Number of steps").fill("3");
   await page.getByPlaceholder("Add a long-term goal").press("Enter");

@@ -13,30 +13,58 @@ The symbol is the letter noon (ن): a bowl whose right side rises, and a gold di
 - Leave clear space of one nuqta on every side. Below 24 px use the symbol, not the wordmark.
 - Do not type the name in a font as a logo, recolour the nuqta, tilt the symbol, or put it beside a crescent or a mosque.
 
-The symbol is also the app's visual language: the **bowl** fills with progress, and a **nuqta** marks one completed thing. Gold means completion and is never decoration.
+In the app the **nuqta** (the diamond) marks the five prayers, and a small gold one marks something whole: a fast kept, a target reached. Gold means completion and is never decoration. The bowl is the logo only. Progress is a ring or a bar, because a bowl that is partly filled reads as a broken circle.
 
 ## Colour
 
 | Name | Hex | Use |
 | --- | --- | --- |
-| Forest | `#193D32` | The panel, buttons and filled marks |
-| Charcoal | `#202722` | Text on light, surfaces on dark |
-| Ivory | `#F7F5EF` | Page background, text on dark |
+| Forest | `#193D32` | The panel, buttons and checks |
+| Charcoal | `#202722` | Text on light |
+| Ivory | `#F7F5EF` | Page background, text on forest |
 | Sage | `#A8B5A0` | Secondary text on dark |
 | Stone | `#E7E4DB` | Base for quiet fills, tracks and lines |
-| Gold | `#B69A67` | Completion marks only. Too light for text on ivory |
+| Gold | `#B69A67` | Completion only. Too light for text on ivory |
 
-The working shades for each theme are the tokens in `src/app/globals.css`. Components use tokens, never hex values.
+The working shades for each theme are tokens in `src/app/globals.css`, named by job: `canvas`, `surface`, `raised`, `fill`, `ink`, `muted`, `line`, `field`, `accent`, `panel`, and `success`, `warning`, `danger`, `info` with a `-soft` background each. Components use tokens, never hex values. Status colours are for the app itself (a lost connection, a wrong password, erasing data), never for worship that was missed.
 
 ## Type
 
-Instrument Sans for everything, Noto Naskh Arabic for Arabic. Both are open source (SIL OFL) and served from `src/app/fonts`. Headings are semibold with tight tracking. Nothing is smaller than 13 px.
+Instrument Sans for everything, Noto Naskh Arabic for Arabic, both open source (SIL OFL) and served from `src/app/fonts`. Tailwind's own sizes are switched off. These roles replace them:
+
+| Role | Size | Use |
+| --- | --- | --- |
+| `text-display` | 40 to 64 px | The welcome, once |
+| `text-title` | 26 to 32 px | The name of a page, and key numbers |
+| `text-lead` | 20 px | A sentence that matters, titles of sheets and panels |
+| `text-heading` | 17 px | The name of a section |
+| `text-body` | 16 px, 15 px with a mouse | Everything else |
+| `text-support` | 14 px | What explains the line above it, controls |
+| `text-meta` | 13 px | Labels, counts, days. Nothing is smaller |
+| `text-arabic`, `text-arabic-large` | 22 px, 32 to 44 px | Arabic, always with `lang="ar" dir="rtl"` |
+
+Two things are set by hand: the person's intention with the day's reflection (22 to 26 px), and the dhikr count.
 
 ## Layout
 
-- One forest panel on a screen at most, for what matters most there. Everything else sits in open sections under a hairline, not in cards.
-- Design for a phone first. Targets are at least 44 px. Nothing scrolls sideways.
-- Motion is short and settles. It switches off when the person prefers reduced motion.
+- **Measures** are tokens too: `page` (side margins), `section` (between sections), `control` (the height of every button, field and tab) and `row` (a line in a list). Controls are 44 px under a thumb and 36 px with a mouse.
+- **Corners:** `cell` 6 px inside `control` 10 px inside `group` 16 px. There are no others, apart from circles.
+- **One container.** Lines that belong together sit in a `Group` with its name above it. Never a group inside a group. A shadow means that something floats: a menu, a sheet, a message.
+- **One forest panel** on a screen at most, for what matters most there.
+- **Three shells.** A tab bar on phones, a rail with labels on tablets (768 px), a sidebar in groups on computers (1024 px). Pages use container queries, so a column splits when there is room for it.
+- Design for a phone first. Nothing scrolls sideways at 320 px.
+
+## Components
+
+All in `src/components/ui`, and screens are built from nothing else.
+
+- **To do:** `Button` (solid, quiet, plain, danger), `IconButton`, `Menu` for what else can be done with a line. One solid button in a group at most.
+- **To enter:** `Input`, `Select`, `Field`, `AddRow` (the last line of a list), `Segmented`, `Switch`.
+- **To show:** `PageHeader`, `Section`, `Group`, `Row`, `Panel`, `Columns`, `Figures`, `Check`, `CheckRow`, `Nuqta`, `Dot`, `Ring`, `ProgressBar`.
+- **To answer:** `useToast` (with Undo, so that small things need no question), `Notice`, `Empty`, `Skeleton`, `Message`, and any element with `data-tip` for a tooltip.
+- **To interrupt:** `Sheet` rises from the bottom on a phone and opens in the middle elsewhere. `Confirm` is only for what cannot be undone.
+
+Motion is short and says what changed. It switches off when the person prefers reduced motion.
 
 ## Voice
 

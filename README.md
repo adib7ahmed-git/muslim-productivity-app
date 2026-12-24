@@ -83,9 +83,9 @@ Without a connection it shows an offline page. The offline page never contains p
 
 ## Where things are
 
-- `BRAND.md`: logo, colour, type, layout and voice
+- `BRAND.md`: the design system: logo, colour, type, layout, components and voice
 - `src/app`: pages, fonts, and the design tokens in `globals.css`
-- `src/components`: one folder per feature, with the logo in `brand` and shared parts in `ui.tsx`
+- `src/components`: one folder per feature, with the logo in `brand`, the navigation in `shell/nav.ts` and the component library in `ui`
 - `src/lib`: rules for dates, progress, streaks and fasting days, with tests. `content.ts` holds suggested practices, daily reflections and their sources. `briefing.ts` writes the briefing and `prayer-times.ts` the prayer times
 - `src/state`: `useAppState()`, which every screen reads and writes through. `sync.ts` keeps the account up to date, `rows.ts` translates to the database tables, `storage.ts` is the copy in the browser
 - `src/lib/supabase`, `src/proxy.ts`: the connection and the session

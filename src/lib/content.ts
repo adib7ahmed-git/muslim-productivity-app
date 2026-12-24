@@ -14,6 +14,9 @@ export const INTENTION = {
   source: bukhari(1),
 };
 
+/** The names of the five prayers in Arabic. */
+export const PRAYER_ARABIC = { Fajr: "الفجر", Dhuhr: "الظهر", Asr: "العصر", Maghrib: "المغرب", Isha: "العشاء" } as const;
+
 export type DhikrPreset = { id: string; label: string; arabic: string; target: number; note: string; source: Source };
 
 export const DHIKR: DhikrPreset[] = [

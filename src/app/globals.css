@@ -2,86 +2,220 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Design tokens. Change colours here, not in components. See BRAND.md. */
+/*
+ * NIYYAH design tokens. Every colour, size, radius and shadow in the app is named here, and
+ * Tailwind's own scales for type and corners are switched off below, so a component cannot
+ * reach for a value that is not in the system. See BRAND.md.
+ */
 :root {
   color-scheme: light;
+
+  /* Surfaces, from the back of the screen to the front. */
   --canvas: #f7f5ef;        /* warm ivory */
-  --surface: #fdfcf8;
-  --raised: #fdfcf8;
-  --sunken: #edeae1;
-  --line: #dedad0;
-  --field: #8a8e85;         /* outlines of controls, 3:1 on the canvas */
+  --surface: #fffefb;       /* groups, fields */
+  --raised: #fffefb;        /* menus */
+  --thumb: #fffefb;         /* the chosen part of a control */
+  --fill: #edeae1;          /* quiet buttons, tracks of controls */
+  --fill-strong: #e1ddd1;   /* the same, pointed at or pressed */
+
+  /* Text and lines. */
   --ink: #202722;           /* dark charcoal */
-  --muted: #5b645d;
+  --muted: #5b645d;         /* 5.6:1 on the canvas */
+  --line: #e4e0d6;          /* soft stone: dividers and edges, never the only sign of a control */
+  --field: #868b81;         /* outlines of controls, 3:1 */
+
+  /* Actions. */
   --accent: #193d32;        /* deep forest */
-  --accent-soft: #dfe5da;
+  --accent-hover: #24513f;
+  --accent-soft: #e2e8dc;
   --on-accent: #f7f5ef;
-  --track: #dcd9ce;
-  --gold: #b69a67;          /* marks only; too light for text on ivory */
+  --track: #dedacf;
+  --gold: #b69a67;          /* marks something whole and complete; too light for text on ivory */
+
+  /* Status. None of these is ever used for worship that was missed. */
+  --success: #2c6549;  --success-soft: #e0eadf;
+  --warning: #7d591a;  --warning-soft: #f3e9d3;
+  --danger: #a03a2c;   --danger-soft: #f6e4df;  --on-danger: #fffefb;
+  --info: #38606c;     --info-soft: #e0eaeb;
+
+  /* The forest panel: the one thing that matters most on a screen. */
   --panel: #193d32;
-  --on-panel: #f7f5ef;
-  --panel-muted: #b4c0ac;
+  --panel-fill: #234a3d;
   --panel-line: #35574b;
+  --on-panel: #f7f5ef;
+  --panel-muted: #b4c0ac;   /* muted sage */
+
+  --shadow-soft: 0 1px 2px rgb(32 39 34 / 0.06);
+  --shadow-float: 0 12px 32px -8px rgb(32 39 34 / 0.22), 0 2px 6px rgb(32 39 34 / 0.08);
+
+  /* Measures that change with the device, not with the component. */
+  --page: 1.25rem;          /* side margins */
+  --section: 2.25rem;       /* between sections */
+  --control: 2.75rem;       /* every button, field and tab: 44 px under a thumb */
+  --row: 3.25rem;           /* a line in a list */
+  --body: 1rem;             /* 16 px, so that iPhones do not zoom into fields */
+  --tabbar: 0px;
+}
+@media (max-width: 47.99rem) {
+  :root { --tabbar: calc(3.625rem + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 22.5rem) {
+  :root { --page: 1rem; }
+}
+@media (min-width: 48rem) {
+  :root { --page: 2.25rem; --section: 2.5rem; }
+}
+/* A mouse is more exact than a thumb, so a computer gets tighter controls. */
+@media (min-width: 64rem) and (pointer: fine) {
+  :root { --control: 2.25rem; --row: 2.75rem; --body: 0.9375rem; }
 }
 [data-theme="dark"] {
   color-scheme: dark;
-  --canvas: #161b18;
-  --surface: #202722;
-  --raised: #3a443d;
-  --sunken: #252d28;
-  --line: #313a34;
+  --canvas: #131714;
+  --surface: #1b211d;
+  --raised: #2a322c;
+  --thumb: #434f47;
+  --fill: #262e28;
+  --fill-strong: #333d36;
+  --ink: #f2f0e9;
+  --muted: #a8b5a0;
+  --line: #2a322c;
   --field: #75806f;
-  --ink: #f7f5ef;
-  --muted: #a8b5a0;         /* muted sage */
   --accent: #b9c7b0;
-  --accent-soft: #2b3a32;
+  --accent-hover: #cbd6c3;
+  --accent-soft: #27352d;
   --on-accent: #17231d;
-  --track: #38433b;
+  --track: #354038;
+  --success: #93c2a5;  --success-soft: #20352a;
+  --warning: #dcbd83;  --warning-soft: #362e1d;
+  --danger: #eb9f8f;   --danger-soft: #3c2520;  --on-danger: #2a1410;
+  --info: #9dc1ca;     --info-soft: #203136;
+  --panel: #1a3b30;
+  --panel-fill: #24493c;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-float: 0 16px 40px -8px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.06);
 }
 
 @theme inline {
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-raised: var(--raised);
-  --color-sunken: var(--sunken);
-  --color-line: var(--line);
-  --color-field: var(--field);
+  --color-thumb: var(--thumb);
+  --color-fill: var(--fill);
+  --color-fill-strong: var(--fill-strong);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-field: var(--field);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
   --color-on-accent: var(--on-accent);
   --color-track: var(--track);
   --color-gold: var(--gold);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-on-danger: var(--on-danger);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
   --color-panel: var(--panel);
+  --color-panel-fill: var(--panel-fill);
+  --color-panel-line: var(--panel-line);
   --color-on-panel: var(--on-panel);
   --color-panel-muted: var(--panel-muted);
-  --color-panel-line: var(--panel-line);
+
+  --spacing-page: var(--page);
+  --spacing-section: var(--section);
+  --spacing-control: var(--control);
+  --spacing-row: var(--row);
+  --spacing-tabbar: var(--tabbar);
+
+  /* Type. Seven roles, each with its own size, height, weight and tracking. */
+  --text-*: initial;
+  --text-display: clamp(2.5rem, 1.9rem + 2.8vw, 4rem);  /* the welcome, once */
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.04em;
+  --text-display--font-weight: 600;
+  --text-title: clamp(1.625rem, 1.5rem + 0.55vw, 2rem); /* the name of a page, and key numbers */
+  --text-title--line-height: 1.15;
+  --text-title--letter-spacing: -0.025em;
+  --text-title--font-weight: 600;
+  --text-lead: 1.25rem;                                  /* a sentence that matters, dialog titles */
+  --text-lead--line-height: 1.35;
+  --text-lead--letter-spacing: -0.015em;
+  --text-lead--font-weight: 500;
+  --text-heading: 1.0625rem;                             /* the name of a section */
+  --text-heading--line-height: 1.35;
+  --text-heading--letter-spacing: -0.01em;
+  --text-heading--font-weight: 600;
+  --text-body: var(--body);
+  --text-body--line-height: 1.5;
+  --text-support: 0.875rem;                              /* what explains the line above it */
+  --text-support--line-height: 1.45;
+  --text-meta: 0.8125rem;                                /* labels, counts, days. Nothing is smaller */
+  --text-meta--line-height: 1.35;
+  /* Arabic sits smaller in its box than Latin, and its vowel marks need the height. */
+  --text-arabic: 1.375rem;
+  --text-arabic--line-height: 1.7;
+  --text-arabic-large: clamp(2rem, 1.6rem + 2vw, 2.75rem);
+  --text-arabic-large--line-height: 1.7;
+
+  /* Corners. Cells sit in controls, controls in groups. */
+  --radius-*: initial;
+  --radius-cell: 0.375rem;
+  --radius-control: 0.625rem;
+  --radius-group: 1rem;
+
+  --shadow-*: initial;
+  --shadow-soft: var(--shadow-soft);
+  --shadow-float: var(--shadow-float);
+
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
   --font-arabic: var(--font-naskh), "Noto Naskh Arabic", "Geeza Pro", serif;
+
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
-  --animate-enter: enter 420ms var(--ease-settle) both;
-  --animate-settle: settle 520ms var(--ease-settle);
+  --animate-enter: enter 260ms var(--ease-settle) both;
+  --animate-pop: pop 160ms var(--ease-settle) both;
+  --animate-rise: rise 320ms var(--ease-settle) both;
+  --animate-settle: settle 420ms var(--ease-settle);
   --animate-breathe: breathe 1.6s ease-in-out infinite;
 
-  @keyframes enter { from { opacity: 0; transform: translateY(6px); } }
-  @keyframes settle { 0% { transform: scale(0.5) rotate(-45deg); } 60% { transform: scale(1.12); } }
-  @keyframes breathe { 50% { opacity: 0.35; } }
+  @keyframes enter { from { opacity: 0; transform: translateY(4px); } }
+  @keyframes pop { from { opacity: 0; transform: scale(0.97); } }
+  @keyframes rise { from { transform: translateY(100%); } }
+  @keyframes settle { 0% { transform: scale(0.5); } 60% { transform: scale(1.1); } }
+  @keyframes breathe { 50% { opacity: 0.4; } }
 }
 
 @layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  /* Keeps its place when a sheet opens. The welcome and sign-in pages run to the edge instead. */
+  html:has(#main) { scrollbar-gutter: stable; }
+  html:has(dialog[open]) { overflow: hidden; }
   body {
     background: var(--canvas);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-variant-numeric: tabular-nums;
+    font-size: var(--body);
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
   }
   h1, h2, h3 { text-wrap: balance; }
-  button:not(:disabled), select { cursor: pointer; }
+  button:not(:disabled), select, summary { cursor: pointer; }
+  /* Repeated taps count; they do not zoom. */
+  button, a, select { touch-action: manipulation; }
   ::placeholder { color: var(--muted); opacity: 1; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .on-panel :focus-visible { outline-color: var(--on-panel); }
+  [popover] { border: 0; color: inherit; }
 }
+
+/* While the keyboard is open on a phone, the tab bar gives its room to the page. See lib/keyboard.ts. */
+[data-keyboard] .tabbar { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }

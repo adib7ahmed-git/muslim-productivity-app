@@ -1,7 +1,6 @@
 import { DHIKR, SUNNAH } from "./content";
 import { addDays, daysUpTo, formatDate, type DateKey } from "./dates";
 import type { Fact, Note, Step } from "./note";
-import { clock, duration, type Next } from "./prayer-times";
 import { EMPTY_DAY, PRAYERS, type Prayer } from "./progress";
 import { average, averageBefore, daySummary, quranTargetOn, ranked, streak, trackedFrom, tracks, type Track } from "./tracking";
 import type { AppData, Goal } from "./types";
@@ -23,16 +22,12 @@ export function firstGoal(goals: Goal[], date: DateKey): Goal | undefined {
     .sort((x, y) => due(x).localeCompare(due(y)) || ORDER[x.priority] - ORDER[y.priority])[0];
 }
 
-export function opening(data: AppData, today: DateKey, next: Next | null, timeZone?: string): Words[][] {
+/** The day in a sentence or two. The next prayer is said beside the prayers themselves. */
+export function opening(data: AppData, today: DateKey): Words[][] {
   const log = data.logs[today] ?? EMPTY_DAY;
   const { parts, done, total } = daySummary(data, today);
   const part = (key: string) => parts.find((p) => p.key === key);
   const said: Words[][] = [];
-
-  if (next) {
-    const at = clock(next.at, timeZone!);
-    said.push(next.minutes > 180 ? [b(next.prayer), t(" is at "), b(at), t(".")] : [b(next.prayer), t(" is in "), b(duration(next.minutes)), t(`, at ${at}.`)]);
-  }
 
   const target = quranTargetOn(data, today), goals = part("goals"), practices = [part("dhikr"), part("habits")].filter((p) => p !== undefined);
   const small = { done: practices.reduce((n, p) => n + p.done, 0), total: practices.reduce((n, p) => n + p.total, 0) };

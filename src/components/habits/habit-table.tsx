@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, X } from "lucide-react";
-import { Button, cx, fieldClass, IconButton, Nuqta, SourceLink, UndoBar } from "@/components/ui";
+import { Pencil, Trash2 } from "lucide-react";
+import { Button, Check, cx, Field, Input, inset, Menu, Sheet, SheetActions, SourceLink, useToast } from "@/components/ui";
 import { sourceOf } from "@/lib/content";
 import { daysUpTo, formatDate } from "@/lib/dates";
 import { streak, tracks, trackedFrom } from "@/lib/tracking";
@@ -10,39 +10,55 @@ import type { Habit } from "@/lib/types";
 import { useAppState } from "@/state/app-state";
 import { chosenDays, DayPicker } from "./add-habit";
 
+/** The same columns for the letters at the top and the checks in each line. */
+const line = "grid grid-cols-1 items-center gap-x-6 @2xl:grid-cols-[minmax(0,1fr)_21rem]";
+const week = "-mx-2 grid grid-cols-7";
+
 /** Habits by day for the past week. Every box can be ticked, so a missed entry is easy to fill in. */
 export function HabitTable({ kind }: { kind: Habit["kind"] }) {
   const { data, today, updateLog, updateHabit } = useAppState();
-  const [removed, setRemoved] = useState<Habit | null>(null);
-  const [editing, setEditing] = useState<string | null>(null);
+  const toast = useToast();
+  const [editing, setEditing] = useState<Habit | null>(null);
   const habits = data.habits.filter((h) => h.kind === kind && !h.until);
   const days = daysUpTo(today, 7);
   const from = trackedFrom(data, today);
   const all = tracks(data).practices;
+  if (habits.length === 0) return null;
+
+  function remove(habit: Habit) {
+    updateHabit(habit.id, { until: today });
+    toast(`Removed “${habit.title}”. Past days are kept.`, () => updateHabit(habit.id, { until: undefined }));
+  }
 
   return (
-    <>
+    <div className="divide-y divide-line">
+      <div aria-hidden className={cx(line, inset, "py-2 text-center text-meta text-muted")}>
+        <span className="max-@2xl:hidden" />
+        <div className={week}>
+          {days.map((d) => <span key={d} className={cx(d === today && "font-semibold text-ink")}>{formatDate(d, { weekday: "narrow" })}</span>)}
+        </div>
+      </div>
       <ul className="divide-y divide-line">
         {habits.map((habit) => {
           const track = all.find((t) => t.id === habit.id)!;
           const run = streak(track, today, from);
           const preset = sourceOf(habit.id);
           return (
-            <li key={habit.id} className="grid grid-cols-1 items-center gap-x-6 py-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+            <li key={habit.id} className={cx(line, inset, "py-2.5")}>
               <div className="flex min-w-0 items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="break-words font-medium">{habit.title}</p>
-                  <p className="text-sm text-muted">
+                  <p className="break-words">{habit.title}</p>
+                  <p className="text-support text-muted">
                     {run.current > 0 ? `${run.current} in a row, best ${run.best}` : run.best > 0 ? `Best run ${run.best}` : "Ready to begin"}
                     {preset && <> · <SourceLink {...preset.source} /></>}
                   </p>
                 </div>
-                <div className="flex shrink-0">
-                  <IconButton aria-label={`Edit ${habit.title}`} aria-expanded={editing === habit.id} onClick={() => setEditing(editing === habit.id ? null : habit.id)}><Pencil size={16} aria-hidden /></IconButton>
-                  <IconButton aria-label={`Remove ${habit.title}`} onClick={() => { updateHabit(habit.id, { until: today }); setRemoved(habit); }}><X size={17} aria-hidden /></IconButton>
-                </div>
+                <Menu
+                  label={`More for ${habit.title}`} className="max-sm:-mr-2.5"
+                  items={[{ label: "Edit", icon: Pencil, onSelect: () => setEditing(habit) }, { label: "Remove", icon: Trash2, danger: true, onSelect: () => remove(habit) }]}
+                />
               </div>
-              <div className="grid grid-cols-7 max-sm:-mx-1 sm:w-[21rem]">
+              <div className={week}>
                 {days.map((date) => {
                   const value = track.on(date), on = value === 1;
                   return (
@@ -50,21 +66,19 @@ export function HabitTable({ kind }: { kind: Habit["kind"] }) {
                       key={date} type="button" role="checkbox" aria-checked={on} disabled={value === null}
                       aria-label={`${habit.title}, ${formatDate(date, { weekday: "long" })}`}
                       onClick={() => updateLog(date, (l) => ({ habits: { ...l.habits, [habit.id]: !on } }))}
-                      className="group grid min-h-14 content-center justify-items-center gap-1 rounded-lg text-[13px] text-muted disabled:cursor-default"
+                      className="group grid h-11 place-items-center rounded-control transition-transform active:scale-90 disabled:cursor-default"
                     >
-                      {value === null ? <span className="grid size-6 place-items-center"><span className="size-1 rounded-full bg-field" /></span> : <Nuqta on={on} className="size-6" />}
-                      <span className={cx(date === today && "font-semibold text-ink")}>{formatDate(date, { weekday: "narrow" })}</span>
+                      {value === null ? <span className="size-1 rounded-full bg-field" /> : <Check on={on} />}
                     </button>
                   );
                 })}
               </div>
-              {editing === habit.id && <EditHabit habit={habit} close={() => setEditing(null)} />}
             </li>
           );
         })}
       </ul>
-      {removed && <UndoBar text={`Removed “${removed.title}”. Past days are kept.`} onUndo={() => { updateHabit(removed.id, { until: undefined }); setRemoved(null); }} />}
-    </>
+      {editing && <EditHabit habit={editing} close={() => setEditing(null)} />}
+    </div>
   );
 }
 
@@ -85,14 +99,16 @@ function EditHabit({ habit, close }: { habit: Habit; close: () => void }) {
   }
 
   return (
-    <form onSubmit={submit} aria-label={`Edit ${habit.title}`} className="mt-2 grid grid-cols-1 gap-3 pb-2 sm:col-span-2">
-      {!suggested && <label className="grid gap-1.5 text-sm text-muted">Name<input required maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} className={fieldClass} /></label>}
-      <DayPicker id={`edit-${habit.id}`} days={days} onChange={setDays} />
-      {changed && habit.since < today && <p className="text-sm text-muted">New days apply from today, and the run in a row starts again. Past days are kept.</p>}
-      <div className="flex gap-2">
-        <Button type="submit" disabled={!title.trim()}>Save</Button>
-        <Button tone="quiet" onClick={close}>Cancel</Button>
-      </div>
-    </form>
+    <Sheet title={suggested ? habit.title : "Edit habit"} onClose={close}>
+      <form onSubmit={submit} className="grid gap-5">
+        {!suggested && <Field label="Name"><Input required maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} /></Field>}
+        <DayPicker id={`edit-${habit.id}`} days={days} onChange={setDays} />
+        {changed && habit.since < today && <p className="text-support text-muted">New days apply from today, and the run in a row starts again. Past days are kept.</p>}
+        <SheetActions>
+          <Button tone="quiet" onClick={close}>Cancel</Button>
+          <Button type="submit" disabled={!title.trim()}>Save</Button>
+        </SheetActions>
+      </form>
+    </Sheet>
   );
 }

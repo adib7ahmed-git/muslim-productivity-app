@@ -87,10 +87,21 @@ export async function otherDevice(browser: Browser, email: string) {
   return page;
 }
 
+/** On a phone, the kinds of worship are in a bar that opens with the Worship tab. */
 export async function go(page: Page, name: string) {
-  if (name === "Ramadan" && !(await page.getByRole("link", { name, exact: true }).first().isVisible())) await go(page, "Fasting");
-  await page.getByRole("link", { name, exact: true }).locator("visible=true").first().click();
+  const link = (label: string) => page.getByRole("link", { name: label, exact: true }).locator("visible=true").first();
+  if (["Prayer", "Quran", "Dhikr", "Fasting", "Ramadan"].includes(name) && !(await link(name).isVisible())) {
+    await link("Worship").click();
+    await expect(page).toHaveURL(/\/prayer$/);
+  }
+  await link(name).click();
   await expect(page).toHaveURL(new RegExp(name === "Today" ? "/$" : `/${name.toLowerCase()}$`));
+}
+
+/** Chooses from the menu at the end of a line. */
+export async function choose(page: Page, line: string, action: string) {
+  await page.getByRole("button", { name: `More for ${line}`, exact: true }).click();
+  await page.getByRole("menuitem", { name: action }).click();
 }
 
 export const add = async (page: Page, placeholder: string, text: string) => {

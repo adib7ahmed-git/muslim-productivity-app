@@ -16,7 +16,7 @@ const base = (change: Partial<AppData> = {}): AppData => ({ ...emptyData(today),
 const lived = (length: number, make: (ago: number) => DayLog, change: Partial<AppData> = {}) =>
   base({ startedOn: back(length), logs: Object.fromEntries(Array.from({ length }, (_, i) => [back(i + 1), make(i + 1)])), ...change });
 const note = (d: AppData) => { const b = briefing(d, today); if (!("note" in b)) throw new Error("not ready"); return b; };
-const says = (d: AppData) => opening(d, today, null).map((s) => s.map((w) => w.text).join("")).join(" ");
+const says = (d: AppData) => opening(d, today).map((s) => s.map((w) => w.text).join("")).join(" ");
 
 describe("insights", () => {
   it("wait for three full days, and say how many are left", () => {

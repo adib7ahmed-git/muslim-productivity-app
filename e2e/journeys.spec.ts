@@ -1,4 +1,4 @@
-import { add, emailLink, expect, go, newAccount, newEmail, onboard, otherDevice, PASSWORD, prayer, rows, signedIn, signIn, test } from "./helpers";
+import { add, choose, emailLink, expect, go, newAccount, newEmail, onboard, otherDevice, PASSWORD, prayer, rows, signedIn, signIn, test } from "./helpers";
 
 test("a new user registers, confirms by email and completes onboarding @phone", async ({ page }) => {
   const email = newEmail();
@@ -40,15 +40,15 @@ test("a user creates, completes, edits and removes habits @phone", async ({ page
   const boxes = page.getByRole("checkbox", { name: /^Walk,/ });
   await boxes.last().click();
   await expect(page.getByText("1 in a row, best 1")).toBeVisible();
-  await page.getByRole("button", { name: "Edit Walk" }).click();
-  await page.getByRole("form", { name: "Edit Walk" }).getByLabel("Name").fill("Evening walk");
+  await choose(page, "Walk", "Edit");
+  await page.getByRole("dialog", { name: "Edit habit" }).getByLabel("Name").fill("Evening walk");
   await page.getByRole("button", { name: "Save" }).click();
   await expect.poll(async () => (await rows(db, "habits")).map((r) => r.name)).toEqual(["Evening walk"]);
   await page.reload();
   await expect(page.getByRole("checkbox", { name: /^Evening walk,/ }).last()).toBeChecked();
-  await page.getByRole("button", { name: "Remove Evening walk" }).click();
+  await choose(page, "Evening walk", "Remove");
   await page.getByRole("button", { name: "Undo" }).click();
-  await page.getByRole("button", { name: "Remove Evening walk" }).click();
+  await choose(page, "Evening walk", "Remove");
   await expect.poll(async () => (await rows(db, "habits"))[0].until).not.toBeNull();
   await page.reload();
   await expect(page.getByText("Habits repeat, so you only add them once.")).toBeVisible();
@@ -84,17 +84,17 @@ test("a user creates, edits, completes, deletes and restores tasks @phone", asyn
   await titles.first().fill("");
   await titles.first().blur();
   await expect(titles.first()).toHaveValue("one");
-  await titles.first().hover();
-  await page.getByRole("button", { name: "Priority and deadline of one" }).click();
-  await page.getByLabel("Priority", { exact: true }).selectOption("high");
+  await choose(page, "one", "Edit");
+  await page.getByRole("dialog").getByRole("button", { name: "High" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("High priority").locator("visible=true").first()).toBeVisible();
   await page.getByRole("checkbox", { name: "two" }).click();
-  await page.getByRole("button", { name: "Delete three" }).click();
+  await choose(page, "three", "Delete");
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(page.getByText("1 of 3 done")).toBeVisible();
   await expect.poll(async () => (await rows(db, "goals")).map((r) => [r.title, r.priority, Boolean(r.completed_at)]).sort())
     .toEqual([["one", "high", false], ["three", "medium", false], ["two", "medium", true]]);
-  await page.getByRole("button", { name: "Delete two" }).click();
+  await choose(page, "two", "Delete");
   await expect.poll(async () => (await rows(db, "goals")).length).toBe(2);
 });
 
