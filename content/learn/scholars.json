@@ -1,0 +1,50 @@
+[
+  {
+    "id": "shafii",
+    "name": "al-Shafi'i",
+    "arabic": "الشافعي",
+    "died_ah": 204,
+    "died_ce": 820,
+    "school": "shafii"
+  },
+  {
+    "id": "bukhari",
+    "name": "al-Bukhari",
+    "arabic": "البخاري",
+    "died_ah": 256,
+    "died_ce": 870,
+    "school": null
+  },
+  {
+    "id": "muslim",
+    "name": "Muslim ibn al-Hajjaj",
+    "arabic": "مسلم بن الحجاج",
+    "died_ah": 261,
+    "died_ce": 875,
+    "school": null
+  },
+  {
+    "id": "abu-dawud",
+    "name": "Abu Dawud",
+    "arabic": "أبو داود",
+    "died_ah": 275,
+    "died_ce": 889,
+    "school": null
+  },
+  {
+    "id": "sarakhsi",
+    "name": "al-Sarakhsi",
+    "arabic": "السرخسي",
+    "died_ah": 483,
+    "died_ce": 1090,
+    "school": "hanafi"
+  },
+  {
+    "id": "ibn-al-salah",
+    "name": "Ibn al-Salah",
+    "arabic": "ابن الصلاح",
+    "died_ah": 643,
+    "died_ce": 1245,
+    "school": "shafii"
+  }
+]

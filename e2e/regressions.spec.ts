@@ -163,7 +163,7 @@ test("nothing is wider than the screen, from small phones to desktops", async ({
   await page.goto("/");
   await page.getByRole("button", { name: "Look around first" }).click();
   await page.getByRole("button", { name: "During Ramadan" }).click();
-  for (const name of ["Today", "Prayer", "Quran", "Dhikr", "Goals", "Fasting", "Ramadan", "Progress", "Settings"]) {
+  for (const name of ["Today", "Prayer", "Quran", "Dhikr", "Goals", "Fasting", "Ramadan", "Learn", "Progress", "Settings"]) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await go(page, name);
     for (const width of [1440, 1280, 1024, 768, 430, 390, 375, 320]) {
@@ -173,6 +173,27 @@ test("nothing is wider than the screen, from small phones to desktops", async ({
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${name} at ${width}px`).toBeLessThanOrEqual(0);
     }
   }
+});
+
+test("a menu stays open when the page was still scrolling as it was pressed", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Look around first" }).click();
+  const more = page.getByRole("button", { name: /^More for/ }).first(), menu = page.locator("[role=menu]:popover-open");
+  await more.evaluate((button: HTMLElement) => { scrollBy(0, 200); button.click(); });
+  await page.waitForTimeout(200);
+  await expect(menu).toHaveCount(1);
+  await page.evaluate(() => scrollBy(0, -100));
+  await expect(menu).toHaveCount(0);
+});
+
+test("Learn opens without setting up, and a draft is not public", async ({ page }) => {
+  await page.goto("/learn");
+  await expect(page.getByRole("heading", { level: 1, name: "Deeper Understanding" })).toBeVisible();
+  await expect(page.getByText("The first articles are being written and reviewed.")).toBeVisible();
+  await page.goto("/learn/judging-hadith");
+  await expect(page.getByRole("heading", { name: "This page does not exist" })).toBeVisible();
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Begin" })).toBeVisible();
 });
 
 test("other sites cannot frame the app, and a crafted link cannot send people away", async ({ request }) => {

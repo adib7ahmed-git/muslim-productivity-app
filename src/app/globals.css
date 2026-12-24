@@ -170,7 +170,7 @@
   --spacing-row: var(--row);
   --spacing-tabbar: var(--tabbar);
 
-  /* Type. Seven roles, each with its own size, height, weight and tracking. */
+  /* Type. Eight roles, each with its own size, height, weight and tracking. */
   --text-*: initial;
   --text-display: clamp(2.5rem, 1.9rem + 2.8vw, 4rem);  /* the welcome, once */
   --text-display--line-height: 1.02;
@@ -190,6 +190,8 @@
   --text-heading--font-weight: 600;
   --text-body: var(--body);
   --text-body--line-height: 1.5;
+  --text-reading: 1.125rem;                              /* long text, at most 68 characters wide */
+  --text-reading--line-height: 1.65;
   --text-support: 0.875rem;                              /* what explains the line above it */
   --text-support--line-height: 1.45;
   --text-meta: 0.8125rem;                                /* labels, counts, days. Nothing is smaller */

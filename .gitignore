@@ -40,6 +40,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 /preview/dist
+/content/learn/dist
 
 # The template holds no real values
 !.env.example

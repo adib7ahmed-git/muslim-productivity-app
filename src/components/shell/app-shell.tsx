@@ -10,7 +10,7 @@ import { followKeyboard } from "@/lib/keyboard";
 import { followScroll } from "@/lib/scroll";
 import { colourBars, followSystem } from "@/lib/theme";
 import { AppStateProvider, useAppState } from "@/state/app-state";
-import { GROUPS, inWorship, SETTINGS, TABS, WORSHIP, type Place } from "./nav";
+import { GROUPS, inLearn, inWorship, isAt, SETTINGS, TABS, WORSHIP, type Place } from "./nav";
 
 /** Screens that stand alone, without navigation or onboarding. */
 const OUTSIDE = ["/sign-in", "/sign-up", "/new-password"];
@@ -19,12 +19,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(followSystem, []);
   useEffect(followKeyboard, []);
   useEffect(followScroll, []);
+  const learning = inLearn(usePathname());
   return (
-    <AppStateProvider>
-      <Shell>{children}</Shell>
+    <>
+      {/* Learn does not wait for a person's entries, so it is ready in the page that the server sends. */}
+      <AppStateProvider quiet={learning}>{!learning && <Shell>{children}</Shell>}</AppStateProvider>
+      {learning && <LearnShell>{children}</LearnShell>}
       <TooltipLayer />
-    </AppStateProvider>
+    </>
   );
+}
+
+function LearnShell({ children }: { children: React.ReactNode }) {
+  const path = usePathname();
+  useEffect(colourBars, [path]);
+  return <Frame path={path} className="pt-[max(1.25rem,env(safe-area-inset-top))]">{children}</Frame>;
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -36,6 +45,32 @@ function Shell({ children }: { children: React.ReactNode }) {
   if (!onboarded) return <Onboarding />;
 
   return (
+    <Frame
+      path={path} className={mode === "own" && path !== "/" && !inWorship(path) ? "pt-[max(1.25rem,env(safe-area-inset-top))]" : "pt-4"}
+      top={
+        <>
+          {path === "/" && (
+            <div className="flex items-center justify-between px-page pt-[max(0.75rem,env(safe-area-inset-top))] md:hidden">
+              <Wordmark className="h-8 w-21 text-accent" />
+              <Link href={SETTINGS.href} aria-label={SETTINGS.label} className="-mr-2.5 grid size-11 place-items-center rounded-full text-muted transition-colors hover:text-ink">
+                <SETTINGS.icon size={22} strokeWidth={1.8} aria-hidden />
+              </Link>
+            </div>
+          )}
+          {mode !== "own" && <SampleBar first={path !== "/"} />}
+          {inWorship(path) && <WorshipBar path={path} first={mode === "own"} />}
+        </>
+      }
+    >
+      <Notices />
+      {children}
+    </Frame>
+  );
+}
+
+/** The navigation around a page. `top` is what stays above the page itself. */
+function Frame({ path, top, className, children }: { path: string; top?: React.ReactNode; className: string; children: React.ReactNode }) {
+  return (
     <ToastProvider>
       <div className="min-h-dvh md:grid md:grid-cols-[6.5rem_minmax(0,1fr)] lg:grid-cols-[16.25rem_minmax(0,1fr)]">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-30 focus:rounded-control focus:bg-accent focus:px-4 focus:py-3 focus:text-on-accent">
@@ -43,18 +78,8 @@ function Shell({ children }: { children: React.ReactNode }) {
         </a>
         <Sidebar path={path} />
         <div className="min-w-0">
-          {path === "/" && (
-            <div className="px-page pt-[max(0.75rem,env(safe-area-inset-top))] md:hidden">
-              <Wordmark className="h-8 w-21 text-accent" />
-            </div>
-          )}
-          {mode !== "own" && <SampleBar first={path !== "/"} />}
-          {inWorship(path) && <WorshipBar path={path} first={mode === "own"} />}
-          <main
-            id="main" key={path}
-            className={cx("@container mx-auto w-full max-w-[68.5rem] animate-enter px-page pb-[calc(var(--tabbar)+2.5rem)] md:pb-20 md:pt-10", mode === "own" && path !== "/" && !inWorship(path) ? "pt-[max(1.25rem,env(safe-area-inset-top))]" : "pt-4")}
-          >
-            <Notices />
+          {top}
+          <main id="main" key={path} className={cx("@container mx-auto w-full max-w-[68.5rem] animate-enter px-page pb-[calc(var(--tabbar)+2.5rem)] md:pb-20 md:pt-10", className)}>
             {children}
           </main>
         </div>
@@ -76,7 +101,7 @@ function Sidebar({ path }: { path: string }) {
         {GROUPS.map(({ label, places }, i) => (
           <div key={i}>
             {label && <p className="mb-1 px-3 text-meta text-muted max-lg:hidden">{label}</p>}
-            {places.map((p) => <SideLink key={p.href} {...p} active={path === p.href} />)}
+            {places.map((p) => <SideLink key={p.href} {...p} active={isAt(path, p.href)} />)}
           </div>
         ))}
       </nav>
@@ -106,7 +131,7 @@ function TabBar({ path }: { path: string }) {
       <nav aria-label="Main" className="tabs glass pointer-events-auto relative mx-auto grid max-w-md grid-cols-5 rounded-full p-1">
         <Drop className="inset-y-1 bg-glass-thumb" />
         {TABS.map(({ href, label, icon: Icon }) => {
-          const active = label === "Worship" ? inWorship(path) : path === href;
+          const active = label === "Worship" ? inWorship(path) : isAt(path, href);
           return (
             <Link
               key={href} href={href} aria-current={active ? "page" : undefined}

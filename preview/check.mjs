@@ -22,6 +22,7 @@ async function run(size, scheme) {
   const see = (text) => page.getByText(text, { exact: true }).first().waitFor({ timeout: 5000 });
   const go = async (name) => {
     if (size === "phone" && ["Prayer", "Quran", "Dhikr", "Fasting", "Ramadan"].includes(name)) await go("Worship");
+    if (size === "phone" && name === "Settings") await go("Today");
     await page.getByRole("link", { name, exact: true }).locator("visible=true").first().click();
     await page.waitForTimeout(150);
   };
@@ -147,6 +148,18 @@ async function run(size, scheme) {
   await see("Expected to begin Tuesday 9 February, subject to moon sighting");
   await button("29 days").click();
   assert.equal(await page.getByRole("button", { name: /^Day \d+,/ }).count(), 29);
+
+  await go("Learn");
+  await shot("learn");
+  await page.getByRole("link", { name: /^How scholars judge a hadith/ }).click();
+  for (const depth of ["Simple", "Detailed", "Classical"]) {
+    await button(depth).click();
+    await shot(`article-${depth.toLowerCase()}`);
+  }
+  await button("al-Bukhari 3461").first().click();
+  await page.getByRole("dialog").getByText("Muhammad Muhsin Khan").waitFor();
+  await shot("article-source");
+  await page.keyboard.press("Escape");
 
   await go("Progress");
   await button("30 days").click();

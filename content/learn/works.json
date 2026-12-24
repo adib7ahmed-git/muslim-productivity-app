@@ -1,0 +1,79 @@
+[
+  {
+    "id": "quran",
+    "title": "The Quran",
+    "arabic": "القرآن الكريم",
+    "kind": "quran",
+    "author": null,
+    "edition": "Uthmani text from QuranEnc. English: Saheeh International, as distributed by Tanzil.",
+    "url": "https://quranenc.com/en/browse/english_saheeh",
+    "licence": "QuranEnc allows unchanged copies that name it. Written permission from both sites is still to be asked for before a paid product uses more than single verses.",
+    "rights": "quote"
+  },
+  {
+    "id": "bukhari",
+    "title": "Sahih al-Bukhari",
+    "arabic": "صحيح البخاري",
+    "kind": "hadith",
+    "author": "bukhari",
+    "edition": "Text and English as shown on Sunnah.com, compared on 24 December 2026",
+    "url": "https://sunnah.com/bukhari",
+    "licence": "Sunnah.com allows selected hadith to be quoted for teaching. The collection may not be copied.",
+    "rights": "quote"
+  },
+  {
+    "id": "muslim-introduction",
+    "title": "The Introduction to Sahih Muslim",
+    "arabic": "مقدمة صحيح مسلم",
+    "kind": "classical",
+    "author": "muslim",
+    "edition": "Text as shown on Sunnah.com and Arabic Wikisource, compared on 24 December 2026",
+    "url": "https://sunnah.com/muslim/introduction",
+    "licence": "Classical text, no longer in copyright. Short passages are quoted from Arabic Wikisource, whose pages are shared under CC BY-SA 4.0. The English of the first two is from Sunnah.com, which allows selected quotations for teaching.",
+    "rights": "quote"
+  },
+  {
+    "id": "risala",
+    "title": "al-Risala",
+    "arabic": "الرسالة",
+    "kind": "classical",
+    "author": "shafii",
+    "edition": "Text as shown on Arabic Wikisource, compared on 24 December 2026",
+    "url": "https://ar.wikisource.org/wiki/كتاب_الرسالة",
+    "licence": "Classical text, no longer in copyright. Short passages are quoted from Arabic Wikisource, whose pages are shared under CC BY-SA 4.0.",
+    "rights": "quote"
+  },
+  {
+    "id": "muqaddima",
+    "title": "Introduction to the Sciences of Hadith",
+    "arabic": "مقدمة ابن الصلاح",
+    "kind": "classical",
+    "author": "ibn-al-salah",
+    "edition": "Text as shown on Arabic Wikisource, compared on 24 December 2026",
+    "url": "https://ar.wikisource.org/wiki/مقدمة_ابن_الصلاح",
+    "licence": "Classical text, no longer in copyright. Short passages are quoted from Arabic Wikisource, whose pages are shared under CC BY-SA 4.0.",
+    "rights": "quote"
+  },
+  {
+    "id": "letter-to-makkah",
+    "title": "Letter to the People of Makkah",
+    "arabic": "رسالة أبي داود إلى أهل مكة",
+    "kind": "classical",
+    "author": "abu-dawud",
+    "edition": "Edited by Muhammad al-Sabbagh, Dar al-Arabiyya, Beirut, as shown on Shamela",
+    "url": "https://shamela.ws/book/6013",
+    "licence": "Classical text, no longer in copyright. One sentence is quoted from a modern edition.",
+    "rights": "quote"
+  },
+  {
+    "id": "usul-sarakhsi",
+    "title": "Usul al-Sarakhsi",
+    "arabic": "أصول السرخسي",
+    "kind": "classical",
+    "author": "sarakhsi",
+    "edition": "Quoted at second hand, in Khalid al-Ruwayti, Kitab al-Tamadhhub (Dar al-Tadmuriyya, 2013), vol. 2, p. 602",
+    "url": "https://shamela.ws/book/66/591",
+    "licence": "Classical text, no longer in copyright. One sentence is quoted.",
+    "rights": "quote"
+  }
+]
