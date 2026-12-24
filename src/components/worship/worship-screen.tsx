@@ -12,10 +12,12 @@ import { SUNNAH } from "@/lib/content";
 import { daysUpTo, formatDate } from "@/lib/dates";
 import { trackedFrom, tracks, worshipProgress } from "@/lib/tracking";
 import { useAppState } from "@/state/app-state";
+import { usePrayerTimes } from "@/state/use-prayer-times";
 import { DhikrSection } from "./dhikr-section";
 
 export function WorshipScreen() {
   const { data, today, selected, habits, addHabit } = useAppState();
+  const prayer = usePrayerTimes();
   const { done, total, percent } = worshipProgress(data, selected);
   const active = habits.filter((h) => h.kind === "sunnah" && !h.until);
   const unused = SUNNAH.filter((p) => !active.some((h) => h.id === p.id));
@@ -28,7 +30,7 @@ export function WorshipScreen() {
         </p>
       </PageHeader>
 
-      <Panel aria-label="Five daily prayers" className="mt-6 pt-3 sm:mt-8"><PrayerRow /></Panel>
+      <Panel aria-label="Five daily prayers" className="mt-6 pt-3 sm:mt-8"><PrayerRow settings={prayer.settings} times={prayer.times} next={prayer.next} now={prayer.now} /></Panel>
 
       <div className="mt-10 grid grid-cols-1 gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
         <QuranSection key={`quran-${selected}`} />

@@ -23,6 +23,7 @@ Then open http://localhost:3000. On Windows, double-clicking `start-app.cmd` sta
 | `npm run typecheck` | Checks the types |
 | `npm run e2e` | Uses the whole app with real accounts, on a local Supabase (see Tests) |
 | `npm run build` | Builds for production |
+| `node scripts/make-cities.mjs` | Rebuilds the list of cities in `public/data` (see the top of the file) |
 | `npm run icons` | Redraws the app icons and logo files (needs Google Chrome) |
 | `npm run preview` | Bundles the screens into one HTML file, `preview/dist/index.html` |
 | `npm run check` | Uses the preview like a person would, on phone and desktop, light and dark (needs Google Chrome) |
@@ -32,7 +33,7 @@ Then open http://localhost:3000. On Windows, double-clicking `start-app.cmd` sta
 Accounts are off until the app knows your Supabase project.
 
 1. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key. Never use the secret key.
-2. In a new project, run the file in `supabase/migrations` in the SQL Editor.
+2. In a new project, run the files in `supabase/migrations`, oldest first, in the SQL Editor.
 3. In **Authentication > URL Configuration**, add `http://localhost:3000/**` to the redirect URLs, and later the live address.
 
 Supabase's built-in email only reaches members of your Supabase team, a few times an hour. Set up your own email sender (custom SMTP) before inviting anyone.
@@ -40,6 +41,22 @@ Supabase's built-in email only reaches members of your Supabase team, a few time
 4. In **Authentication > Emails**, paste `supabase/templates/confirmation.html` into *Confirm sign up* and `recovery.html` into *Reset password*. Without this, the links in those emails open only in the browser that asked for them, so a password cannot be reset from the app on an iPhone's home screen.
 
 `supabase/tests/run.sh` proves that accounts cannot see each other's data. Run it on an empty local database, never the real one.
+
+## The Daily Briefing
+
+The Today page opens with a briefing: the day in a few sentences, prayer times, the week, and one realistic step. It is written from entries that are already loaded, so it asks the database for nothing more.
+
+- **Prayer times** are calculated on the device with [adhan](https://github.com/batoulapps/adhan-js), from a city, a method, an Asr setting and a few minutes of adjustment per prayer. These settings stay on the device and never reach the account. Between midnight and Fajr, Isha can still be recorded for the evening before.
+- **Insights** (`src/lib/briefing.ts`) come from counted facts, and each line shows the facts it rests on. They begin after three full days. Exempt days never count against anyone.
+
+### Notes by Claude (optional, off by default)
+
+Claude can write the insights instead. To switch this on:
+
+1. Run `supabase/migrations/20261224000000_note_claims.sql` in the SQL Editor. It limits each account to three notes a day.
+2. Set `ANTHROPIC_API_KEY` where the app is built and hosted, and deploy again. Notes are billed to that key. The model, Claude Opus 5.6, needs an Anthropic organization with 30-day data retention.
+
+Each person then chooses for themselves on the Today page. Only the names of their practices and the week's totals are sent. A note that uses a number not found in the facts it cites is refused, and the app's own insights stay in place. Mention this in the privacy policy before switching it on.
 
 ## Tests
 
@@ -69,7 +86,7 @@ Without a connection it shows an offline page. The offline page never contains p
 - `BRAND.md`: logo, colour, type, layout and voice
 - `src/app`: pages, fonts, and the design tokens in `globals.css`
 - `src/components`: one folder per feature, with the logo in `brand` and shared parts in `ui.tsx`
-- `src/lib`: rules for dates, progress, streaks and fasting days, with tests. `content.ts` holds suggested practices and their sources
+- `src/lib`: rules for dates, progress, streaks and fasting days, with tests. `content.ts` holds suggested practices, daily reflections and their sources. `briefing.ts` writes the briefing and `prayer-times.ts` the prayer times
 - `src/state`: `useAppState()`, which every screen reads and writes through. `sync.ts` keeps the account up to date, `rows.ts` translates to the database tables, `storage.ts` is the copy in the browser
 - `src/lib/supabase`, `src/proxy.ts`: the connection and the session
 - `supabase`: the database tables, their privacy rules and tests, and the email templates

@@ -128,6 +128,30 @@ export function streak(track: Track, today: DateKey, from: DateKey) {
   return { current: run, best };
 }
 
+/** Practices by consistency, best first. Three days are the least that says anything. */
+export const ranked = (list: Track[], days: DateKey[], today: DateKey, from: DateKey) =>
+  list.map((track) => ({ track, ...consistency(track, days, today, from) }))
+    .filter((r): r is typeof r & { rate: number } => r.rate !== null && r.days >= 3)
+    .sort((a, b) => b.rate - a.rate);
+
+/**
+ * The average day over some days. Today is still being lived, so it is left out once there are
+ * enough other days. `days` is empty before tracking began.
+ */
+export function average(data: AppData, days: DateKey[], today: DateKey) {
+  const from = trackedFrom(data, today);
+  const recorded = days.filter((d) => d >= from && d <= today);
+  const settled = recorded.length > 3 ? recorded.filter((d) => d !== today) : recorded;
+  const percent = settled.length ? Math.round(settled.reduce((n, d) => n + daySummary(data, d).percent, 0) / settled.length) : null;
+  return { percent, days: settled };
+}
+
+/** The same number of days before, or null when tracking had not begun by then. */
+export function averageBefore(data: AppData, today: DateKey, length: number): number | null {
+  const before = daysUpTo(addDays(today, -length), length);
+  return before[0] >= trackedFrom(data, today) ? average(data, before, today).percent : null;
+}
+
 export type Insight = { title: string; body: string };
 
 /** Plain observations about the period. Needs at least three days of records. */
@@ -135,15 +159,12 @@ export function insights(data: AppData, today: DateKey, length: number): Insight
   const from = trackedFrom(data, today);
   const days = daysUpTo(today, length);
   const { prayers, practices } = tracks(data);
-  const rated = (list: Track[], over = days) =>
-    list.map((track) => ({ track, ...consistency(track, over, today, from) }))
-      .filter((r): r is typeof r & { rate: number } => r.rate !== null && r.days >= 3)
-      .sort((a, b) => b.rate - a.rate);
+  const rated = (list: Track[], over = days) => ranked(list, over, today, from);
   const pct = (rate: number) => `${Math.round(rate * 100)}%`;
   const found: Insight[] = [];
 
-  const ranked = rated(practices);
-  const strongest = ranked[0], weakest = ranked.at(-1);
+  const best = rated(practices);
+  const strongest = best[0], weakest = best.at(-1);
   if (strongest && strongest.rate >= 0.5) {
     found.push({ title: `Steadiest: ${strongest.track.label}`, body: `${pct(strongest.rate)} over the last ${strongest.days} recorded days.` });
   }
@@ -160,8 +181,8 @@ export function insights(data: AppData, today: DateKey, length: number): Insight
   if (before[0] >= from) {
     const mean = (list: { rate: number }[]) => list.reduce((n, r) => n + r.rate, 0) / list.length;
     const past = rated(practices, before);
-    if (ranked.length && past.length) {
-      const change = Math.round((mean(ranked) - mean(past)) * 100);
+    if (best.length && past.length) {
+      const change = Math.round((mean(best) - mean(past)) * 100);
       if (change >= 3) found.push({ title: `Up ${change} points on the ${length} days before`, body: "Your practices are becoming more regular." });
       else if (change <= -3) found.push({ title: "A quieter stretch than before", body: `${-change} points below the previous ${length} days. Today is a good day to begin again.` });
     }

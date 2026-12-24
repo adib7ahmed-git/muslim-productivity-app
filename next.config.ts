@@ -24,6 +24,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Tells the screens whether notes by Claude can be offered. The key itself never leaves the server.
+  env: { AI_NOTES: process.env.ANTHROPIC_API_KEY ? "on" : "" },
   turbopack: {
     rules: {
       "*.css": {
@@ -39,7 +41,7 @@ const nextConfig: NextConfig = {
       { key: "X-Frame-Options", value: "DENY" },
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
     ],
   }],
 };

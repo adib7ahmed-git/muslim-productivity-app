@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { ProgressMark } from "@/components/brand/logo";
 import { Empty, PageHeader, Panel, ProgressBar, Section, Segmented } from "@/components/ui";
-import { addDays, daysBetween, daysUpTo } from "@/lib/dates";
-import { consistency, daySummary, insights, streak, trackedFrom, tracks } from "@/lib/tracking";
+import { daysBetween, daysUpTo } from "@/lib/dates";
+import { average, averageBefore, consistency, insights, streak, trackedFrom, tracks } from "@/lib/tracking";
 import { useAppState } from "@/state/app-state";
 import { DayBars } from "./day-bars";
 import { Matrix } from "./matrix";
@@ -18,13 +18,9 @@ export function ProgressScreen() {
   const from = trackedFrom(data, today);
   const { prayers, practices } = tracks(data);
   const found = insights(data, today, length);
-  const recorded = days.filter((d) => d >= from);
-  // Today is still being lived, so it is left out once there are enough other days.
-  const settled = recorded.length > 3 ? recorded.filter((d) => d !== today) : recorded;
-  const average = Math.round(settled.reduce((n, d) => n + daySummary(data, d).percent, 0) / settled.length);
+  const { percent, days: settled } = average(data, days, today), mean = percent ?? 0;
   const prayerDays = settled.reduce((n, d) => n + prayers.filter((p) => p.on(d) === 1).length, 0);
-  const before = daysUpTo(addDays(today, -length), length);
-  const past = before[0] >= from ? Math.round(before.reduce((n, d) => n + daySummary(data, d).percent, 0) / length) : null;
+  const past = averageBefore(data, today, length);
 
   return (
     <>
@@ -37,11 +33,11 @@ export function ProgressScreen() {
 
       <Panel aria-label="Summary" className="mt-6 grid grid-cols-1 gap-x-12 gap-y-7 p-5 sm:mt-8 sm:p-8 lg:grid-cols-[auto_minmax(0,1fr)]">
         <div className="flex items-center gap-5 sm:gap-7">
-          <ProgressMark percent={average} onPanel className="w-24 sm:w-32" />
+          <ProgressMark percent={mean} onPanel className="w-24 sm:w-32" />
           <p>
-            <span className="block text-[clamp(2.75rem,2rem+3vw,4rem)] font-semibold leading-none tracking-[-0.05em]">{average}%</span>
+            <span className="block text-[clamp(2.75rem,2rem+3vw,4rem)] font-semibold leading-none tracking-[-0.05em]">{mean}%</span>
             <span className="mt-2 block text-[15px] text-panel-muted">
-              average day{past !== null && past !== average && `, ${past < average ? "up" : "down"} from ${past}%`}
+              average day{past !== null && past !== mean && `, ${past < mean ? "up" : "down"} from ${past}%`}
             </span>
             <span className="block text-[15px] text-panel-muted">{prayerDays} {prayerDays === 1 ? "prayer" : "prayers"} recorded</span>
           </p>

@@ -20,8 +20,8 @@ begin
 end $$;
 
 select pg_temp.check_that(
-  (select count(*) = 9 and bool_and(relrowsecurity) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'),
-  'all 9 tables have Row Level Security');
+  (select count(*) = 10 and bool_and(relrowsecurity) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'),
+  'all 10 tables have Row Level Security');
 
 insert into auth.users values (:A), (:B);
 select pg_temp.check_that((select count(*) = 2 from public.profiles), 'signing up creates a profile');
@@ -42,7 +42,12 @@ select pg_temp.refused($$insert into public.habits (kind, key, name, since) valu
 select pg_temp.refused($$insert into public.habits (kind, name, since, weekdays) values ('personal', 'x', '2027-02-08', '{7}')$$, 'weekdays run from 0 to 6');
 select pg_temp.refused($$insert into public.prayer_logs (date, prayer) values ('2027-02-08', 'brunch')$$, 'unknown prayers are refused');
 
+select pg_temp.check_that((select array_agg(public.claim_note()) = '{t,t,t,f,f}' from generate_series(1, 5)), 'an account can claim three notes a day');
+select pg_temp.refused('select * from public.note_claims', 'nobody can read the count of notes');
+select pg_temp.refused('delete from public.note_claims', 'nobody can reset their count of notes');
+
 select set_config('request.jwt.claim.sub', :B, false);
+select pg_temp.check_that(public.claim_note(), 'the count is separate for each account');
 select pg_temp.check_that(
   (select count(*) = 0 from (
     select user_id from public.days union all select user_id from public.prayer_logs union all select user_id from public.habits
@@ -58,6 +63,7 @@ set role anon;
 select set_config('request.jwt.claim.sub', '', false);
 select pg_temp.refused('select * from public.' || t, 'signed-out visitors cannot read ' || t)
 from unnest(array['profiles', 'days', 'prayer_logs', 'habits', 'habit_logs', 'goals', 'aims', 'fasts', 'ramadan_seasons']) t;
+select pg_temp.refused('select public.claim_note()', 'signed-out visitors cannot claim notes');
 select pg_temp.refused('select public.delete_my_account()', 'signed-out visitors cannot delete accounts');
 
 set role authenticated;
