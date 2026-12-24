@@ -5,8 +5,9 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { Mark, Wordmark } from "@/components/brand/logo";
 import { Onboarding } from "@/components/onboarding/onboarding";
-import { cx, Notice, segment, segmentOff, segmentOn, segmentTrack, textAction, ToastProvider, TooltipLayer } from "@/components/ui";
+import { cx, Drop, Notice, segment, textAction, ToastProvider, TooltipLayer } from "@/components/ui";
 import { followKeyboard } from "@/lib/keyboard";
+import { followScroll } from "@/lib/scroll";
 import { followSystem } from "@/lib/theme";
 import { AppStateProvider, useAppState } from "@/state/app-state";
 import { GROUPS, inWorship, SETTINGS, TABS, WORSHIP, type Place } from "./nav";
@@ -17,6 +18,7 @@ const OUTSIDE = ["/sign-in", "/sign-up", "/new-password"];
 export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(followSystem, []);
   useEffect(followKeyboard, []);
+  useEffect(followScroll, []);
   return (
     <AppStateProvider>
       <Shell>{children}</Shell>
@@ -33,7 +35,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <ToastProvider>
-      <div className="min-h-dvh md:grid md:grid-cols-[5.5rem_minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <div className="min-h-dvh md:grid md:grid-cols-[6.5rem_minmax(0,1fr)] lg:grid-cols-[16.25rem_minmax(0,1fr)]">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-30 focus:rounded-control focus:bg-accent focus:px-4 focus:py-3 focus:text-on-accent">
           Skip to content
         </a>
@@ -60,10 +62,10 @@ function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Names and icons on a computer; on a tablet, a narrow rail with the names below. */
+/** A pane of glass beside the page: names and icons on a computer, a narrow rail on a tablet. */
 function Sidebar({ path }: { path: string }) {
   return (
-    <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-line px-2 pb-4 pt-5 md:flex lg:px-3 lg:pt-7">
+    <aside className="glass sticky top-3 ml-3 hidden h-[calc(100dvh-1.5rem)] flex-col overflow-y-auto rounded-sheet px-2 pb-3 pt-4 md:flex lg:px-3 lg:pt-5">
       <Link href="/" aria-label="NIYYAH home" className="flex min-h-11 items-center rounded-control text-accent max-lg:justify-center lg:px-3">
         <Wordmark className="h-8 max-lg:hidden" />
         <Mark className="w-8 lg:hidden" />
@@ -86,8 +88,8 @@ function SideLink({ href, label, icon: Icon, active }: Place & { active: boolean
     <Link
       href={href} aria-current={active ? "page" : undefined}
       className={cx(
-        "flex items-center rounded-control transition-colors max-lg:min-h-13 max-lg:flex-col max-lg:justify-center max-lg:gap-1 max-lg:text-meta lg:min-h-control lg:gap-3 lg:px-3 lg:text-support",
-        active ? "bg-accent-soft font-medium text-accent" : "text-muted hover:bg-fill hover:text-ink",
+        "flex items-center rounded-control transition-colors lg:rounded-full max-lg:min-h-13 max-lg:flex-col max-lg:justify-center max-lg:gap-1 max-lg:text-meta lg:min-h-control lg:gap-3 lg:px-3.5 lg:text-support",
+        active ? "bg-glass-thumb font-medium text-accent dark:text-ink" : "text-ink/80 hover:bg-glass-thumb/60 hover:text-ink",
       )}
     >
       <Icon size={18} strokeWidth={1.75} aria-hidden /> {label}
@@ -95,31 +97,36 @@ function SideLink({ href, label, icon: Icon, active }: Place & { active: boolean
   );
 }
 
+/** A capsule of glass over the page. Reading down draws it in, and scrolling back opens it. */
 function TabBar({ path }: { path: string }) {
   return (
-    <nav aria-label="Main" className="tabbar fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-line bg-canvas/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden">
-      {TABS.map(({ href, label, icon: Icon }) => {
-        const active = label === "Worship" ? inWorship(path) : path === href;
-        return (
-          <Link
-            key={href} href={href} aria-current={active ? "page" : undefined}
-            className={cx("grid h-14.5 place-content-center justify-items-center gap-0.5 text-meta transition-[color,transform] active:scale-95", active ? "font-medium text-accent" : "text-muted")}
-          >
-            <Icon size={22} strokeWidth={active ? 2.1 : 1.75} aria-hidden /> {label}
-          </Link>
-        );
-      })}
-    </nav>
+    <div className="tabbar edge-bottom pointer-events-none fixed inset-x-0 bottom-0 z-10 px-4 pb-(--tabbar-gap) md:hidden">
+      <nav aria-label="Main" className="tabs glass pointer-events-auto relative mx-auto grid max-w-md grid-cols-5 rounded-full p-1">
+        <Drop className="inset-y-1 bg-glass-thumb" />
+        {TABS.map(({ href, label, icon: Icon }) => {
+          const active = label === "Worship" ? inWorship(path) : path === href;
+          return (
+            <Link
+              key={href} href={href} aria-current={active ? "page" : undefined}
+              className={cx("tab relative grid h-13 min-w-0 place-content-center justify-items-center rounded-full text-meta tracking-tight transition-[color,transform,height] duration-260 ease-settle active:scale-90", active ? "font-semibold text-accent dark:text-ink" : "font-medium text-ink")}
+            >
+              <Icon size={22} strokeWidth={active ? 2.2 : 1.8} aria-hidden /> <span className="tab-name mt-0.5">{label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
   );
 }
 
 /** The five kinds of worship, on a phone. It stays at the top while the page moves. */
 function WorshipBar({ path, first }: { path: string; first: boolean }) {
   return (
-    <nav aria-label="Worship" className={cx("sticky top-0 z-10 bg-canvas/92 px-page pb-2 backdrop-blur-lg md:hidden", first ? "pt-[max(0.75rem,env(safe-area-inset-top))]" : "pt-[max(0.5rem,env(safe-area-inset-top))]")}>
-      <div className={segmentTrack}>
+    <nav aria-label="Worship" className={cx("edge-top pointer-events-none sticky top-0 z-10 px-page pb-3 md:hidden", first ? "pt-[max(0.75rem,env(safe-area-inset-top))]" : "pt-[max(0.5rem,env(safe-area-inset-top))]")}>
+      <div className="glass pointer-events-auto relative flex rounded-full p-1">
+        <Drop className="inset-y-1 bg-glass-thumb" />
         {WORSHIP.map(({ href, label }) => (
-          <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className={cx(segment, "grow px-1 max-[22.5rem]:tracking-tight", path === href ? segmentOn : segmentOff)}>{label}</Link>
+          <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className={cx(segment, "grow px-1 tracking-tight", path === href ? "text-accent dark:text-ink" : "text-ink")}>{label}</Link>
         ))}
       </div>
     </nav>
@@ -154,7 +161,7 @@ function SampleBar({ first }: { first: boolean }) {
   const { mode, setMode } = useAppState();
   const during = mode === "sample-ramadan";
   return (
-    <aside aria-label="Sample data" className={cx("flex min-h-11 items-center justify-between gap-x-4 px-page text-support text-muted md:border-b md:border-line", first && "max-md:pt-[env(safe-area-inset-top)]")}>
+    <aside aria-label="Sample data" className={cx("flex min-h-11 items-center justify-between gap-x-4 px-page text-support text-muted ", first && "max-md:pt-[env(safe-area-inset-top)]")}>
       <p>Sample data<span className="max-sm:sr-only">. Changes here are not saved.</span></p>
       <div className="flex gap-x-5">
         <button type="button" onClick={() => setMode(during ? "sample" : "sample-ramadan")} className={cx(textAction, "my-0")}>{during ? "Ordinary day" : "During Ramadan"}</button>

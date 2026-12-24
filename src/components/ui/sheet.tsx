@@ -6,7 +6,7 @@ import { Button, IconButton } from "./button";
 
 /**
  * The browser's own dialog: it keeps focus inside, and closes with Escape and with Android's
- * back gesture. It rises from the bottom on a phone and opens in the middle elsewhere.
+ * back gesture. It floats up from the bottom on a phone and opens in the middle elsewhere.
  */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -35,12 +35,12 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
       onClose={(e) => { if (e.target === e.currentTarget && e.currentTarget.isConnected && !e.currentTarget.open) onClose(); }}
       // A press on the dialog itself, outside its content, is a press on the backdrop.
       onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      className="mx-auto mb-(--keyboard) mt-auto max-h-[calc(92dvh-var(--keyboard))] w-full max-w-none animate-rise overflow-y-auto overscroll-contain rounded-t-group bg-canvas p-0 text-ink shadow-float backdrop:animate-[enter_200ms_ease-out] backdrop:bg-black/40 md:my-auto md:max-h-[85dvh] md:w-[30rem] md:animate-pop md:rounded-group"
+      className="glass-sheet mx-auto mb-[calc(var(--keyboard)+0.5rem)] mt-auto max-h-[calc(92dvh-var(--keyboard))] w-[calc(100%-1rem)] max-w-none animate-rise overflow-y-auto overscroll-contain rounded-sheet p-0 text-ink backdrop:animate-[enter_200ms_ease-out] backdrop:bg-black/25 md:my-auto md:max-h-[85dvh] md:w-[30rem] md:animate-pop"
     >
-      <div className="px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 md:px-6 md:pb-6 md:pt-4">
+      <div className="px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4.5 md:px-7 md:pb-7 md:pt-5">
         <div className="mb-3 flex items-center justify-between gap-4">
           <h2 id={id} className="min-w-0 break-words text-lead font-semibold">{title}</h2>
-          <IconButton aria-label="Close" onClick={onClose} className="-mr-2.5"><X size={19} aria-hidden /></IconButton>
+          <IconButton tone="quiet" aria-label="Close" onClick={onClose} className="-mr-1.5"><X size={19} aria-hidden /></IconButton>
         </div>
         {children}
       </div>

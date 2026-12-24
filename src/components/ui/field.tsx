@@ -43,13 +43,13 @@ export function AddRow({ id, placeholder, label = placeholder, maxLength, value,
   const ready = Boolean(value.trim()) && !disabled;
   return (
     <form onSubmit={(e) => { e.preventDefault(); if (ready) onSubmit(); }}>
-      <div className="relative flex min-h-row items-center rounded-control focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-accent">
+      <div className="relative flex min-h-row items-center rounded-group focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-accent">
         <Plus size={18} aria-hidden className="pointer-events-none absolute left-[1.1875rem] text-muted sm:left-[1.4375rem]" />
         <input
           id={id} aria-label={label} placeholder={placeholder} maxLength={maxLength} value={value} onChange={(e) => onChange(e.target.value)} enterKeyHint="done" autoComplete="off"
           className="min-h-row min-w-0 flex-1 bg-transparent pl-[3.25rem] pr-3 text-body outline-none sm:pl-14"
         />
-        <Button type="submit" disabled={!ready} className="mr-2 disabled:opacity-0!">Add</Button>
+        <Button type="submit" disabled={!ready} className="mr-2.5 disabled:opacity-0!">Add</Button>
       </div>
       {value && children && <div className={cx("animate-enter pb-4 pt-1", inset)}>{children}</div>}
     </form>

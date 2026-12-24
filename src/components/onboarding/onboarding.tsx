@@ -124,7 +124,7 @@ export function Onboarding() {
             </p>
           </>
         )}
-        <div className="sticky bottom-0 mt-auto bg-canvas pb-2 pt-6">
+        <div className="sticky bottom-0 mt-auto bg-linear-to-t from-canvas from-70% to-transparent pb-2 pt-8">
           <Button type="submit" large className="w-full">{step === STEPS - 1 ? "Start my day" : "Continue"}</Button>
           {step === STEPS - 1 && <p className="mt-3 text-center text-support text-muted">{user ? "Everything you record is saved to your account." : "Everything you record stays in this browser."}</p>}
         </div>

@@ -91,7 +91,7 @@ export function DhikrScreen() {
 
 function Counter({ dhikr: d, n, count, back, reset }: { dhikr: Dhikr; n: number; count: () => void; back: () => void; reset: () => void }) {
   const done = n >= d.target, preset = sourceOf(d.id);
-  const side = "flex min-h-11 items-center gap-2 rounded-control px-3 text-support text-panel-muted transition-colors hover:bg-panel-fill hover:text-on-panel disabled:pointer-events-none disabled:opacity-40";
+  const side = "flex min-h-11 items-center gap-2 rounded-full px-3.5 text-support text-panel-muted transition-colors hover:bg-panel-fill hover:text-on-panel disabled:pointer-events-none disabled:opacity-40";
   return (
     <Panel aria-label="Counter" className="overflow-hidden">
       <button

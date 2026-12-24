@@ -48,6 +48,23 @@
   --shadow-soft: 0 1px 2px rgb(32 39 34 / 0.06);
   --shadow-float: 0 12px 32px -8px rgb(32 39 34 / 0.22), 0 2px 6px rgb(32 39 34 / 0.08);
 
+  /*
+   * Glass: the layer that floats over the page and moves you around or acts on it. Words on it
+   * are always ink, and it is tinted enough to read over the darkest thing that can pass below.
+   */
+  --glass: rgb(255 254 251 / 0.62);        /* bars and menus */
+  --glass-sheet: rgb(250 249 244 / 0.9);   /* sheets, which hold more to read */
+  --glass-panel: rgb(25 61 50 / 0.84);     /* messages, and the chosen place */
+  --glass-thumb: rgb(25 61 50 / 0.12);     /* the drop that marks where you are */
+  /* Light catches the upper left and lower right edges, with a hair of shade around them. */
+  --glass-rim: inset 1px 1px 0 -0.25px rgb(255 255 255 / 0.95), inset -1px -1px 0 -0.25px rgb(255 255 255 / 0.7), inset 0 -6px 12px -8px rgb(32 39 34 / 0.12), 0 0 0 0.5px rgb(32 39 34 / 0.14);
+  --glass-shade: 0 10px 30px -8px rgb(32 39 34 / 0.24), 0 2px 6px rgb(32 39 34 / 0.06);
+  --gleam: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(255 255 255 / 0.08);
+  --gleam-quiet: inset 0 1px 0 rgb(255 255 255 / 0.8), inset 0 0 0 0.5px rgb(32 39 34 / 0.07);
+  --glow: 30rem 24rem;
+  /* Soft light behind everything, so that the glass has something to pick up. */
+  --ambient: radial-gradient(var(--glow) at 0% 55%, rgb(168 181 160 / 0.3), transparent 70%), radial-gradient(var(--glow) at 66% 100%, rgb(168 181 160 / 0.26), transparent 70%);
+
   /* Measures that change with the device, not with the component. */
   --page: 1.25rem;          /* side margins */
   --section: 2.25rem;       /* between sections */
@@ -57,13 +74,13 @@
   --tabbar: 0px;
 }
 @media (max-width: 47.99rem) {
-  :root { --tabbar: calc(3.625rem + env(safe-area-inset-bottom)); }
+  :root { --tabbar-gap: max(0.75rem, calc(env(safe-area-inset-bottom) - 0.5rem)); --tabbar: calc(3.75rem + var(--tabbar-gap)); }
 }
 @media (max-width: 22.5rem) {
   :root { --page: 1rem; }
 }
 @media (min-width: 48rem) {
-  :root { --page: 2.25rem; --section: 2.5rem; }
+  :root { --page: 2.25rem; --section: 2.5rem; --glow: 46vw 36rem; }
 }
 /* A mouse is more exact than a thumb, so a computer gets tighter controls. */
 @media (min-width: 64rem) and (pointer: fine) {
@@ -92,8 +109,26 @@
   --info: #9dc1ca;     --info-soft: #203136;
   --panel: #1a3b30;
   --panel-fill: #24493c;
+  --glass: rgb(38 47 41 / 0.64);
+  --glass-sheet: rgb(27 33 29 / 0.92);
+  --glass-panel: rgb(30 68 55 / 0.86);
+  --glass-thumb: rgb(214 226 206 / 0.16);
+  --glass-rim: inset 1px 1px 0 -0.25px rgb(255 255 255 / 0.3), inset -1px -1px 0 -0.25px rgb(255 255 255 / 0.16), inset 0 -6px 12px -8px rgb(0 0 0 / 0.3), 0 0 0 0.5px rgb(0 0 0 / 0.5);
+  --glass-shade: 0 14px 36px -8px rgb(0 0 0 / 0.6);
+  --gleam: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 -1px 0 rgb(0 0 0 / 0.08);
+  --gleam-quiet: inset 0 1px 0 rgb(255 255 255 / 0.1), inset 0 0 0 0.5px rgb(255 255 255 / 0.05);
+  --ambient: radial-gradient(var(--glow) at 0% 55%, rgb(47 92 75 / 0.34), transparent 70%), radial-gradient(var(--glow) at 66% 100%, rgb(47 92 75 / 0.28), transparent 70%);
   --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow-float: 0 16px 40px -8px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+/*
+ * Solid instead of glass: asked for in Settings, or by the device where the browser says so.
+ * Safari on the iPhone does not, which is why the app has its own switch.
+ */
+[data-glass="solid"] { --glass: var(--raised); --glass-sheet: var(--canvas); --glass-panel: var(--panel); --ambient: none; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root, [data-theme="dark"] { --glass: var(--raised); --glass-sheet: var(--canvas); --glass-panel: var(--panel); --ambient: none; }
 }
 
 @theme inline {
@@ -111,6 +146,7 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
   --color-on-accent: var(--on-accent);
+  --color-glass-thumb: var(--glass-thumb);
   --color-track: var(--track);
   --color-gold: var(--gold);
   --color-success: var(--success);
@@ -164,15 +200,18 @@
   --text-arabic-large: clamp(2rem, 1.6rem + 2vw, 2.75rem);
   --text-arabic-large--line-height: 1.7;
 
-  /* Corners. Cells sit in controls, controls in groups. */
+  /* Corners, each inside the next: cells, controls, groups, sheets. Buttons are capsules. */
   --radius-*: initial;
-  --radius-cell: 0.375rem;
-  --radius-control: 0.625rem;
-  --radius-group: 1rem;
+  --radius-cell: 0.5rem;
+  --radius-control: 0.875rem;
+  --radius-group: 1.5rem;
+  --radius-sheet: 2.125rem;
 
   --shadow-*: initial;
   --shadow-soft: var(--shadow-soft);
   --shadow-float: var(--shadow-float);
+  --shadow-gleam: var(--gleam);
+  --shadow-gleam-quiet: var(--gleam-quiet);
 
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
   --font-arabic: var(--font-naskh), "Noto Naskh Arabic", "Geeza Pro", serif;
@@ -180,13 +219,15 @@
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
   --animate-enter: enter 260ms var(--ease-settle) both;
   --animate-pop: pop 160ms var(--ease-settle) both;
-  --animate-rise: rise 320ms var(--ease-settle) both;
+  --animate-bloom: bloom 280ms cubic-bezier(0.3, 1.35, 0.5, 1) both;
+  --animate-rise: rise 380ms var(--ease-settle) both;
   --animate-settle: settle 420ms var(--ease-settle);
   --animate-breathe: breathe 1.6s ease-in-out infinite;
 
   @keyframes enter { from { opacity: 0; transform: translateY(4px); } }
   @keyframes pop { from { opacity: 0; transform: scale(0.97); } }
-  @keyframes rise { from { transform: translateY(100%); } }
+  @keyframes bloom { from { opacity: 0; transform: scale(0.72); } }
+  @keyframes rise { from { transform: translateY(calc(100% + 1rem)); } }
   @keyframes settle { 0% { transform: scale(0.5); } 60% { transform: scale(1.1); } }
   @keyframes breathe { 50% { opacity: 0.4; } }
 }
@@ -204,6 +245,7 @@
     line-height: 1.5;
     -webkit-tap-highlight-color: transparent;
   }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--ambient); pointer-events: none; }
   h1, h2, h3 { text-wrap: balance; }
   button:not(:disabled), select, summary { cursor: pointer; }
   /* Repeated taps count; they do not zoom. */
@@ -213,6 +255,41 @@
   .on-panel :focus-visible { outline-color: var(--on-panel); }
   [popover] { border: 0; color: inherit; }
 }
+
+/* The material itself. Only for what floats: bars, menus, sheets and messages. Never one inside another. */
+@utility glass {
+  background-color: var(--glass);
+  box-shadow: var(--glass-rim), var(--glass-shade);
+  -webkit-backdrop-filter: blur(18px) saturate(1.8);
+  backdrop-filter: blur(18px) saturate(1.8);
+}
+@utility glass-sheet {
+  background-color: var(--glass-sheet);
+  box-shadow: var(--glass-rim), var(--glass-shade);
+  -webkit-backdrop-filter: blur(32px) saturate(1.8);
+  backdrop-filter: blur(32px) saturate(1.8);
+}
+@utility glass-panel {
+  background-color: var(--glass-panel);
+  box-shadow: inset 1px 1px 0 -0.25px rgb(255 255 255 / 0.35), inset -1px -1px 0 -0.25px rgb(255 255 255 / 0.18), var(--glass-shade);
+  -webkit-backdrop-filter: blur(18px) saturate(1.8);
+  backdrop-filter: blur(18px) saturate(1.8);
+}
+[data-glass="solid"] :is(.glass, .glass-sheet, .glass-panel) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass, .glass-sheet, .glass-panel { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* The page fades out where it passes below something that floats. */
+@utility edge-top { background: linear-gradient(to bottom, color-mix(in srgb, var(--canvas) 80%, transparent), transparent); }
+@utility edge-bottom { background: linear-gradient(to top, color-mix(in srgb, var(--canvas) 70%, transparent), transparent); }
+
+/* Reading down a page, the tab bar draws in to its icons. See lib/scroll.ts. */
+.tab-name { max-height: 1.25rem; transition: max-height 260ms var(--ease-settle), opacity 180ms, margin 260ms var(--ease-settle); }
+.tabs { transition: padding 260ms var(--ease-settle), max-width 260ms var(--ease-settle); }
+[data-compact] .tabs:not(:has(:focus-visible)) { max-width: 18rem; }
+[data-compact] .tabs:not(:has(:focus-visible)) .tab { height: 2.75rem; }
+[data-compact] .tabs:not(:has(:focus-visible)) .tab-name { max-height: 0; margin: 0; opacity: 0; }
 
 /* While the keyboard is open on a phone, the tab bar gives its room to the page. See lib/keyboard.ts. */
 [data-keyboard] .tabbar { display: none; }

@@ -41,5 +41,5 @@ export function TooltipLayer() {
     return () => { hide(); events.forEach(([name, f]) => document.removeEventListener(name, f)); removeEventListener("scroll", hide, { capture: true }); };
   }, []);
 
-  return <div ref={ref} hidden aria-hidden className="pointer-events-none fixed z-40 max-w-64 animate-pop rounded-cell bg-ink px-2 py-1 text-meta font-medium text-canvas" />;
+  return <div ref={ref} hidden aria-hidden className="pointer-events-none fixed z-40 max-w-64 animate-pop rounded-control bg-ink px-2.5 py-1 text-meta font-medium text-canvas" />;
 }
