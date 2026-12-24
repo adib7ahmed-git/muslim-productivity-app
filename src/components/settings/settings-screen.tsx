@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Wordmark } from "@/components/brand/logo";
+import { PrayerTimesForm } from "@/components/prayer-times/prayer-times-form";
 import { QuranTarget } from "@/components/quran/quran-section";
 import { Button, cx, fieldClass, PageHeader, Section, Segmented } from "@/components/ui";
 import { hijriDate } from "@/lib/dates";
@@ -41,6 +42,8 @@ export function SettingsScreen() {
         <Section id="look" title="Appearance">
           <Segmented label="Appearance" value={theme} options={[{ value: "system", label: "System" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }]} onChange={(t) => { choose(t); setTheme(t); }} />
         </Section>
+
+        <Section id="prayer-times" title="Prayer times"><PrayerTimesForm /></Section>
 
         <Section id="hijri" title="Hijri date">
           <label className="grid gap-2 text-sm text-muted">

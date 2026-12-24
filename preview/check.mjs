@@ -71,6 +71,16 @@ async function run(size, scheme) {
   await page.getByRole("switch", { name: "Exempt day" }).click();
   await see("4 of 9 done");
 
+  // Prayer times, from a city.
+  await button("Set my city for prayer times").click();
+  await page.getByLabel("City").fill("toronto");
+  await page.getByRole("dialog").getByRole("button", { name: /^Toronto/ }).click();
+  await page.getByRole("dialog").getByText("Hanafi, later").click();
+  await shot("prayer-times");
+  await page.keyboard.press("Escape");
+  await page.getByText(/^Toronto, ISNA, North America\. Sunrise/).waitFor();
+  await shot("today-times");
+
   // Yesterday can be corrected without touching today.
   await page.getByRole("group", { name: "Choose a day" }).getByRole("button").nth(5).click();
   await see("0 of 5 prayed");

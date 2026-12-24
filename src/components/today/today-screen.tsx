@@ -1,51 +1,68 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import { Opening } from "@/components/briefing/opening";
+import { Insights } from "@/components/briefing/insights";
+import { DailyReflection } from "@/components/briefing/reflection";
 import { ProgressMark } from "@/components/brand/logo";
 import { DailyGoals } from "@/components/goals/daily-goals";
 import { Matrix } from "@/components/progress/matrix";
+import { PrayerTimesDialog } from "@/components/prayer-times/prayer-times-dialog";
 import { QuranSection } from "@/components/quran/quran-section";
 import { FastControls } from "@/components/ramadan/fast-controls";
 import { PrayerRow } from "@/components/salah/prayer-row";
-import { asideLink, cx, PageHeader, Panel, Section } from "@/components/ui";
-import { daysBetween, daysUpTo, formatDate, hijriDate } from "@/lib/dates";
-import { daySummary, trackedFrom, tracks } from "@/lib/tracking";
+import { asideLink, Button, cx, PageHeader, Panel, Section } from "@/components/ui";
+import { addDays, daysBetween, daysUpTo, formatDate, hijriDate } from "@/lib/dates";
+import { clock, elsewhere, METHODS } from "@/lib/prayer-times";
+import { average, averageBefore, daySummary, trackedFrom, tracks } from "@/lib/tracking";
 import { useAppState } from "@/state/app-state";
+import { usePrayerTimes } from "@/state/use-prayer-times";
 import { PracticeList } from "./practice-list";
 import { WeekStrip } from "./week-strip";
 
-function greeting() {
-  const hour = new Date().getHours();
+function greeting(now: Date) {
+  const hour = now.getHours();
   return hour < 4 ? "Good night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 }
 
+/** The Daily Briefing: the day in words, then everything that can be done about it. */
 export function TodayScreen() {
   const { data, name, today, selected, select, ramadan, ramadanDayOf, hijriOffset } = useAppState();
+  const prayerTimes = usePrayerTimes();
+  const { now, times, next, live, settings } = prayerTimes;
   const isToday = selected === today;
   const longDate = formatDate(selected, { weekday: "long", day: "numeric", month: "long" }).replace(",", "");
   const ramadanDay = ramadanDayOf(selected);
   const untilRamadan = daysBetween(today, ramadan.start);
   const { prayers, practices } = tracks(data);
+  // The Hijri day begins at Maghrib.
+  const evening = live && times && now >= times.Maghrib;
+  const week = daysUpTo(today, 7), { percent } = average(data, week, today), before = averageBefore(data, today, 7);
 
   return (
     <>
       <PageHeader
-        title={isToday ? (name.trim() ? `${greeting()}, ${name.trim()}` : greeting()) : longDate}
+        title={isToday ? (name.trim() ? `${greeting(now)}, ${name.trim()}` : greeting(now)) : longDate}
         aside={<WeekStrip className="w-full sm:w-auto" />}
       >
-        <p>{isToday && `${longDate}, `}{hijriDate(selected, hijriOffset)}</p>
+        <p>{isToday && `Your daily briefing for ${longDate}, `}{hijriDate(evening ? addDays(selected, 1) : selected, hijriOffset)}{evening && ", since Maghrib"}</p>
       </PageHeader>
 
-      <TodayPanel key={selected} />
+      {isToday && <Opening next={next} timeZone={settings?.place.timeZone} />}
+      <LastNight {...prayerTimes} />
+      <TodayPanel key={selected} {...prayerTimes} />
+      {isToday && <div className="mt-10"><Insights /></div>}
 
       <div className="mt-10 grid grid-cols-1 gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <div className="grid grid-cols-1 content-start gap-10">
+        <div className="grid grid-cols-1 content-start gap-10 max-lg:contents">
           <DailyGoals key={selected} date={selected} title={isToday ? "Goals for today" : "Goals"} />
-          <Section id="week" title="Your week" aside={<Link href="/progress" className={cx(asideLink, "font-medium text-accent")}>See progress</Link>}>
-            <Matrix tracks={practices.length > 2 ? practices : [...prayers, ...practices.slice(1)]} days={daysUpTo(today, 7)} today={today} from={trackedFrom(data, today)} caption="Each practice over the past seven days" />
+          <Section id="week" title="Your week" className="max-lg:order-last" aside={<Link href="/progress" className={cx(asideLink, "font-medium text-accent")}>See progress</Link>}>
+            {percent !== null && <p className="-mt-1 mb-4 text-muted"><span className="font-medium text-ink">{percent}%</span> on an average day{before !== null && before !== percent && `, ${before < percent ? "up" : "down"} from ${before}% the week before`}</p>}
+            <Matrix tracks={practices.length > 2 ? practices : [...prayers, ...practices.slice(1)]} days={week} today={today} from={trackedFrom(data, today)} caption="Each practice over the past seven days" />
           </Section>
         </div>
-        <div className="grid grid-cols-1 content-start gap-10 max-lg:order-first">
+        <div className="grid grid-cols-1 content-start gap-10">
           {ramadanDay && (
             <Section id="fast" title="Fast and Taraweeh" aside={<Link href="/ramadan" className={cx(asideLink, "hover:text-ink")}>Day {ramadanDay} of Ramadan</Link>}>
               <FastControls date={selected} />
@@ -56,6 +73,8 @@ export function TodayScreen() {
         </div>
       </div>
 
+      {isToday && <DailyReflection date={today} />}
+
       <p className="mt-10 text-[15px] text-muted">
         {!isToday
           ? <button type="button" onClick={() => select(today)} className="min-h-11 font-medium text-accent">Back to today</button>
@@ -65,11 +84,27 @@ export function TodayScreen() {
   );
 }
 
+type Times = ReturnType<typeof usePrayerTimes>;
+
+/** Between midnight and Fajr the calendar has moved on, but last night's Isha belongs to the day before. */
+function LastNight({ live, times, now }: Times) {
+  const { data, today, logFor, updateLog } = useAppState();
+  const yesterday = addDays(today, -1), log = logFor(yesterday);
+  if (!live || !times || now >= times.Fajr || yesterday < trackedFrom(data, today) || log.prayers.Isha || log.exempt) return null;
+  return (
+    <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-xl bg-sunken py-2 pl-5 pr-2">
+      <p className="text-[15px]">It is still {formatDate(yesterday, { weekday: "long" })} night until Fajr. Isha tonight counts for {formatDate(yesterday, { weekday: "long" })}.</p>
+      <Button tone="quiet" className="bg-raised" onClick={() => updateLog(yesterday, (l) => ({ prayers: { ...l.prayers, Isha: true } }))}>Record Isha</Button>
+    </div>
+  );
+}
+
 /** The heart of the app: what the day is for, how it is going, and the five prayers. */
-function TodayPanel() {
+function TodayPanel({ settings, times, next, now, live }: Times) {
   const { data, selected, logFor, updateLog } = useAppState();
   const { parts, done, total, percent } = daySummary(data, selected);
   const { intention = "" } = logFor(selected);
+  const [editing, setEditing] = useState(false);
 
   return (
     <Panel aria-label="The day" className="mt-6 overflow-hidden sm:mt-8">
@@ -101,7 +136,16 @@ function TodayPanel() {
           </p>
         </div>
       </div>
-      <PrayerRow className="border-t border-panel-line pt-2" />
+      <PrayerRow settings={settings} times={times} next={next} now={now} className="border-t border-panel-line pt-2" />
+      <div className="flex flex-wrap items-center justify-between gap-x-6 border-t border-panel-line px-5 py-1.5 text-[15px] text-panel-muted sm:px-8">
+        <p className="py-1.5">
+          {!settings ? "See today's prayer times, wherever you are."
+            : !times ? `The sun gives no clear times in ${settings.place.name} on this date. Please follow your local mosque.`
+            : `${settings.place.name}, ${METHODS[settings.method]}. Sunrise ${clock(times.sunrise, settings.place.timeZone)}.${live && elsewhere(now, settings.place.timeZone) ? " Your device is in another time zone, and these are local times there." : ""}`}
+        </p>
+        <button type="button" onClick={() => setEditing(true)} className="min-h-11 rounded-lg font-medium text-on-panel">{settings ? "Adjust" : "Set my city"}<span className="sr-only">{settings ? " prayer times" : " for prayer times"}</span></button>
+      </div>
+      {editing && <PrayerTimesDialog onClose={() => setEditing(false)} />}
     </Panel>
   );
 }
