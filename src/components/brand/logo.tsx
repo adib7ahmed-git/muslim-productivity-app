@@ -1,5 +1,3 @@
-import { cx } from "@/components/ui";
-
 /**
  * The NIYYAH symbol: the letter noon, drawn as one rising stroke, with a nuqta
  * (the diamond pen-dot that sets proportion in Arabic calligraphy) for intention.
@@ -34,32 +32,6 @@ export function Wordmark({ className }: { className?: string }) {
         <path key={x} d={d} transform={`translate(${x} 34)`} stroke="currentColor" strokeWidth="12" />
       ))}
       <path d="M72 3L82 13L72 23L62 13Z" className="fill-gold" />
-    </svg>
-  );
-}
-
-/**
- * Progress drawn as the symbol: the bowl fills in the direction the letter is
- * written, and the nuqta turns gold once everything is complete.
- */
-export function ProgressMark({ percent, dot = percent >= 100, onPanel, className }: {
-  percent: number;
-  dot?: boolean;
-  onPanel?: boolean;
-  className?: string;
-}) {
-  const track = onPanel ? "stroke-panel-line" : "stroke-track";
-  return (
-    <svg viewBox="4 8 56 52" fill="none" aria-hidden className={className}>
-      <path d={BOWL} strokeWidth="9" className={track} />
-      <path
-        d={BOWL} strokeWidth="9" pathLength={100} strokeDasharray="100 100" strokeDashoffset={100 - Math.min(percent, 100)}
-        className={cx("transition-[stroke-dashoffset] duration-700 ease-settle", onPanel ? "stroke-on-panel" : "stroke-accent", percent <= 0 && "opacity-0")}
-      />
-      <path
-        key={String(dot)} d={NUQTA}
-        className={cx("origin-center [transform-box:fill-box]", dot ? "animate-settle fill-gold" : onPanel ? "fill-panel-line" : "fill-track")}
-      />
     </svg>
   );
 }

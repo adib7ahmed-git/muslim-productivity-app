@@ -24,7 +24,7 @@ test.describe("in Toronto", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(prayer(page, "Dhuhr")).toHaveAccessibleDescription("Next, 1:26 pm");
-    await expect(page.locator("#briefing")).toContainText("Dhuhr");
+    await expect(page.getByRole("heading", { name: /^Dhuhr in / })).toBeVisible();
 
     await page.getByRole("button", { name: "Adjust prayer times" }).click();
     const asr = await prayer(page, "Asr").locator("[id^=time]").textContent();
@@ -37,7 +37,7 @@ test.describe("in Toronto", () => {
     await expect(prayer(page, "Dhuhr")).toHaveAccessibleDescription("Next, 1:27 pm");
     // The location is this device's alone.
     expect(JSON.stringify(await rows(db, "profiles"))).not.toContain("Toronto");
-    await go(page, "Worship");
+    await go(page, "Prayer");
     await expect(prayer(page, "Dhuhr")).toHaveAccessibleDescription("Next, 1:27 pm");
     await go(page, "Settings");
     await expect(page.getByText("Everything is saved to your account.")).toBeVisible();
@@ -140,7 +140,7 @@ test("the briefing reads the account once, and moving between pages reads nothin
   expect(reads.length).toBeGreaterThan(0);
   expect(new Set(reads).size, reads.join()).toBe(reads.length);
   const once = reads.length;
-  for (const name of ["Progress", "Today", "Worship", "Today"]) await go(page, name);
+  for (const name of ["Progress", "Today", "Prayer", "Today"]) await go(page, name);
   expect(reads.length).toBe(once);
 });
 

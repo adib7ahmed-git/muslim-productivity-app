@@ -2,7 +2,8 @@
 
 import { createContext, useContext, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Splash } from "@/components/brand/splash";
-import { Button } from "@/components/ui";
+import { ShellSkeleton } from "@/components/shell/shell-skeleton";
+import { Button, Message } from "@/components/ui";
 import { addDays, toKey, type DateKey } from "@/lib/dates";
 import { EMPTY_DAY, ramadanDay, rollRamadan, type DayLog, type RamadanSettings } from "@/lib/progress";
 import { startPractice, trackedFrom } from "@/lib/tracking";
@@ -229,11 +230,11 @@ function useAppStateValue() {
       addGoal: (goal: Omit<Goal, "id" | "done" | "createdAt">) => edit((d) => ({ goals: [...d.goals, { ...goal, id: newId(), done: false, createdAt: new Date().toISOString() }] })),
       updateGoal: (id: string, change: Partial<Goal>) =>
         edit((d) => ({ goals: patch(d.goals, id, change.done === undefined ? change : { ...change, doneAt: change.done ? new Date().toISOString() : undefined }) })),
-      setGoals: (goals: Goal[]) => edit(() => ({ goals })),
+      setGoals: (change: (goals: Goal[]) => Goal[]) => edit((d) => ({ goals: change(d.goals) })),
 
       addAim: (aim: Omit<Aim, "id" | "current" | "createdAt">) => edit((d) => ({ aims: [...d.aims, { ...aim, id: newId(), current: 0, createdAt: new Date().toISOString() }] })),
       updateAim: (id: string, change: Partial<Aim>) => edit((d) => ({ aims: patch(d.aims, id, change) })),
-      setAims: (aims: Aim[]) => edit(() => ({ aims })),
+      setAims: (change: (aims: Aim[]) => Aim[]) => edit((d) => ({ aims: change(d.aims) })),
 
       // With the id of an earlier practice, starts that one again from today and keeps its past.
       addHabit: (habit: Omit<Habit, "id" | "since"> & { id?: string }) =>
@@ -276,17 +277,15 @@ function ForPerson({ children }: { children: React.ReactNode }) {
 
 function Provider({ children }: { children: React.ReactNode }) {
   const value = useAppStateValue();
-  if (!value.ready) return value.syncStatus === "waiting" ? <Unreachable retry={value.retry} /> : <Splash />;
+  if (!value.ready) return value.syncStatus === "waiting" ? <Unreachable retry={value.retry} /> : <ShellSkeleton />;
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
 /** Only on a device that has never opened this account before. */
 function Unreachable({ retry }: { retry: () => void }) {
   return (
-    <main className="grid min-h-dvh place-content-center justify-items-center gap-3 px-6 text-center">
-      <h1 className="text-2xl font-semibold tracking-[-0.02em]">We could not reach your account</h1>
-      <p className="max-w-[36ch] text-muted">Your entries are safe. Check your connection and try again.</p>
-      <Button onClick={retry} className="mt-3">Try again</Button>
+    <main className="grid min-h-dvh place-items-center">
+      <Message title="We could not reach your account" action={<Button onClick={retry}>Try again</Button>}>Your entries are safe. Check your connection and try again.</Message>
     </main>
   );
 }

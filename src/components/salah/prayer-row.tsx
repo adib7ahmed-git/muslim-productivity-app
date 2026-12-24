@@ -1,62 +1,72 @@
 "use client";
 
 import { cx, Nuqta } from "@/components/ui";
-import { alongDay, clock, type DayTimes, type Next, type PrayerSettings } from "@/lib/prayer-times";
-import { PRAYERS } from "@/lib/progress";
+import { PRAYER_ARABIC } from "@/lib/content";
+import { alongDay, clock } from "@/lib/prayer-times";
+import { PRAYERS, type Prayer } from "@/lib/progress";
 import { useAppState } from "@/state/app-state";
+import type { usePrayerTimes } from "@/state/use-prayer-times";
 
-/** The five prayers of the selected day. Sits on the green panel. On an exempt day they stay open, for someone exempt only from fasting. */
-export function PrayerRow({ settings, times, next, now, className }: { settings: PrayerSettings | null; times: DayTimes | null; next: Next | null; now: Date; className?: string }) {
+type Times = ReturnType<typeof usePrayerTimes>;
+
+/** One prayer as a button: whether it is prayed, when it is, and whether it comes next. */
+function usePrayers({ settings, times, next }: Times) {
   const { selected, logFor, updateLog } = useAppState();
   const log = logFor(selected);
-  const done = PRAYERS.filter((p) => log.prayers[p]).length;
+  return PRAYERS.map((prayer) => {
+    const on = Boolean(log.prayers[prayer]);
+    const coming = next?.prayer === prayer && next.date === selected;
+    return {
+      prayer, on, coming,
+      time: times && settings && (
+        <span id={`time-${prayer}`} className={cx("whitespace-nowrap rounded-full px-1.5 text-meta font-normal tabular-nums max-[22.5rem]:px-0.5 max-[22.5rem]:tracking-tighter", coming ? "bg-on-panel font-medium text-panel" : "text-panel-muted")}>
+          {coming && <span className="sr-only">Next, </span>}{clock(times[prayer], settings.place.timeZone)}
+        </span>
+      ),
+      button: {
+        type: "button" as const, "aria-pressed": on, "aria-label": prayer as string, "aria-describedby": times ? `time-${prayer}` : undefined,
+        onClick: () => updateLog(selected, (l) => ({ prayers: { ...l.prayers, [prayer as Prayer]: !on } })),
+      },
+    };
+  });
+}
+
+/** The five prayers across the day. Sits on the forest panel. */
+export function PrayerRow({ className, ...prayer }: Times & { className?: string }) {
+  const { times, next, now } = prayer;
   // Only today moves; another day is shown whole.
   const along = times && next ? alongDay(now, times) : 0;
-
   return (
-    <div role="group" aria-label="Prayers" className={className}>
-      <div className="flex items-center justify-between gap-4 px-5 text-[15px] sm:px-8">
-        <p className="text-panel-muted">{log.exempt ? `Exempt${done ? `, ${done} prayed` : ""}` : done === PRAYERS.length ? "All five prayed" : `${done} of ${PRAYERS.length} prayed`}</p>
-        <button
-          type="button" role="switch" aria-checked={Boolean(log.exempt)}
-          onClick={() => updateLog(selected, { exempt: !log.exempt })}
-          className="group flex min-h-11 items-center gap-2.5 rounded-lg text-panel-muted transition-colors hover:text-on-panel"
-        >
-          Exempt day
-          <span className={cx("h-5 w-9 rounded-full p-0.5 transition-colors", log.exempt ? "bg-gold" : "bg-panel-line")}>
-            <span className={cx("block size-4 rounded-full bg-on-panel transition-transform", log.exempt && "translate-x-4")} />
+    <div role="group" aria-label="Prayers" className={cx("relative -mx-3 grid grid-cols-5", className)}>
+      {/* The line ties the prayers together as one day. */}
+      <span aria-hidden className="absolute inset-x-[10%] top-7 h-px bg-panel-line">
+        {along > 0 && <span className="block h-px bg-panel-muted transition-[width] duration-700 ease-settle" style={{ width: `${(along / 4) * 100}%` }} />}
+      </span>
+      {usePrayers(prayer).map(({ prayer, on, time, button }) => (
+        <button key={prayer} {...button} className="group relative grid min-w-0 justify-items-center gap-1.5 rounded-control pb-2 pt-1.5">
+          <span className="grid size-11 place-items-center transition-transform duration-150 group-active:scale-90"><Nuqta on={on} className="size-9" /></span>
+          <span className="grid justify-items-center gap-0.5">
+            <span className={cx("text-support transition-colors", on ? "font-medium text-on-panel" : "text-panel-muted group-hover:text-on-panel")}>{prayer}</span>
+            {time}
           </span>
         </button>
-      </div>
-      <div className="relative grid grid-cols-5 px-1 pb-3 sm:px-4 sm:pb-5">
-        {/* The line ties the prayers together as one day. */}
-        <span aria-hidden className="absolute inset-x-[10%] top-8 h-px bg-panel-line sm:top-9">
-          {along > 0 && <span className="block h-px bg-panel-muted transition-[width] duration-700 ease-settle" style={{ width: `${(along / 4) * 100}%` }} />}
-        </span>
-        {PRAYERS.map((prayer) => {
-          const on = Boolean(log.prayers[prayer]);
-          const coming = next?.prayer === prayer && next.date === selected;
-          return (
-            <button
-              key={prayer} type="button" aria-pressed={on} aria-label={prayer} aria-describedby={times ? `time-${prayer}` : undefined}
-              onClick={() => updateLog(selected, (l) => ({ prayers: { ...l.prayers, [prayer]: !on } }))}
-              className="group relative grid justify-items-center gap-2 rounded-xl pb-2 pt-3 text-[15px] text-panel-muted transition-opacity aria-pressed:font-medium aria-pressed:text-on-panel sm:text-base"
-            >
-              <span className="bg-panel px-1 transition-transform duration-200 group-active:scale-90">
-                <Nuqta on={on} onPanel className="size-10 sm:size-12" />
-              </span>
-              <span className="grid justify-items-center gap-0.5">
-                {prayer}
-                {times && settings && (
-                  <span id={`time-${prayer}`} className={cx("whitespace-nowrap rounded-full px-1 text-[13px] font-normal max-[350px]:px-0.5 max-[350px]:tracking-tighter sm:px-2 sm:text-sm", coming ? "bg-on-panel font-medium text-panel" : "text-panel-muted")}>
-                    {coming && <span className="sr-only">Next, </span>}{clock(times[prayer], settings.place.timeZone)}
-                  </span>
-                )}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      ))}
+    </div>
+  );
+}
+
+/** The same five as a timetable, where they are the whole subject. */
+export function PrayerTable(prayer: Times) {
+  return (
+    <div role="group" aria-label="Prayers" className="divide-y divide-panel-line border-t border-panel-line">
+      {usePrayers(prayer).map(({ prayer, on, time, button }) => (
+        <button key={prayer} {...button} className="group flex min-h-16 w-full items-center gap-4 px-4 text-left transition-colors hover:bg-panel-fill focus-visible:-outline-offset-2 sm:px-6">
+          <span className="grid size-9 place-items-center transition-transform duration-150 group-active:scale-90"><Nuqta on={on} className="size-8" /></span>
+          <span className="flex-1 text-heading">{prayer}</span>
+          <span lang="ar" dir="rtl" className="font-arabic text-arabic text-panel-muted">{PRAYER_ARABIC[prayer]}</span>
+          {time && <span className="min-w-20 text-right">{time}</span>}
+        </button>
+      ))}
     </div>
   );
 }

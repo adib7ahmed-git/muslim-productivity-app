@@ -18,9 +18,11 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  // On Android the page shrinks above the keyboard, so nothing hides behind it.
+  interactiveWidget: "resizes-content",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f7f5ef" },
-    { media: "(prefers-color-scheme: dark)", color: "#161b18" },
+    { media: "(prefers-color-scheme: dark)", color: "#131714" },
   ],
 };
 

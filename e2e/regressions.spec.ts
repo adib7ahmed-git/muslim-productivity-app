@@ -154,7 +154,7 @@ test.describe("time", () => {
     await onboard(page);
     await page.clock.setFixedTime(new Date("2026-12-31T10:00:00Z"));
     await page.goto("/progress");
-    await expect(page.getByText("average day")).toBeVisible();
+    await expect(page.getByText("Average day")).toBeVisible();
     await expect(page.getByText("NaN")).toHaveCount(0);
   });
 });
@@ -163,13 +163,14 @@ test("nothing is wider than the screen, from small phones to desktops", async ({
   await page.goto("/");
   await page.getByRole("button", { name: "Look around first" }).click();
   await page.getByRole("button", { name: "During Ramadan" }).click();
-  for (const name of ["Today", "Worship", "Goals", "Fasting", "Ramadan", "Progress", "Settings"]) {
+  for (const name of ["Today", "Prayer", "Quran", "Dhikr", "Goals", "Fasting", "Ramadan", "Progress", "Settings"]) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await go(page, name);
-    for (const width of [1440, 1280, 768, 390, 320]) {
+    for (const width of [1440, 1280, 1024, 768, 430, 390, 375, 320]) {
       await page.setViewportSize({ width, height: 800 });
       const wide = await page.evaluate(() => [...document.querySelectorAll("main *")].filter((e) => !e.closest(".sr-only") && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.className));
       expect(wide, `${name} at ${width}px`).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${name} at ${width}px`).toBeLessThanOrEqual(0);
     }
   }
 });

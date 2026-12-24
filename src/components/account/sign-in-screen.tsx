@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, cx, fieldClass } from "@/components/ui";
+import { Button, Field, Input, Notice, textAction } from "@/components/ui";
 import { useAccount } from "@/state/account";
 import { useAppState } from "@/state/app-state";
 import { Frame } from "./frame";
@@ -61,7 +61,7 @@ export function SignInScreen({ start = "sign-in" }: { start?: View }) {
     return (
       <Frame title="Check your email" lead={<>If <strong className="font-medium text-ink">{email}</strong> {view === "create" ? "can be used for a new account, a link is on its way. Open it in this browser to finish." : "has an account, a link is on its way. Open it in this browser to choose a new password."}</>}>
         <p className="mt-6 text-muted">Nothing after a few minutes? Look in your spam folder.</p>
-        <Button tone="quiet" onClick={() => show("sign-in")} className="mt-8 w-full">Back to sign in</Button>
+        <Button tone="quiet" large onClick={() => show("sign-in")} className="mt-8 w-full">Back to sign in</Button>
       </Frame>
     );
   }
@@ -73,24 +73,23 @@ export function SignInScreen({ start = "sign-in" }: { start?: View }) {
         : view === "forgot" ? "We will email you a link to choose a new one." : undefined}
     >
       <form onSubmit={submit} className="mt-8 grid gap-5">
-        <label className="grid gap-2 text-sm text-muted">Email
-          <input id="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={cx(fieldClass, "min-h-12")} />
-        </label>
+        <Field label="Email"><Input large id="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
         {view !== "forgot" && (
-          <label className="grid gap-2 text-sm text-muted">{view === "create" ? `Password, at least ${MIN_PASSWORD} characters` : "Password"}
-            <input
+          <Field label={view === "create" ? `Password, at least ${MIN_PASSWORD} characters` : "Password"}>
+            <Input
+              large
               id="password" type="password" required minLength={view === "create" ? MIN_PASSWORD : undefined}
-              autoComplete={view === "create" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} className={cx(fieldClass, "min-h-12")}
+              autoComplete={view === "create" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)}
             />
-          </label>
+          </Field>
         )}
-        {problem && <p role="alert" className="rounded-lg bg-sunken px-4 py-3 text-[15px]">{problem}</p>}
-        <Button type="submit" disabled={busy} className="min-h-13 w-full text-base">{busy ? "One moment…" : COPY[view].button}</Button>
+        {problem && <Notice tone="danger" role="alert">{problem}</Notice>}
+        <Button type="submit" large disabled={busy} className="mt-1 w-full">{busy ? "One moment…" : COPY[view].button}</Button>
       </form>
-      <div className="mt-5 grid justify-items-start text-[15px] font-medium text-accent">
-        {view !== "create" && <button type="button" onClick={() => show("create")} className="min-h-11 rounded-lg">Create an account</button>}
-        {view !== "sign-in" && <button type="button" onClick={() => show("sign-in")} className="min-h-11 rounded-lg">I already have an account</button>}
-        {view === "sign-in" && <button type="button" onClick={() => show("forgot")} className="min-h-11 rounded-lg">I forgot my password</button>}
+      <div className="mt-6 grid justify-items-start gap-6 pt-1">
+        {view !== "create" && <button type="button" onClick={() => show("create")} className={textAction}>Create an account</button>}
+        {view !== "sign-in" && <button type="button" onClick={() => show("sign-in")} className={textAction}>I already have an account</button>}
+        {view === "sign-in" && <button type="button" onClick={() => show("forgot")} className={textAction}>I forgot my password</button>}
       </div>
     </Frame>
   );

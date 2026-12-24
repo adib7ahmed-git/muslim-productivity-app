@@ -34,6 +34,8 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // The page for all worship became one page for each kind.
+  redirects: async () => [{ source: "/worship", destination: "/prayer", permanent: false }],
   headers: async () => [{
     source: "/:path*",
     headers: [

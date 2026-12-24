@@ -17,6 +17,6 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
       { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
-    shortcuts: [{ name: "Worship", url: "/worship" }, { name: "Goals and habits", url: "/goals" }, { name: "Ramadan", url: "/ramadan" }],
+    shortcuts: [{ name: "Prayer", url: "/prayer" }, { name: "Dhikr", url: "/dhikr" }, { name: "Goals and habits", url: "/goals" }, { name: "Ramadan", url: "/ramadan" }],
   };
 }

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Button, Section } from "@/components/ui";
+import { Button, buttonClass, Confirm, cx, Group, inset, Notice, Row, Section } from "@/components/ui";
 import { useAccount } from "@/state/account";
 import { useAppState } from "@/state/app-state";
 
@@ -29,38 +29,38 @@ export function AccountSection() {
   if (!user) {
     return (
       <Section id="account" title="Account">
-        <p className="max-w-[60ch] text-muted">Create an account to keep your entries safe and open them on any device. What you have recorded here moves with you.</p>
-        <div className="mt-5 flex flex-wrap gap-2">
-          <Link href="/sign-up" className="inline-flex min-h-11 items-center rounded-lg bg-accent px-4 text-[15px] font-medium text-on-accent hover:opacity-90">Create an account</Link>
-          <Link href="/sign-in" className="inline-flex min-h-11 items-center rounded-lg bg-sunken px-4 text-[15px] font-medium hover:bg-track">Sign in</Link>
-        </div>
+        <Group className={cx(inset, "py-4")}>
+          <p className="text-muted">Create an account to keep your entries safe and open them on any device. What you have recorded here moves with you.</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link href="/sign-up" className={buttonClass()}>Create an account</Link>
+            <Link href="/sign-in" className={buttonClass("quiet")}>Sign in</Link>
+          </div>
+        </Group>
       </Section>
     );
   }
 
   return (
     <Section id="account" title="Account">
-      <p>{user.email}</p>
-      <p role="status" className="mt-1 text-sm text-muted">{STATUS[syncStatus]}</p>
-      <div className="mt-5 flex flex-wrap gap-2">
-        <Button tone="quiet" disabled={busy} onClick={() => run(async () => SIGN_OUT[await signOut()])}>Sign out</Button>
-        {!confirming && <Button tone="quiet" onClick={() => setConfirming(true)}>Delete my account</Button>}
-      </div>
-      {unclaimed && (
-        <div className="mt-5">
-          <p className="max-w-[60ch] text-muted">This browser has entries from before you signed in. Adding them never replaces what is in your account.</p>
-          <Button tone="quiet" className="mt-3" onClick={() => void claim(true)}>Add them to my account</Button>
-        </div>
-      )}
-      {problem && <p role="alert" className="mt-4 text-[15px]">{problem}</p>}
+      <Group className="divide-y divide-line">
+        <Row label={user.email} hint={<span role="status">{STATUS[syncStatus]}</span>}>
+          <Button tone="quiet" disabled={busy} onClick={() => run(async () => SIGN_OUT[await signOut()])}>Sign out</Button>
+        </Row>
+        {problem && <div className={cx(inset, "py-3")}><Notice tone="warning" role="alert">{problem}</Notice></div>}
+        {unclaimed && (
+          <Row label="Entries from before you signed in" hint="Adding them never replaces what is in your account.">
+            <Button tone="quiet" onClick={() => void claim(true)}>Add them to my account</Button>
+          </Row>
+        )}
+        <Row label="Delete account" hint="With everything in it"><Button tone="quiet" className="text-danger" onClick={() => setConfirming(true)}>Delete my account</Button></Row>
+      </Group>
       {confirming && (
-        <div role="alert" className="mt-4 rounded-xl bg-sunken p-5">
-          <p>Delete your account and everything in it, on every device? This cannot be undone.</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button disabled={busy} onClick={() => run(async () => ((await deleteAccount()) ? "" : "We could not reach your account, so nothing was deleted. Try again when you are connected."))}>Delete my account and data</Button>
-            <Button tone="quiet" disabled={busy} onClick={() => setConfirming(false)}>Keep my account</Button>
-          </div>
-        </div>
+        <Confirm
+          title="Delete your account?" action="Delete my account and data" keep="Keep my account" onClose={() => setConfirming(false)}
+          onConfirm={async () => ((await deleteAccount()) ? "" : "We could not reach your account, so nothing was deleted. Try again when you are connected.")}
+        >
+          <p>Your account and everything in it will be deleted, on every device. This cannot be undone.</p>
+        </Confirm>
       )}
     </Section>
   );

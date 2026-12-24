@@ -27,6 +27,9 @@ export function formatDate(key: DateKey, options: Intl.DateTimeFormatOptions): s
   return new Intl.DateTimeFormat("en-GB", options).format(fromKey(key));
 }
 
+/** "Thursday 24 December". */
+export const longDate = (key: DateKey) => formatDate(key, { weekday: "long", day: "numeric", month: "long" }).replace(",", "");
+
 const HIJRI = new Intl.DateTimeFormat("en-GB-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" });
 const HIJRI_NUMERIC = new Intl.DateTimeFormat("en-GB-u-ca-islamic-umalqura", { day: "numeric", month: "numeric" });
 

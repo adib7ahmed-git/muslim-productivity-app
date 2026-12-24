@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { LocateFixed, Minus, Plus } from "lucide-react";
-import { Button, cx, fieldClass, IconButton, Segmented } from "@/components/ui";
+import { ChevronDown, LocateFixed, Minus, Plus } from "lucide-react";
+import { Button, Field, IconButton, Input, Notice, Segmented, Select, Skeleton } from "@/components/ui";
 import { findCities, MAX_ADJUST, METHODS, nearestCity, readCities, suggestedMethod, type City, type CityFile, type Method, type Place } from "@/lib/prayer-times";
 import { PRAYERS } from "@/lib/progress";
 import { setPrayerSettings, usePrayerSettings } from "@/state/prayer-settings";
@@ -41,33 +41,32 @@ export function PrayerTimesForm({ startOpen = false }: { startOpen?: boolean }) 
   }
   const { place, method, asr, adjust } = settings;
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-5">
       <div className="flex items-center justify-between gap-4">
-        <p className="min-w-0 break-words text-lg font-medium">{place.name}</p>
+        <p className="min-w-0 break-words text-heading">{place.name}</p>
         <Button tone="quiet" onClick={() => setChoosing(true)}>Change city</Button>
       </div>
-      <label className="grid gap-2 text-sm text-muted">
-        Calculation method
-        <select value={method} onChange={(e) => setPrayerSettings({ ...settings, method: e.target.value as Method })} className={cx(fieldClass, "min-h-12")}>
+      <Field label="Calculation method">
+        <Select value={method} onChange={(e) => setPrayerSettings({ ...settings, method: e.target.value as Method })}>
           {Object.entries(METHODS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select>
-      </label>
-      <div className="grid gap-2 text-sm text-muted">
+        </Select>
+      </Field>
+      <div className="grid gap-1.5 text-support text-muted">
         Asr
         <Segmented label="Asr" value={asr} onChange={(v) => setPrayerSettings({ ...settings, asr: v })} options={[{ value: "standard", label: "Standard" }, { value: "hanafi", label: "Hanafi, later" }]} />
       </div>
       <details className="group">
-        <summary className="flex min-h-11 cursor-pointer items-center font-medium text-accent">Match my mosque to the minute</summary>
-        <ul className="mt-1">
+        <summary className="flex min-h-11 list-none items-center gap-2 rounded-cell font-medium text-accent [&::-webkit-details-marker]:hidden"><ChevronDown size={16} aria-hidden className="transition-transform group-open:rotate-180" /> Match my mosque to the minute</summary>
+        <ul className="mt-1 divide-y divide-line">
           {PRAYERS.map((p) => {
             const n = adjust[p] ?? 0;
             const change = (by: number) => setPrayerSettings({ ...settings, adjust: { ...adjust, [p]: n + by } });
             return (
-              <li key={p} className="flex min-h-12 items-center justify-between gap-3">
+              <li key={p} className="flex min-h-row items-center justify-between gap-3">
                 <span>{p}</span>
                 <span className="flex items-center gap-1">
                   <IconButton aria-label={`${p} one minute earlier`} disabled={n <= -MAX_ADJUST} onClick={() => change(-1)}><Minus size={16} aria-hidden /></IconButton>
-                  <span aria-live="polite" className="w-16 text-center text-[15px]">{n > 0 ? "+" : ""}{n} min</span>
+                  <span aria-live="polite" className="w-16 text-center text-support tabular-nums">{n > 0 ? "+" : ""}{n} min</span>
                   <IconButton aria-label={`${p} one minute later`} disabled={n >= MAX_ADJUST} onClick={() => change(1)}><Plus size={16} aria-hidden /></IconButton>
                 </span>
               </li>
@@ -75,7 +74,7 @@ export function PrayerTimesForm({ startOpen = false }: { startOpen?: boolean }) 
           })}
         </ul>
       </details>
-      <p className="text-sm text-muted">Times are calculated and can differ from your mosque&apos;s by a few minutes. {Math.abs(place.lat) > 48 && "This far from the equator, mosques follow different rules for Fajr and Isha in summer, so those two can differ by much more. "}Your location stays on this device.</p>
+      <p className="text-support text-muted">Times are calculated and can differ from your mosque&apos;s by a few minutes. {Math.abs(place.lat) > 48 && "This far from the equator, mosques follow different rules for Fajr and Isha in summer, so those two can differ by much more. "}Your location stays on this device.</p>
     </div>
   );
 }
@@ -111,30 +110,25 @@ function ChoosePlace({ onChoose, onCancel }: { onChoose: (place: Place) => void;
 
   return (
     <div className="grid gap-3">
-      <label className="grid gap-2 text-sm text-muted">
-        City
-        <input type="search" autoComplete="off" spellCheck={false} placeholder="Search for a city" value={query} onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (query.trim() && found[0]) onChoose(found[0]); } }}
-          className={cx(fieldClass, "min-h-12 w-full")} />
-      </label>
-      {cities === "loading" && <p role="status" className="min-h-12 animate-breathe py-3 text-muted">Loading cities</p>}
+      <Field label="City">
+        <Input type="search" autoComplete="off" spellCheck={false} placeholder="Search for a city" value={query} onChange={(e) => setQuery(e.target.value)} enterKeyHint="search"
+          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (query.trim() && found[0]) onChoose(found[0]); } }} />
+      </Field>
+      {cities === "loading" && <div role="status" className="grid gap-3 py-2"><span className="sr-only">Loading cities</span><Skeleton className="h-5 w-40" /><Skeleton className="h-5 w-56" /><Skeleton className="h-5 w-48" /></div>}
       {cities === "failed" && (
-        <div role="alert" className="flex items-center justify-between gap-4 rounded-lg bg-sunken py-1 pl-4 pr-1">
-          <p>The list of cities did not load.</p>
-          <Button tone="quiet" onClick={() => { setCities("loading"); setAttempt(attempt + 1); }}>Try again</Button>
-        </div>
+        <Notice tone="warning" role="alert" action={<Button tone="quiet" className="bg-raised" onClick={() => { setCities("loading"); setAttempt(attempt + 1); }}>Try again</Button>}>The list of cities did not load.</Notice>
       )}
       {ready && (
         <div>
-          <p role="status" className="text-sm text-muted">
+          <p role="status" className="text-support text-muted">
             {found.length ? (query.trim() ? "Choose your city" : "In your time zone") : query.trim() ? "No city by that name. Try a larger one nearby." : "Type the name of your city."}
           </p>
           <ul className="mt-1">
             {found.map((c) => (
               <li key={`${c.lat},${c.lng},${c.name}`}>
                 <button type="button" onClick={() => onChoose({ name: c.name, country: c.country, lat: c.lat, lng: c.lng, timeZone: c.timeZone })}
-                  className="-mx-2 flex min-h-12 w-[calc(100%+1rem)] flex-wrap items-baseline gap-x-2 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-sunken">
-                  <span className="font-medium">{c.name}</span><span className="text-sm text-muted">{whereabouts(c)}</span>
+                  className="-mx-2 flex min-h-row w-[calc(100%+1rem)] flex-wrap items-baseline gap-x-2 rounded-control px-2 py-2.5 text-left transition-colors hover:bg-fill">
+                  <span className="font-medium">{c.name}</span><span className="text-support text-muted">{whereabouts(c)}</span>
                 </button>
               </li>
             ))}
@@ -145,8 +139,8 @@ function ChoosePlace({ onChoose, onCancel }: { onChoose: (place: Place) => void;
         <Button tone="quiet" disabled={locating === "asking"} onClick={locate}><LocateFixed size={16} aria-hidden /> {locating === "asking" ? "Finding you" : "Use my location"}</Button>
         {onCancel && <Button tone="quiet" onClick={onCancel}>Cancel</Button>}
       </div>
-      {locating === "failed" && <p role="alert" className="text-sm text-muted">Your device did not share a location. Search for your city instead.</p>}
-      <p className="text-sm text-muted">Your location stays on this device. City data from <a href="https://www.geonames.org" target="_blank" rel="noreferrer" className="underline decoration-line underline-offset-4">GeoNames</a>.</p>
+      {locating === "failed" && <p role="alert" className="text-support text-muted">Your device did not share a location. Search for your city instead.</p>}
+      <p className="text-support text-muted">Your location stays on this device. City data from <a href="https://www.geonames.org" target="_blank" rel="noreferrer" className="underline decoration-line underline-offset-4">GeoNames</a>.</p>
     </div>
   );
 }
